@@ -45,7 +45,7 @@ Príkazy fungujú od U-1.
 
 ### Vlna A
 
-- [ ] **U-1 Kostra, build a testy**
+- [x] **U-1 Kostra, build a testy**
   - Súbory: `package.json`, `tools/build.mjs`, `src/core/files.json` a prázdne súbory jadra, `src/navrhy/<id>/{index.html,style.css,app.js,i18n.js}` pre všetkých päť, `navrhy/*.html`, `index.html`, `.gitignore` (doplniť `__pycache__/`), `tests/unit/build.test.js`, `tests/unit/zakazane.test.js`, `tests/e2e/playwright.config.js`, `tests/e2e/smoke.spec.js`.
   - `files.json` má hneď konečný zoznam: worker `ns, numbers, stats, table, xlsx, analyze, engine, worker`; ui `i18n, format, dom, samples, chart, explain, exports, session`.
   - Build: do šablóny vloží CSS, fonty ako `data:`, worker časť ako `<script id="bf-core">`, UI časť, ukážky a skript návrhu; dopočíta CSP hashe. Skončí chybou pri neplatnej syntaxi JS (`vm.Script`), pri `</script` v obsahu, pri chýbajúcom súbore a pri `http(s)://` v `src`, `href` alebo `url()` načítavanom za behu. Náhrady v šablóne robí funkciou, aby `$&` v kóde nič nepokazilo. Výstup je deterministický, bez dátumu.
@@ -53,6 +53,14 @@ Príkazy fungujú od U-1.
   - Playwright má projekty `<id>-desktop` (1280 px) a `<id>-mobil` (375 px), len Chromium, otvára `file://`.
   - Každá stránka má zatiaľ nadpis a smoke test ju otvorí bez chyby v konzole.
   - AK: základ AK-1, AK-36.
+  - Doplnené oproti plánu:
+    - `tests/helpers/bf.js` je jediný spôsob, ako načítať jadro v unit testoch: `load('numbers', 'stats')`. Návod je v jeho hlavičke.
+    - `ns.js` je hotový vrátane `BF.Err`; nemá ho žiadna ďalšia úloha.
+    - `data/ukazky/ukazky.json` je zatiaľ `[]`, naplní ho U-6. Tvar vloženého bloku `#bf-samples` opisuje hlavička `src/core/samples.js`; v Node ho vráti `collectSamples()` z `tools/build.mjs`.
+    - `.gitattributes` drží LF v zdrojoch a hotovom HTML a nemení bajty vo fixtures a ukážkach.
+    - Playwright má navyše projekty `rozcestnik-desktop` a `rozcestnik-mobil`; len v nich bežia `index.spec.js` a `zhoda.spec.js`. `model.spec.js` sa na kontrolnej stránke nespúšťa. Projekt `kontrolna` existuje iba pri `--project=kontrolna`.
+    - Test zistí svoju stránku z `testInfo.project.metadata` (`id`, `url`, `viewport`).
+    - `index.html` build nespracúva. Keď do neho U-16 pridá skript, musí doplniť aj jeho hash do CSP.
 
 ### Vlna B: jadro
 

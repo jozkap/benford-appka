@@ -1,0 +1,7 @@
+# Hotové HTML obsahuje hashe skriptov a build musí byť všade rovnaký, preto LF aj na Windows.
+* text=auto eol=lf
+*.woff2 binary
+*.xlsx binary
+# Testovacie a ukážkové súbory sú skutočné bajty (CRLF, UTF-16, windows-1250).
+tests/fixtures/** -text
+data/ukazky/** -text

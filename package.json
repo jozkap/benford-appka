@@ -1,0 +1,15 @@
+{
+  "name": "benford-appka",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Päť návrhov appky, ktorá vyhodnotí súbory čísel podľa Benfordovho zákona",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.js"
+  }
+}

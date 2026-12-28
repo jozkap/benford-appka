@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/5-porovnavac/ a src/core/. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2ohb5EHqcdOPOoNoJnR6JxpLu9sW8Cb/ibCBRx265FM=' 'sha256-FbJgnn0LpjArpYz8ry31VS5tHiTrsERY4TpRgpV3E1Q=' 'sha256-hXVwV/vDZoCVeNc5PbnSn+D1u5hYQwQcMGpTEYlSw2Y='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porovnávač – Benfordov zákon</title>
+<style>
+body {
+  margin: 0;
+  padding: 1rem;
+  background: #F6F7F8;
+  color: #15181C;
+}
+</style>
+</head>
+<body>
+<main data-testid="app">
+<h1>Porovnávač</h1>
+</main>
+<script id="bf-core">
+// Zakladá globálny objekt BF. Načítava sa prvý v stránke, vo Workeri aj v Node.
+// Ostatné súbory jadra siahajú na BF.* iných súborov až vo vnútri funkcií, nie pri načítaní.
+(function () {
+  'use strict';
+  const BF = globalThis.BF || (globalThis.BF = {});
+
+  // Očakávaná chyba; code je zo zoznamu „error“ v docs/SPEC.md, časť 5.
+  BF.Err = class Err extends Error {
+    constructor(code, params = {}) {
+      super(code);
+      this.name = 'BF.Err';
+      this.code = code;
+      this.params = params;
+    }
+  };
+})();
+;
+// Rozpoznanie formátu a čítanie čísel (U-2).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+
+  BF.numbers = {};
+})();
+;
+// Očakávané podiely, chí-kvadrát, MAD a z-skóre (U-2).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+
+  BF.stats = {};
+})();
+;
+// Kódovanie, oddeľovač a rozdelenie textových tabuliek (U-3).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+
+  BF.table = {};
+})();
+;
+// Čítač XLSX (U-4).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+
+  BF.xlsx = {};
+})();
+;
+// BF.analyze: vyhodnotenie jedného stĺpca (U-7).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+})();
+;
+// BF.createEngine: ten istý engine vo Workeri aj v hlavnom vlákne (U-7).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+})();
+;
+// Prepojenie enginu so správami Workera (U-7).
+// Tento súbor beží aj v hlavnom vlákne a v Node, preto smie počúvať správy len vtedy,
+// keď existuje WorkerGlobalScope. Worker sa skladá z Blobu s textom skriptu #bf-core.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+})();
+</script>
+<script type="application/json" id="bf-samples">{"records":[],"files":{}}</script>
+<script id="bf-ui">
+// Preklady: BF.t, BF.msg, BF.addMessages, BF.applyI18n, BF.verdictText (U-5).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+})();
+;
+// Formát čísel podľa jazyka (U-5).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+
+  BF.fmt = {};
+})();
+;
+// BF.el: bezpečné vytváranie DOM (U-5).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+})();
+;
+// Ukážkové dáta: BF.samples (U-6). API: docs/SPEC.md, časť 6 a 10.
+// Build vkladá pred skripty UI dátový blok <script type="application/json" id="bf-samples">:
+//   {"records": [záznamy z ukazky.json bez zmeny], "files": {"nazov.csv": "<base64>"}}
+// Každý súbor je v "files" raz. Ten istý objekt vráti v Node collectSamples(root) z tools/build.mjs.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+
+  BF.samples = [];
+})();
+;
+// SVG grafy (U-8).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+
+  BF.chart = {};
+})();
+;
+// Výpočet k vysvetleniu zákona (U-8).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+
+  BF.explain = {};
+})();
+;
+// Export PNG, CSV a správa na tlač (U-8).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+
+  BF.exports = {};
+})();
+;
+// BF.createSession: stav appky (U-7).
+// API: docs/SPEC.md, časť 6.
+(function () {
+  'use strict';
+  const BF = globalThis.BF;
+})();
+</script>
+<script id="bf-navrh">
+// Vlastné texty návrhu: BF.addMessages({ sk: { 'ui.kluc': '…' }, en: { 'ui.kluc': '…' } });
+(function () {
+  'use strict';
+})();
+;
+// Rozhranie návrhu. Používa len API z docs/SPEC.md, časť 6; načítava sa ako posledné.
+(function () {
+  'use strict';
+})();
+</script>
+</body>
+</html>
