@@ -89,6 +89,7 @@
     'import.format': ['Desatinný znak', 'Decimal mark'],
     'import.preview': ['Ukážka prvých riadkov', 'Preview of the first rows'],
     'import.row': ['Riadok', 'Row'],
+    'import.value': ['Prečítané číslo', 'Number as read'],
     'import.count': [
       'Použiteľné čísla: {used} z {total} {total|hodnoty|hodnôt|hodnôt}',
       'Usable numbers: {used} of {total} {total|value|values}'],
@@ -279,6 +280,9 @@
     'error.read_failed': [
       'Súbor sa nepodarilo načítať. Skontrolujte, či ešte existuje, a skúste to znova.',
       'The file could not be loaded. Check that it still exists and try again.'],
+    'error.browser_unsupported': [
+      'Tento prehliadač nevie otvoriť súbory XLSX. Aktualizujte ho alebo dáta uložte ako CSV.',
+      'This browser cannot open XLSX files. Update it or save the data as CSV.'],
     'error.internal': [
       'V appke nastala chyba. Skúste to znova; ak sa zopakuje, obnovte stránku.',
       'Something went wrong in the app. Try again; if it keeps happening, reload the page.'],

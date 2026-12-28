@@ -15,7 +15,8 @@ const CODES = {
   warning: ['narrow_range', 'sequential', 'same_length', 'years', 'leading_zeros', 'duplicates', 'price_endings',
     'mixed_signs', 'small_sample', 'low_expected', 'many_excluded', 'ambiguous_number_format', 'formulas_without_values'],
   error: ['empty_file', 'empty_paste', 'xls_unsupported', 'password_protected', 'type_unsupported', 'xlsx_corrupt',
-    'file_too_large', 'sheet_too_large', 'no_numbers', 'read_failed', 'internal'],
+    'file_too_large', 'sheet_too_large', 'no_numbers', 'read_failed',
+    'browser_unsupported', 'internal'],
 };
 const PARAMS = { n: 5, tests: ['first2'] };
 const MATH = fs.readFileSync(path.join(ROOT, 'docs/MATH.md'), 'utf8');

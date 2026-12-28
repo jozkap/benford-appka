@@ -96,10 +96,16 @@ Príkazy fungujú od U-1.
 
 ### Vlna C
 
-- [ ] **U-7 Analýza, engine, Worker a relácia**
+- [x] **U-7 Analýza, engine, Worker a relácia**
   - Súbory: `src/core/{analyze,engine,worker,session}.js`, `tests/unit/{analyze,engine,session}.test.js`.
   - `session` musí v Node bežať bez Workera. Testy: poradie súbežných volaní, viac súborov naraz s jedným chybným, zrušenie importu, posledný odstránený dataset, päť v porovnaní, 100 000 riadkov, súčet riadkov pod číslicou rovný počtu a časti `datasets`, `edgeInputs`, `heuristics`, `resolution` z `reference.json`.
   - AK-5 až AK-7, AK-12 až AK-15, AK-19 až AK-24, AK-26 (logika).
+  - Doplnené oproti plánu:
+    - `tests/e2e/relacia.spec.js` skúša reláciu v Chromiu s Workerom: ukážka, XLSX, 100 000 riadkov, pád Workera a beh bez neho. U-9 ho nemení.
+    - Nový kód chyby `browser_unsupported` (XLSX v prehliadači bez `DecompressionStream`), nový text `import.value`.
+    - `Source.preview` má navyše `value` a `reason`, bez nich by sa pri prepnutí desatinného znaku (AK-10) v ukážke nič nezmenilo. `Dataset` má navyše `columnLetter`.
+    - SPEC, časti 5 a 6, je zosúladený so skutočným API po U-2 až U-7.
+    - Kontrola poradových čísel nerozpisuje celé čísla dlhšie než 1000 číslic; také čísla sa za poradové nepovažujú.
 
 ### Vlna D
 

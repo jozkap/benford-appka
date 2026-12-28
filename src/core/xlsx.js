@@ -141,7 +141,13 @@
     if (entry.method === 0) {
       for (let at = 0; at < data.length; at += INPUT_STEP) accept(data.subarray(at, at + INPUT_STEP));
     } else {
-      const reader = inputStream(data).pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+      let inflate;
+      try {
+        inflate = new DecompressionStream('deflate-raw');
+      } catch {
+        throw new BF.Err('browser_unsupported');   // starší prehliadač ho nemá alebo nepozná deflate-raw
+      }
+      const reader = inputStream(data).pipeThrough(inflate).getReader();
       try {
         for (;;) {
           let step;

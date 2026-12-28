@@ -120,14 +120,17 @@ Ak nie je uvedené inak, platia pre každý z piatich návrhov.
 
 ```js
 Source = {
-  id, name, kind,            // 'csv'|'txt'|'xlsx'|'paste'|'sample'
-  encoding,                  // 'utf-8'|'utf-16le'|'utf-16be'|'windows-1250'|null
+  id, name, kind,            // 'csv'|'txt'|'xlsx'|'paste'; určuje ho obsah súboru, nie prípona
+  encoding,                  // 'utf-8'|'utf-16le'|'utf-16be'|'windows-1250'|null (xlsx, paste)
   delimiter,                 // ';'|','|'\t'|'|'|'space'|'none'|null (xlsx)
   sheets: [{name, hidden}],  // CSV/TXT/paste: jeden hárok s name ''
-  selection: {sheet, column, header, delimiter, numberFormat},   // indexy od 0
-  columns: [{index, letter, label, numericCount, nonEmptyCount}],// aktuálneho hárka
-  preview: [{row, cells: [string]}],     // najviac 8 riadkov
-  numberFormat: {used, ambiguous},       // used: 'comma'|'dot'
+  selection: {sheet, column, header, delimiter, numberFormat},   // indexy od 0; column null = hárok je prázdny
+  columns: [{index, letter, label, numericCount, nonEmptyCount}],
+                             // len neprázdne stĺpce hárka, preto index nie je poradie v poli; bez hlavičky je label ''
+  preview: [{row, cells: [string], value, reason}],
+                             // prvých najviac 8 neprázdnych riadkov vrátane hlavičky; cells[i] patrí k columns[i]
+                             // value: číslo prečítané z vybraného stĺpca (Number) alebo null; reason: dôvod vyradenia alebo null
+  numberFormat: {used, ambiguous},       // used: 'comma'|'dot'; ambiguous zostáva true aj po voľbe používateľa
   counts: {total, used, excluded},       // pre vybraný stĺpec
   transposed,                            // jeden riadok čísel zmenený na stĺpec
   warnings: [Msg],
@@ -135,12 +138,15 @@ Source = {
 }
 
 Dataset = {
-  id, sourceId, name, sheetName, columnLabel, sampleId,  // sampleId alebo null
+  id, sourceId, sampleId,    // sampleId alebo null
+  name,                      // jedinečný: „a.csv“, „a.csv (2)“; pri ukážke a vložených číslach sa mení s jazykom
+  sheetName,                 // '' mimo XLSX
+  columnLabel, columnLetter, // columnLabel je '' bez hlavičky; potom BF.t('import.columnUntitled', {letter: columnLetter})
   counts: {total, used, excluded},
   excluded: [{reason, count, examples: [{row, raw}]}],   // najviac 5 príkladov
-  columns: [string],               // názvy stĺpcov pre výpis riadkov, najviac 8
+  columns: [string],               // prvých najviac 8 ostatných neprázdnych stĺpcov (bez vybraného): názov, inak písmeno
   summary: {min, max, orders, spread90},  // z |x|; orders = log10(max/min); min/max mimo rozsahu double je null
-  warnings: [Msg],
+  warnings: [Msg],                 // v poradí zoznamu nižšie; low_expected má params {tests: [TestId]}, ostatné {}
   tests: {first: TestResult, second: TestResult, first2: TestResult},
   verdict: {code, conflict, params: {n, min, unsuitable, alsoIn: [TestId]}}
 }
@@ -156,16 +162,20 @@ TestResult = {
 
 Pri `n = 0` sú `observed`, `diff`, `z`, `p`, `expectedCount`, `chi2.value`, `chi2.p`, `chi2.minExpected`, `mad.value`, `mad.level` a `mad.expectedByChance` `null`; nikdy `NaN`.
 
+`counts.used` datasetu je vždy aspoň 1, takže test `first` má v appke vždy `n > 0`; `second` a `first2` môžu mať `n = 0`.
+
+Texty buniek (`preview`, `examples`, `rows`) dlhšie než 1000 znakov sú skrátené a končia „…“. Číslice sa vždy počítajú z celého textu. Číslo z XLSX je v nich s desatinnou bodkou, dátum v ISO tvare.
+
 **Kódy** (uzavreté zoznamy; ak MATH.md potrebuje ďalší, doplní sa sem aj do prekladov):
 
-- `verdict.code` aj `TestResult.verdict`: `too_few`, `consistent`, `small_deviation`, `inconclusive`, `deviation`. Záver datasetu je záver testu `first`. `conflict: true` znamená, že MAD a chí-kvadrát ukazujú opačným smerom. `unsuitable` a `alsoIn` (testy s lokálnou odchýlkou) pridávajú vety, kód nemenia. Pravidlá: MATH.md, časť 7.
+- `verdict.code` aj `TestResult.verdict`: `too_few`, `consistent`, `small_deviation`, `inconclusive`, `deviation`. Záver datasetu je záver testu `first`. `conflict: true` znamená, že MAD a chí-kvadrát ukazujú opačným smerom; z kódu záveru sa odvodiť nedá. `unsuitable` a `alsoIn` (testy s lokálnou odchýlkou) pridávajú vety, kód nemenia. Pravidlá: MATH.md, časť 7.
 - `mad.level`: `close`, `acceptable`, `marginal`, `nonconforming`.
 - `excluded.reason`: `empty`, `text`, `zero`, `date`, `format_conflict`, `boolean`, `error`, `formula_no_value`.
 - `warnings` datasetu: `narrow_range`, `sequential`, `same_length`, `years`, `leading_zeros`, `duplicates`, `price_endings`, `mixed_signs`, `small_sample`, `low_expected`, `many_excluded`. Podmienky: MATH.md, časť 8.
 - `warnings` zdroja: `ambiguous_number_format`, `formulas_without_values`.
-- `error`: `empty_file`, `empty_paste`, `xls_unsupported`, `password_protected`, `type_unsupported`, `xlsx_corrupt`, `file_too_large`, `sheet_too_large`, `no_numbers`, `read_failed`, `internal`.
+- `error`: `empty_file`, `empty_paste`, `xls_unsupported`, `password_protected`, `type_unsupported`, `xlsx_corrupt`, `file_too_large`, `sheet_too_large`, `no_numbers`, `read_failed`, `browser_unsupported` (chýba `DecompressionStream`, týka sa len XLSX), `internal`.
 
-**Počítanie riadkov.** `total` sú bunky zvoleného stĺpca od prvého riadka po hlavičke (alebo od prvého riadka) po posledný neprázdny riadok hárka. `row` je poradie v pôvodnom súbore od 1 vrátane hlavičky; pri bunke s viacerými riadkami textu ide o poradie záznamu. Pri `transposed` je to poradie hodnoty.
+**Počítanie riadkov.** `total` sú bunky zvoleného stĺpca od prvého riadka po hlavičke (alebo od prvého riadka) po posledný neprázdny riadok hárka. `row` je poradie v pôvodnom súbore od 1 vrátane hlavičky; pri bunke s viacerými riadkami textu ide o poradie záznamu. Pri `transposed` je to poradie hodnoty vrátane prípadného názvu na začiatku.
 
 ## 6. Verejné API jadra
 
@@ -182,19 +192,40 @@ Súbory v `src/core` rozširujú `globalThis.BF`. V Node sa načítajú cez `req
 | | `BF.stats.digitOf(sig, testId)` | číslo alebo `null`, ak `sig` nemá dosť číslic; spôsobilé krátke hodnoty predtým doplní `analyze` nulou (MATH.md, časť 2.3) |
 | | `BF.stats.evaluate(counts, testId, skipped)` | `TestResult` |
 | | `BF.stats.chi2p(x, df)` | p-hodnota |
+| | `BF.stats.verdict(testId, n, mad, p)` | `{code, conflict}` podľa MATH.md, časť 7 |
+| | `BF.stats.TESTS[testId]` | zmrazené konštanty: `labels` (číslice v poradí), `expected`, `minN`, `recommendedN`, `critical`, `madLimits` |
 | `table.js` | `BF.table.decode(Uint8Array)` | `{text, encoding}` |
-| | `BF.table.parse(text, delimiter='auto')` | `{rows: Cell[][], delimiter, transposed}` |
+| | `BF.table.parse(text, delimiter='auto')` | `{rows: Cell[][], delimiter, transposed}`; prijme aj oddeľovač, ktorý predtým vrátil. Prázdny text dá `rows: []` |
 | | `BF.table.detectHeader(rows)` | boolean |
 | `xlsx.js` | `await BF.xlsx.open(Uint8Array)` | `{sheets:[{name, hidden}], readSheet(index): Promise<Cell[][]>}`; chyba je `BF.Err` |
-| `analyze.js` | `BF.analyze(cells, {firstRow, numberFormat, delimiter})` | dátová časť `Dataset` + interné pole riadkov |
+| `analyze.js` | `BF.analyze(cells, {firstRow, numberFormat, delimiter})` | `counts`, `excluded`, `summary`, `warnings`, `tests`, `verdict` z `Dataset` a vnútorný `index` pre výpis riadkov |
 | `engine.js` | `BF.createEngine()` | `open`, `select`, `commit`, `rows`, `release`; ten istý objekt vo Workeri aj mimo neho |
+| `worker.js` | – | spojí engine so správami Workera; mimo Workera nerobí nič |
+
+Návrh z worker časti priamo potrebuje nanajvýš `BF.stats.TESTS` a `BF.stats.expected`. So súbormi pracuje len cez reláciu; engine je opísaný v hlavičke `engine.js`.
 
 ```js
 Cell = {t: 's'|'n'|'d'|'b'|'e'|'f'|'', v: string}
 // text | číslo | dátum | logická | chyba | vzorec bez hodnoty | prázdna
-// row = index riadka v rows + 1; prázdne riadky sa v rows zachovávajú
+// row = index riadka v rows + 1; prázdny riadok je v rows ako []
 BF.Err = class extends Error { code; params }
 ```
+
+`Cell.v` je vždy reťazec:
+
+| `t` | `v` |
+|---|---|
+| `s` | text bunky; v CSV, TXT a vloženom texte je každá neprázdna bunka `s`, aj číslo |
+| `n` | číslo s desatinnou bodkou na 15 platných číslic, napr. `36.3`; číta sa cez `BF.numbers.fromDouble(Number(v))` |
+| `d` | dátum v ISO tvare: `2024-01-01`, `2024-01-01 12:00:00` alebo len čas `06:00:00` |
+| `b` | `TRUE` alebo `FALSE` |
+| `e` | kód chyby, napr. `#DIV/0!` |
+| `f` | `=` a text vzorca; pri zdieľanom vzorci môže byť len `=` |
+| prázdne | `''`; všetky prázdne bunky sú jeden zmrazený objekt, preto sa bunky nesmú meniť |
+
+Riadky majú rôznu dĺžku; chýbajúca bunka na konci riadka je prázdna.
+
+**Ktorý čítač sa použije.** Súbor so začiatkom `50 4B 03 04`, `50 4B 05 06` (ZIP) alebo `D0 CF 11 E0` ide do čítača XLSX, všetko ostatné je text; CSV tak môže začínať aj písmenami `PK`. Text so znakom NUL na začiatku, PDF, RTF, HTML a XML je `type_unsupported`. Súbor s príponou `.csv` je `csv`, iný textový `txt`. Súbor bez obsahu alebo len s medzerami je `empty_file`, vložený text `empty_paste`.
 
 **Pravidlá textových tabuliek**
 - Kódovanie: BOM, potom striktné UTF-8, inak windows-1250.
@@ -207,11 +238,12 @@ BF.Err = class extends Error { code; params }
 - Hlavička: prvý neprázdny riadok má aspoň jednu textovú bunku, z čísel najviac celé roky 1800 až 2100 a pod ním sú čísla. Ak v ňom roky sú, v každom stĺpci pod nimi musí byť rokov menej než polovica neprázdnych buniek: `Krajina;2022;2023` je hlavička, `Slovensko;2022;5400` nad ďalšími riadkami s rokmi nie.
 
 **Pravidlá XLSX**
-- Formát sa určuje podľa obsahu, nie prípony. Podpis `PK` je ZIP a musí mať `xl/workbook.xml`; podpis `D0 CF 11 E0` je `.xls` alebo šifrovaný súbor (rozlíši prúd `EncryptedPackage`).
-- ZIP sa číta cez centrálny adresár, metódy 0 a 8. Zip64 a iné metódy sú `xlsx_corrupt`.
-- Rozbalená položka má strop 300 MB kontrolovaný počas čítania, hárok 5 000 000 buniek: `sheet_too_large`.
+- Formát sa určuje podľa obsahu, nie prípony. ZIP musí mať `xl/workbook.xml` (alebo `workbook2.xml` a podobne); bez neho ide o `.docx`, `.ods`, `.xlsb` či iný archív: `type_unsupported`. Podpis `D0 CF 11 E0` je šifrovaný súbor (`password_protected`, má prúd `EncryptedPackage`) alebo `.xls` (`xls_unsupported`).
+- ZIP sa číta cez centrálny adresár, metódy 0 a 8. Zip64, iné metódy, nesediaca veľkosť alebo kontrolný súčet a neplatné XML sú `xlsx_corrupt`, položka šifrovaná v ZIP je `password_protected`.
+- `sheet_too_large`: rozbalená položka nad 300 MB, hárok nad 5 000 000 buniek (aj prázdne miesta pred poslednou vyplnenou bunkou riadka) alebo nad 5 000 000 zdieľaných textov. Kontroluje sa počas čítania.
+- Hárky s grafom sa v zozname vynechajú; zošit len s nimi je `no_numbers`.
 - Vo Workeri ani v Node nie je `DOMParser`, preto vlastný jednoduchý prechod XML: entity, CDATA, predpona menného priestoru, formátovaný text z viacerých `<r>`, vynechané `<rPh>`, `inlineStr`, `t="str"`, chýbajúce atribúty `r`. Cesty hárkov cez `workbook.xml.rels`.
-- Dátum je číselná bunka, ktorej štýl má dátumový `numFmt` (vstavaný alebo vlastný, mimo textu v úvodzovkách a hranatých zátvoriek).
+- Dátum je bunka typu `d` alebo číselná bunka, ktorej štýl má dátumový `numFmt`: vstavaný (14–22, 27–36, 45–47, 50–58, 71–81) alebo vlastný so značkou `y`, `m`, `d`, `h` či `s`. Text v úvodzovkách, znak po `\`, `_`, `*` a obsah hranatých zátvoriek sa nerátajú, okrem uplynutého času `[h]`, `[mm]`, `[ss]`. Zohľadňuje sa aj systém dátumov 1904.
 - Číslo sa pred prevzatím číslic zaokrúhli na 15 platných číslic, čo je presnosť Excelu; `2.9999999999999996` je teda 3. Formát zobrazenia hodnotu nemení.
 - Hárky sa čítajú až pri výbere.
 
@@ -222,37 +254,52 @@ const s = BF.createSession({onChange(state) {}});   // DOM sa nedotýka
 s.state = {
   lang, busy: null | {phase: 'reading'|'parsing'|'analyzing', name},
   pending: [Source],        // import sa robí pre pending[0]
-  pendingTotal, pendingIndex,           // pre text „1 z 3“
+  pendingTotal, pendingIndex,           // pre text „1 z 3“; bez importu 0 a 0
   datasets: [Dataset], activeId, testId,
   selectedDigit: null | {testId, digit},
   rows: null | {datasetId, testId, digit, total, offset, items: [{row, raw, cells: [string]}]},
   compareIds,               // najviac 4; nové datasety sa pridávajú, kým je miesto
-  notices: [{id, code, params}]         // chyby na zobrazenie
+  notices: [{id, code, params}]         // chyby na zobrazenie: BF.msg('error', notice)
 }
 ```
 
-Stav je pre návrh len na čítanie. Metódy vracajú Promise splnený po ustálení stavu; očakávané chyby neodmietajú Promise, ale pridajú `notices`. Operácie sa vykonávajú v poradí volania.
+- **Stav** je len na čítanie. Pri každej zmene vznikne nový zmrazený objekt a zavolá sa `onChange`; časti, ktoré sa nezmenili, zostávajú tým istým objektom, takže `===` stačí na zistenie, čo treba prekresliť. Pri vytvorení relácie sa `onChange` nevolá, prvé vykreslenie urobí návrh sám.
+- **Metódy** vracajú Promise splnený po ustálení stavu. Očakávané chyby ho neodmietajú, ale pridajú `notices`; tá istá chyba toho istého súboru sa v zozname neopakuje. Odmietnu ho iba nezmyselné argumenty (`TypeError`), napríklad neznámy test. Nečakaná chyba je `internal` a jej stopa ide do konzoly.
+- **Poradie.** Operácie sa vykonávajú v poradí volania. Výnimkou sú `setTest`, `toggleCompare`, `setLang` a `dismissNotice`: zmenia stav hneď, ešte pred návratom, aj keď sa práve číta súbor.
+- **Import.** `updatePending`, `confirmPending` a `cancelPending` sa vzťahujú na zdroj, ktorý bol na rade pri volaní. Ak ho medzitým vystriedal iný (dvojklik), neurobia nič. `confirmPending` neurobí nič ani vtedy, keď má zdroj `error`. Zmenu desatinného znaku používateľ uvidí v `preview[].value` (text `import.value`), `cells` sú vždy pôvodný zápis.
+- **Kým sa načítavajú riadky**, je `selectedDigit` nastavené a `rows` je `null`; `busy` sa pri tom nemení.
+- `pendingTotal` je počet súborov dávky vrátane tých, ktoré sa ešte len prečítajú; chybný súbor sa z neho odráta.
+- Výpočty bežia vo Workeri. Ak sa nedá spustiť, bežia v hlavnom vlákne a výsledok je rovnaký. Po páde Workera zostanú hotové výsledky, rozpracované importy sa zahodia a riadky ani ďalší stĺpec starších súborov už nie sú dostupné (`internal`).
 
 | Metóda | Účinok |
 |---|---|
-| `s.addFiles(FileList|File[])`, `s.addText(text)` | pridá do `pending` |
-| `s.addSample(id)` | rovno vytvorí dataset; opakovaný klik iba aktivuje existujúci |
-| `s.updatePending({sheet?, column?, header?, delimiter?, numberFormat?})` | prepočíta `pending[0]` |
+| `s.addFiles(FileList|File[])`, `s.addText(text)` | pridá do `pending`; zoznam sa skopíruje hneď, `input.value` sa teda smie vynulovať |
+| `s.addSample(id)` | rovno vytvorí a aktivuje dataset; opakovaný klik iba aktivuje existujúci |
+| `s.updatePending({sheet?, column?, header?, delimiter?, numberFormat?})` | prepočíta `pending[0]`; `column` je `columns[i].index`. Zmena hárka alebo oddeľovača nanovo určí hlavičku, stĺpec aj formát, zmena stĺpca formát |
 | `s.confirmPending()`, `s.cancelPending()` | vytvorí a aktivuje dataset / zahodí |
-| `s.reopen(datasetId)` | zdroj vráti do importu pre ďalší stĺpec |
-| `s.setActive(id)`, `s.remove(id)` | zmena výberu, pri zmene sa zruší `selectedDigit` |
-| `s.setTest(testId)`, `s.selectDigit(testId, digit|null)` | `selectDigit` načíta prvých 50 riadkov |
-| `s.loadRows(offset)` | stránka riadkov po 50 |
-| `s.toggleCompare(id)` | vracia `false`, ak by bol piaty |
-| `s.setLang('sk'|'en')`, `s.dismissNotice(id)` | |
+| `s.reopen(datasetId)` | zdroj vráti na začiatok importu s výberom tohto datasetu; ak už v importe je, nič |
+| `s.setActive(id)`, `s.remove(id)` | zmena výberu; keď sa zmení aktívny dataset, zruší sa `selectedDigit` aj `rows`. Po odstránení aktívneho sa aktivuje susedný |
+| `s.setTest(testId)` | `selectedDigit` ponechá |
+| `s.selectDigit(testId, digit|null)` | `digit` je číslo, nie reťazec; načíta prvých 50 riadkov, `null` výber zruší |
+| `s.loadRows(offset)` | stránka riadkov po 50 pre `selectedDigit`; za koncom vráti poslednú |
+| `s.toggleCompare(id)` | Promise s hodnotou `false`, ak by bol piaty, inak `true` |
+| `s.setLang('sk'|'en')` | zavolá `BF.setLang`, preloží názvy ukážok a vložených čísel; texty stránky prekreslí návrh v `onChange` cez `BF.applyI18n` |
+| `s.dismissNotice(id)` | odstráni správu |
 
 | Funkcia | Účel |
 |---|---|
-| `BF.t(key, params)`, `BF.msg(group, msg)` | preklad; skupiny `verdict`, `verdictNote`, `mad`, `reason`, `warning`, `error`. Chýbajúci kľúč vyhodí chybu v testoch a v appke vráti kľúč |
+| `BF.t(key, params)`, `BF.msg(group, msg)` | preklad; skupiny `verdict`, `verdictNote`, `mad`, `reason`, `warning`, `error`. Chýbajúci kľúč vyhodí chybu v testoch, v appke ju ohlási do konzoly a vráti kľúč |
+| `BF.msg('verdict', {code: t.verdict, params: {testId: t.id, n: t.n}})` | záver jedného testu `t`; minimum si doplní sám |
+| `BF.getLang()`, `BF.setLang(lang)` | jazyk a jeho uloženie; návrh ho mení len cez `s.setLang` |
 | `BF.addMessages({sk, en})` | vlastné texty návrhu s predponou `ui.` |
-| `BF.applyI18n(root)` | vyplní `data-i18n` a `data-i18n-attr="aria-label:kluc"` |
-| `BF.fmt.num(x, decimals)`, `.pct(x, decimals)`, `.int(x)`, `.p(x)` | formát podľa jazyka; `null` je pomlčka |
-| `BF.el(tag, attrs, ...children)` | bezpečné vytvorenie DOM, text iba ako textový uzol |
+| `BF.applyI18n(root)` | nastaví `<html lang>`, vyplní `data-i18n` (nahradí celý obsah prvku) a `data-i18n-attr="aria-label:kluc"`, viac dvojíc oddeľuje `;` |
+| `BF.fmt.num(x, decimals)`, `.int(x)` | číslo podľa jazyka; bez `decimals` celé číslo celé, iné na 6 platných číslic |
+| `BF.fmt.pct(x, decimals=1)`, `.pp(x, decimals=1)` | podiel 0–1 ako percentá; rozdiel podielov v percentuálnych bodoch so znamienkom |
+| `BF.fmt.p(x)`, `.pText(x)` | p-hodnota `0,0312` alebo `< 0,0001`; celá `p = 0,0312` alebo `p < 0,0001` |
+| `BF.fmt.date(date)`, `.raw(x)` | dátum z `Date`; číslo v plnej presnosti do CSV |
+| | `null`, `undefined`, `NaN` a nekonečno sú pomlčka, pri `raw` prázdny text |
+| `BF.el(tag, attrs, ...children)` | bezpečné vytvorenie DOM, text iba ako textový uzol. Udalosť je `onclick: funkcia`, `style` je objekt, `null` atribút alebo dieťa sa vynechá, deti smú byť aj v poliach. Prvok SVG: `BF.el('svg:rect', …)` |
+| `BF.fill(node, ...children)` | nahradí obsah uzla |
 | `BF.chart.mount(container, {kind:'digits', dataset, testId, selectedDigit}, opts)` | vloží SVG |
 | `BF.chart.mount(container, {kind:'compare', datasets, testId}, opts)` | porovnávací graf |
 | `BF.chart.mount(container, {kind:'explain', shares}, opts)` | graf vysvetlenia |
@@ -261,6 +308,7 @@ Stav je pre návrh len na čítanie. Metódy vracajú Promise splnený po ustál
 | `BF.exports.print(datasets)` | naplní `#bf-report` a zavolá `window.print()` |
 | `BF.explain.growth({ratePct, steps})` | `{counts, shares}` prvých číslic postupnosti od 1; predvolene 500 krokov |
 | `BF.samples` | `[{id, name:{sk,en}, about:{sk,en}, source, generated}]` |
+| `BF.sampleFile(id)`, `BF.loadSamples(block)` | len pre reláciu a testy: `{file, bytes, sheet, column}` ukážky; načítanie bloku, v stránke prebehne samo |
 
 `opts` grafu: `{width, height, theme, onDigit(digit)}`. `theme = {bg, ink, muted, grid, observed, expected, flag, font, series: [4 farby], bar: 'solid'|'hatch'|'dots', expectedMark: 'line'|'tick'|'step'}`. Návrh môže namiesto `mount` kresliť vlastný graf, ak má tie isté kotvy; export vždy používa `BF.chart` s témou návrhu a systémovým písmom.
 
@@ -339,7 +387,7 @@ Jediné miesto je `data/ukazky/`. `ukazky.json` je pole v poradí zobrazenia:
  "source": "…", "generated": false}
 ```
 
-`sheet` a `column` sú názvy; `file` je CSV alebo XLSX, takže autorov Excel sa použije priamo. Build overí, že súbor existuje, a vloží ho ako base64; existenciu hárka a stĺpca overí `npm test`. Ukážka ide tým istým čítaním ako nahratý súbor.
+`sheet` a `column` sú názvy; `sheet: null` je prvý viditeľný hárok, `column: null` stĺpec, ktorý by predvybral import. `file` je CSV alebo XLSX, takže autorov Excel sa použije priamo. Build overí, že súbor existuje, a vloží ho ako base64; existenciu hárka a stĺpca overí `npm test`. Ukážka ide tým istým čítaním ako nahratý súbor.
 
 Prvá sada sa preberá z `tests/reference/datasets/`; obsah, zdroje a výsledky opisuje MATH.md, časť 10.
 
