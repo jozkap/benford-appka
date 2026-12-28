@@ -64,29 +64,29 @@ Príkazy fungujú od U-1.
 
 ### Vlna B: jadro
 
-- [ ] **U-2 Čísla a štatistika**
+- [x] **U-2 Čísla a štatistika**
   - Súbory: `src/core/{numbers,stats}.js`, `tests/unit/{numbers,stats}.test.js`.
   - Testy čítajú priamo `tests/reference/reference.json` (konštanty, `chi2Sf`, `parse`, `doubles`, `columns`, `vectors`, `states`) s toleranciami z neho. `tests/reference/` patrí matematikovi, vývojár ju nemení.
   - AK-10, AK-19, časť AK-22.
 
-- [ ] **U-3 Textové tabuľky**
+- [x] **U-3 Textové tabuľky**
   - Súbory: `src/core/table.js`, `tests/unit/table.test.js`, `tests/fixtures/csv/`.
   - Fixtures sú skutočné bajty: UTF-8 s BOM a bez, UTF-16LE, windows-1250; každý oddeľovač; úvodzovky, zalomenie v bunke, CRLF; `12,5` na riadok; `100 200 300` v jednom riadku.
   - AK-8, AK-9, časť AK-7.
 
-- [ ] **U-4 Čítač XLSX**
+- [x] **U-4 Čítač XLSX**
   - Súbory: `src/core/xlsx.js`, `tests/unit/xlsx.test.js`, `tests/fixtures/xlsx/`, `tests/fixtures/make-xlsx.js`.
   - Fixtures skladá skript (ZIP s metódou 0 aj 8, data descriptor). Pokryť každé pravidlo XLSX zo SPEC, časť 6, vrátane poškodeného archívu, šifrovaného súboru, `.xls` a prekročeného stropu.
   - Skript nevytvorí presne to, čo Excel. Kontrola na súbore uloženom skutočným Excelom alebo LibreOffice zostáva ako položka U-16.
   - AK-11, časť AK-12.
 
-- [ ] **U-5 Preklady, formát a bezpečný DOM**
+- [x] **U-5 Preklady, formát a bezpečný DOM**
   - Súbory: `src/core/{i18n,format,dom}.js`, `tests/unit/{i18n,format}.test.js`.
   - Obsahuje texty pre všetky kódy zo SPEC, časť 5, vzorce, metodiku, vysvetlenie a popisy grafov. Interpretačné vety sú podľa MATH.md.
   - Testy: rovnaké kľúče a parametre v SK aj EN; každý kód má text; rovnaká kontrola pre `i18n.js` každého návrhu.
   - AK-3, AK-4, AK-16, AK-33.
 
-- [ ] **U-6 Ukážkové dáta**
+- [x] **U-6 Ukážkové dáta**
   - Súbory: `data/ukazky/*`, `src/core/samples.js`, `docs/UKAZKY.md`, `tests/unit/samples.test.js`.
   - Šesť súborov podľa SPEC, časť 10, skopírovať z `tests/reference/datasets/`; pri `obyvatelstvo` CSV so stĺpcom krajín.
   - `docs/UKAZKY.md` je podrobný návod na výmenu za autorov Excel podľa SPEC, časť 10, vrátane pregenerovania referenčných hodnôt.

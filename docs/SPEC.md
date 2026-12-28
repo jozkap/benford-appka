@@ -199,10 +199,12 @@ BF.Err = class extends Error { code; params }
 **Pravidlá textových tabuliek**
 - Kódovanie: BOM, potom striktné UTF-8, inak windows-1250.
 - Oddeľovač: tabulátor, `;`, `|`, `,` v tomto poradí, ak dá stabilný počet stĺpcov aspoň 2 v ≥ 90 % z prvých 50 neprázdnych riadkov; znaky v úvodzovkách sa nerátajú.
-- Ak je na každom riadku práve jedno číslo s desatinnou čiarkou (`12,5`), čiarka nie je oddeľovač.
-- Bez oddeľovača je riadok jedna bunka. Ak riadok nie je platné číslo s medzerou ako oddeľovačom tisícov a všetky jeho časti medzi medzerami sú čísla, delí sa medzerami (`space`).
+- Čiarka nie je oddeľovač, ak je každý riadok, ktorý ju obsahuje, jedno číslo s desatinnou čiarkou (`12,5`) alebo bodkou (`1,234.56`), prípadne čísla oddelené medzerami (`12,5 13,7`). Riadky bez čiarky (hlavička `Suma`, `n/a`) sa neposudzujú; `100,200,300` sú tri stĺpce.
+- Bez oddeľovača je riadok jedna bunka (`none`). Delenie medzerami (`space`) sa určuje pre celý súbor z prvých 50 neprázdnych riadkov: aspoň 90 % riadkov (bez hlavičky) tvoria len čísla a riadkov, ktoré sa dajú čítať iba ako viac čísel (`12 34`), je aspoň jeden a nie menej než tých, čo môžu byť jedno číslo s medzerou ako oddeľovačom tisícov (`1 234`). Potom sa delia všetky riadky vrátane hlavičky. Pevná medzera nedelí.
+- Úvodzovka bez páru alebo taká, za ktorej párom nenasleduje koniec bunky, je obyčajný znak.
+- Strop je 5 000 000 buniek kontrolovaný počas čítania, prázdny riadok sa ráta ako jedna: `sheet_too_large`.
 - Jediný neprázdny riadok s aspoň 3 číselnými bunkami sa zmení na stĺpec (`transposed`). Jediný riadok čísel oddelených medzerou sa delí vždy.
-- Hlavička: prvý neprázdny riadok nemá žiadnu číselnú bunku a pod ním sú čísla.
+- Hlavička: prvý neprázdny riadok má aspoň jednu textovú bunku, z čísel najviac celé roky 1800 až 2100 a pod ním sú čísla. Ak v ňom roky sú, v každom stĺpci pod nimi musí byť rokov menej než polovica neprázdnych buniek: `Krajina;2022;2023` je hlavička, `Slovensko;2022;5400` nad ďalšími riadkami s rokmi nie.
 
 **Pravidlá XLSX**
 - Formát sa určuje podľa obsahu, nie prípony. Podpis `PK` je ZIP a musí mať `xl/workbook.xml`; podpis `D0 CF 11 E0` je `.xls` alebo šifrovaný súbor (rozlíši prúd `EncryptedPackage`).

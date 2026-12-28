@@ -1,0 +1,4 @@
+položka	suma	kus
+Pero, modré	1,20	3
+Zošit	0,85	12
+Taška	1 234,50	1

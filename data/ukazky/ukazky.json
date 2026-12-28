@@ -1,1 +1,98 @@
-[]
+[
+  {
+    "id": "obyvatelstvo",
+    "file": "obyvatelstvo.csv",
+    "sheet": null,
+    "column": "population",
+    "name": {
+      "sk": "Obyvateľstvo krajín (2023)",
+      "en": "Country populations (2023)"
+    },
+    "about": {
+      "sk": "Skutočné dáta: počet obyvateľov 217 krajín a území v roku 2023. Z pôvodnej tabuľky sme vybrali rok 2023 a vynechali súhrnné skupiny, napríklad svet a regióny. Čísel je málo, preto má na výsledok veľký vplyv náhoda.",
+      "en": "Real data: populations of 217 countries and territories in 2023. We kept only 2023 from the original table and left out aggregate groups such as the world and regions. There are few numbers, so chance has a large effect on the result."
+    },
+    "source": "World Bank, World Development Indicators, SP.POP.TOTL; DataHub datasets/population, 13c7dcd; CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+    "generated": false
+  },
+  {
+    "id": "mocniny",
+    "file": "mocniny.txt",
+    "sheet": null,
+    "column": null,
+    "name": {
+      "sk": "Mocniny čísla 2",
+      "en": "Powers of 2"
+    },
+    "about": {
+      "sk": "Matematická postupnosť: 2, 4, 8, 16 a ďalej až po tisícu mocninu, ktorá má 302 číslic. Nič sa nemeralo, čísla sú presne vypočítané. Učebnicový príklad, pri ktorom prvé číslice zákonu takmer presne zodpovedajú.",
+      "en": "Mathematical sequence: 2, 4, 8, 16 and so on up to the thousandth power, which has 302 digits. Nothing was measured, the numbers are calculated exactly. A textbook example whose first digits follow the law almost exactly."
+    },
+    "source": "2^1 … 2^1000",
+    "generated": true
+  },
+  {
+    "id": "platby",
+    "file": "platby.txt",
+    "sheet": null,
+    "column": null,
+    "name": {
+      "sk": "Simulované platby",
+      "en": "Simulated payments"
+    },
+    "about": {
+      "sk": "Simulované dáta: 3000 vymyslených súm, nie skutočné platby. Každá vznikla tak, že počítač číslo 100 osemkrát po sebe vynásobil náhodným činiteľom. Také násobenie vedie k číslam cez viac rádov, ktoré sú so zákonom v súlade.",
+      "en": "Simulated data: 3000 made-up amounts, not real payments. For each one the computer multiplied 100 by a random factor eight times in a row. Such multiplication gives numbers over several orders of magnitude that are consistent with the law."
+    },
+    "source": "mulberry32, seed 20250101, n = 3000 (tests/reference/datasets.py)",
+    "generated": true
+  },
+  {
+    "id": "faktury",
+    "file": "faktury.txt",
+    "sheet": null,
+    "column": null,
+    "name": {
+      "sk": "Simulované faktúry pod 500",
+      "en": "Simulated invoices below 500"
+    },
+    "about": {
+      "sk": "Simulované dáta: 3000 vymyslených súm a k nim 150 zámerne pridaných súm od 475,00 do 499,99, nie skutočné faktúry. Napodobňujú faktúry, ktoré sa tesne zmestia pod hranicu 500. Pozrite si prvé dve číslice, najmä 47, 48 a 49.",
+      "en": "Simulated data: 3000 made-up amounts plus 150 deliberately added amounts from 475.00 to 499.99, not real invoices. They imitate invoices that just fit below a limit of 500. Look at the first two digits, especially 47, 48 and 49."
+    },
+    "source": "mulberry32, seed 20250102 + 20251102, n = 3000 + 150 (tests/reference/datasets.py)",
+    "generated": true
+  },
+  {
+    "id": "nahodne",
+    "file": "nahodne.txt",
+    "sheet": null,
+    "column": null,
+    "name": {
+      "sk": "Náhodné čísla 1 až 9999",
+      "en": "Random numbers 1 to 9999"
+    },
+    "about": {
+      "sk": "Simulované dáta: 2000 náhodných celých čísel, každé od 1 do 9999 s rovnakou šancou. Prvé číslice sú preto zastúpené približne rovnako často a od zákona sa výrazne odchyľujú.",
+      "en": "Simulated data: 2000 random whole numbers, each from 1 to 9999 equally likely. The first digits therefore appear about equally often and deviate clearly from the law."
+    },
+    "source": "mulberry32, seed 20250103, n = 2000 (tests/reference/datasets.py)",
+    "generated": true
+  },
+  {
+    "id": "vysky",
+    "file": "vysky.txt",
+    "sheet": null,
+    "column": null,
+    "name": {
+      "sk": "Simulované výšky ľudí v cm",
+      "en": "Simulated human heights in cm"
+    },
+    "about": {
+      "sk": "Simulované dáta: 1000 vymyslených výšok v centimetroch okolo 172, nikto sa nemeral. Takmer všetky začínajú jednotkou, lebo výšky sú si veľkosťou podobné. Na takéto dáta sa zákon nehodí.",
+      "en": "Simulated data: 1000 made-up heights in centimetres around 172, nobody was measured. Almost all start with 1 because heights are similar in size. The law is not suited to such data."
+    },
+    "source": "mulberry32, seed 20250104, n = 1000 (tests/reference/datasets.py)",
+    "generated": true
+  }
+]
