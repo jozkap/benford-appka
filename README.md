@@ -6,9 +6,11 @@ Je v piatich návrhoch. Všetky počítajú rovnako, líšia sa vzhľadom a ovl�
 
 ## Ako ju spustiť
 
-Nič sa neinštaluje a netreba ani internet.
+**Online:** otvor <https://jozkap.github.io/benford-appka/> a vyber si návrh. Nahrané súbory aj tu zostávajú v tvojom počítači.
 
-1. Hore na stránke repozitára na GitHube klikni na **Code** a potom **Download ZIP**. Repozitár je súkromný, preto musíš byť prihlásený a mať k nemu prístup.
+**Bez internetu:** nič sa neinštaluje, stačí si appku stiahnuť.
+
+1. Hore na stránke repozitára na GitHube klikni na **Code** a potom **Download ZIP**.
 2. ZIP rozbaľ. Nestačí ho iba otvoriť, odkazy medzi stránkami by nefungovali.
 3. V rozbalenom priečinku dvakrát klikni na `index.html`. Otvorí sa v prehliadači a vyberieš si návrh.
 
@@ -75,7 +77,7 @@ Od 110 do 999 čísel appka výsledok ukáže, ale upozorní, že náhoda má na
 
 ## Súkromie
 
-Súbory zostávajú v tvojom počítači. Appka nič neposiela na internet a stránka má pripojenie na sieť zakázané. Dáta sa neukladajú, **po zatvorení alebo obnovení stránky ich treba nahrať znova**. Prehliadač si pamätá len zvolený jazyk.
+Súbory zostávajú v tvojom počítači. Appka tvoje súbory nikam neposiela a stránka má pripojenie na sieť zakázané. Dáta sa neukladajú, **po zatvorení alebo obnovení stránky ich treba nahrať znova**. Prehliadač si pamätá len zvolený jazyk.
 
 ## Ukážkové dáta
 
@@ -124,7 +126,7 @@ Ukážky sú dočasné, neskôr ich nahradí vlastný Excel autora. Postup je v 
 
 Na používanie appky nič z tejto časti netreba.
 
-Treba Node.js 22 alebo novší. Projekt nemá žiadne závislosti, `npm install` sa nespúšťa. Nepoužíva premenné prostredia ani server. Nasadenie nie je pripravené ani potrebné, appka sú obyčajné HTML súbory.
+Treba Node.js 22 alebo novší. Projekt nemá žiadne závislosti, `npm install` sa nespúšťa. Nepoužíva premenné prostredia ani server. Appka sú obyčajné HTML súbory, GitHub Pages ich zverejňuje priamo z vetvy `main` po každom pushi.
 
 Súbory v `navrhy/` sa neupravujú ručne, skladá ich build zo `src/`. Príkazy sa spúšťajú v hlavnom priečinku projektu:
 
