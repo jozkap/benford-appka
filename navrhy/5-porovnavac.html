@@ -3,22 +3,591 @@
 <head>
 <meta charset="utf-8">
 <!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/5-porovnavac/ a src/core/. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m0wf1xQx3dBsOJJn2Vxk8Ty+T3ypUsJFI78FeYsUGWo=' 'sha256-lxvMPM+DaEcKtHXvuKpG2Hlqx+jhToLOqOtnlikW4qs=' 'sha256-hXVwV/vDZoCVeNc5PbnSn+D1u5hYQwQcMGpTEYlSw2Y='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m0wf1xQx3dBsOJJn2Vxk8Ty+T3ypUsJFI78FeYsUGWo=' 'sha256-lxvMPM+DaEcKtHXvuKpG2Hlqx+jhToLOqOtnlikW4qs=' 'sha256-rZUAT5PhklVfQ8wMyrYIr2WwqZWrb+Ks7TPPx67G2U4='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Porovnávač – Benfordov zákon</title>
+<title data-i18n="ui.title">Porovnávač – Benfordov zákon</title>
 <style>
+/* Porovnávač: nástroj bez ozdôb. Jedna stupnica medzier (4 px), čísla vpravo a s rovnakou šírkou. */
+:root {
+  --bg: #F6F7F8;
+  --paper: #FFFFFF;
+  --ink: #15181C;
+  --muted: #5B636E;
+  --line: #DDE1E6;
+  --edge: #8A929C;
+  --act: #0B6B4F;
+  --tint: #E9F2EE;
+  --bad: #B42318;
+  --head: 53px;
+  --stick: var(--head);
+  --bf-chart-ink: #15181C;
+  --bf-chart-muted: #5B636E;
+  --bf-chart-grid: #E6E9ED;
+  --bf-chart-observed: #0B6B4F;
+  --bf-chart-expected: #5B636E;
+  --bf-chart-flag: #B42318;
+  --bf-chart-focus: #15181C;
+  --bf-chart-series-1: #0B6B4F;
+  --bf-chart-series-2: #C2560C;
+  --bf-chart-series-3: #3B5BDB;
+  --bf-chart-series-4: #A0308A;
+  --bf-chart-bar-radius: 0px;
+  --bf-chart-expected-mark: step;
+  --bf-chart-expected-width: 2px;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--stick) + 12px); -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0;
-  padding: 1rem;
-  background: #F6F7F8;
-  color: #15181C;
+  margin: 0; background: var(--bg); color: var(--ink); overflow-wrap: break-word;
+  font: 14px/20px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3, h4, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font-size: 20px; line-height: 28px; font-weight: 650; letter-spacing: -.01em; }
+h2 { font-size: 16px; line-height: 24px; font-weight: 650; }
+h3, h4 { font-size: 14px; line-height: 20px; font-weight: 650; }
+.muted, .under { color: var(--muted); }
+.small { font-size: 13px; }
+.under { display: block; font-size: 13px; line-height: 18px; font-weight: 400; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Ovládače */
+button, select, textarea, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 7px 14px;
+  background: var(--paper); border: 1px solid var(--edge); border-radius: 4px; font-weight: 550; text-align: center;
+}
+.button:hover { border-color: var(--ink); }
+.button[aria-expanded="true"] { background: var(--tint); border-color: var(--act); }
+.primary { background: var(--act); border-color: var(--act); color: #fff; }
+.primary:hover { background: #085540; border-color: #085540; }
+.plain { background: none; border-color: transparent; color: var(--act); }
+.plain:hover { border-color: var(--act); }
+.button:disabled { background: none; border-color: var(--line); color: var(--muted); cursor: default; }
+.link { padding: 0; background: none; border: 0; color: var(--act); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+select, textarea { background: var(--paper); border: 1px solid var(--edge); border-radius: 4px; }
+select { min-height: 36px; padding: 0 8px; max-width: 100%; }
+textarea { display: block; width: 100%; padding: 8px 10px; resize: vertical; }
+input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--act); flex: none; }
+.file { position: relative; }
+.file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.note { padding: 8px 12px; border-left: 3px solid var(--ink); background: var(--paper); }
+.note.bad { border-color: var(--bad); color: var(--bad); }
+
+/* Hlavička */
+.top {
+  position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px;
+  padding: 0 24px; background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 700; }
+.nav { display: flex; gap: 4px; }
+.nav button { min-height: 52px; padding: 0 12px; background: none; border: 0; box-shadow: inset 0 -2px transparent; }
+.nav button:hover:enabled:not([aria-current]) { box-shadow: inset 0 -2px var(--edge); }
+.nav button[aria-current] { box-shadow: inset 0 -2px var(--act); font-weight: 650; }
+.nav button:disabled { color: var(--edge); cursor: default; }
+.nav button:focus-visible, .lang button:focus-visible { outline-offset: -4px; }
+.status { flex: 1; min-width: 0; color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lang { display: flex; }
+.lang button { min-width: 40px; min-height: 36px; background: none; border: 0; border-radius: 4px; color: var(--muted); }
+.lang button[aria-pressed="true"] { color: var(--ink); font-weight: 700; background: var(--bg); }
+.notices { flex: 0 0 100%; max-height: 40vh; overflow-y: auto; }
+.notices > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); color: var(--bad); }
+.notices p { min-width: 0; overflow-wrap: anywhere; }
+.notices button { flex: none; min-height: 36px; padding: 0 12px; background: none; border: 1px solid var(--edge); border-radius: 4px; color: var(--ink); }
+
+/* Plocha a bočný panel */
+.work { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+[data-detail] .work { grid-template-columns: minmax(0, 1fr) clamp(480px, 39vw, 640px); }
+.home { padding: 24px 24px 64px; container: home / inline-size; }
+.lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 32px; margin-bottom: 16px; }
+[data-empty] .lead { display: block; margin-bottom: 20px; }
+.lead-text { max-width: 100ch; margin-top: 4px; }
+.tally { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.tally li { display: flex; align-items: center; gap: 6px; }
+
+/* Znak záveru */
+.sign {
+  flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--ink); border-radius: 3px;
+  font-size: 15px; line-height: 1; font-weight: 700;
+}
+.sign[data-code="consistent"] { background: var(--act); border-color: var(--act); color: #fff; }
+.sign[data-code="deviation"] { background: var(--bad); border-color: var(--bad); color: #fff; }
+.sign[data-code="too_few"] { border-color: var(--edge); color: var(--muted); }
+
+/* Vstup */
+.input { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin-bottom: 24px; }
+.drop { display: flex; align-items: center; gap: 16px; }
+.openers { display: flex; gap: 8px; }
+.drop .button, .openers .button { white-space: nowrap; }
+.paste, .samples { grid-column: 1 / -1; padding: 16px; background: var(--paper); border: 1px solid var(--line); }
+.paste { display: grid; gap: 8px; justify-items: start; }
+.paste textarea { max-width: 560px; }
+.paste label { font-weight: 600; }
+.samples-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 12px; }
+.samples li { display: grid; grid-template-columns: 210px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+.samples li > button { align-self: start; min-height: 24px; }
+.samples li > div { grid-column: 2; grid-row: 1 / 3; max-width: 84ch; overflow-wrap: anywhere; }
+[data-empty] .input { grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 24px; align-items: start; }
+[data-empty] .drop { flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px dashed var(--edge); background: var(--paper); }
+[data-empty] .drop-text .muted { display: block; }
+[data-empty] .paste { grid-column: 1; }
+[data-empty] .samples { grid-column: 2; grid-row: 1 / 3; }
+.drop-hint { display: none; }
+[data-dragging] .drop-hint {
+  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; pointer-events: none;
+  background: rgb(255 255 255 / .86); box-shadow: inset 0 0 0 4px var(--act);
+}
+.drop-hint p { font-size: 24px; line-height: 32px; font-weight: 650; color: var(--act); }
+
+/* Import */
+.import { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px; padding: 20px; margin-bottom: 24px; background: var(--paper); border: 1px solid var(--act); }
+.import-form { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.import-form h2:focus { outline: none; }
+.import-name { overflow-wrap: anywhere; }
+.field { display: grid; gap: 4px; }
+.field label { color: var(--muted); font-size: 13px; }
+.field select { width: 100%; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.import-count { font-weight: 600; }
+.import .note { margin-top: 8px; background: var(--bg); }
+
+/* Tabuľky s dátami */
+.frame { overflow: auto; border: 1px solid var(--line); background: var(--paper); min-width: 0; }
+.grid table { width: 100%; border-collapse: collapse; }
+.grid caption { padding: 8px 12px; text-align: left; color: var(--muted); font-size: 13px; }
+.grid th, .grid td { padding: 6px 12px; border-top: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: top; }
+.grid thead th { color: var(--muted); font-size: 13px; white-space: nowrap; border-top: 0; border-bottom: 1px solid var(--edge); }
+.frame td { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame tbody th { color: var(--muted); text-align: right; width: 1%; }
+.frame [data-selected] { background: var(--tint); }
+.frame thead [data-selected] { color: var(--act); font-weight: 700; }
+.import .frame { align-self: start; }
+[data-testid="import-preview"] td:last-child, [data-testid="import-preview"] th:last-child { text-align: right; border-left: 1px solid var(--line); }
+
+/* Porovnanie */
+.compare { scroll-margin-top: 0; margin-bottom: 16px; }
+.compare-body { display: grid; grid-template: "head chart" auto "notes chart" 1fr / 236px minmax(0, 1fr); gap: 12px 24px; }
+.compare-head { grid-area: head; }
+.compare-notes { grid-area: notes; display: grid; gap: 12px; align-content: start; justify-items: start; }
+.field-inline { display: grid; gap: 4px; margin-top: 8px; }
+.field-inline label { color: var(--muted); font-size: 13px; }
+.scope { margin-top: 12px; }
+.compare-chart { grid-area: chart; padding: 12px 16px 4px; background: var(--paper); border: 1px solid var(--line); }
+.limit { position: sticky; top: calc(var(--stick) + 8px); z-index: 3; margin-bottom: 8px; border: 1px solid var(--bad); border-left-width: 3px; }
+
+/* Tabuľka súborov */
+.files { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--paper); border: 1px solid var(--line); border-top: 0; }
+.files caption { padding: 8px 0; text-align: left; background: var(--bg); }
+.files caption span:first-child { margin-right: 8px; font-size: 16px; font-weight: 650; }
+.files th, .files td { padding: 10px; text-align: left; vertical-align: top; font-weight: 400; }
+.files thead th {
+  position: sticky; top: var(--stick); z-index: 2; padding: 0 10px; height: 36px; vertical-align: middle; background: var(--paper);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--edge); color: var(--muted); font-size: 13px;
+}
+.files thead button { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0; background: none; border: 0; color: inherit; font-weight: 550; }
+.files thead button:hover, .files [aria-sort$="ending"] button { color: var(--ink); }
+.arrow { width: 10px; height: 12px; fill: #B4BAC2; }
+.arrow .on { fill: var(--act); }
+.files tbody + tbody > tr > * { border-top: 1px solid var(--line); }
+.files tbody tr { cursor: pointer; }
+.files tbody tr:hover > * { background: #FAFBFB; }
+.files [data-current] tr > *, .files [data-current] tr:hover > * { background: var(--tint); }
+.files [data-current] tr > :first-child { box-shadow: inset 3px 0 var(--act); }
+.files .c-n, .files .c-mad, .files .c-chi2, .files .c-excluded { text-align: right; }
+.files thead .c-n button, .files thead .c-mad button, .files thead .c-chi2 button, .files thead .c-excluded button { flex-direction: row-reverse; }
+.files td.c-mad > :first-child, .files td.c-chi2 > :first-child { font-weight: 600; }
+.files .c-pick { width: 62px; padding-right: 0; padding-left: 14px; }
+.files .c-pick label { display: flex; align-items: center; gap: 6px; height: 20px; cursor: pointer; }
+.mark { width: 16px; height: 16px; fill: currentColor; }
+.c-n { width: 76px; }
+.c-verdict { width: 218px; }
+.c-chart { width: 194px; }
+.c-mad { width: 150px; }
+.c-chi2 { width: 112px; }
+.files td.c-mad, .files td.c-chi2 { overflow-wrap: normal; }
+.files td.c-chi2 > *, .files td.c-n > *, .files td.c-mad > :first-child, .files td.c-excluded > * { white-space: nowrap; }
+.c-excluded { width: 100px; }
+.c-actions { width: 84px; }
+.files .c-verdict:is(td) { display: table-cell; }
+.files td.c-verdict .sign { float: left; margin: -1px 8px 0 0; }
+.files td.c-verdict .words { display: block; overflow: hidden; }
+.files .c-chart { padding-left: 16px; }
+.files td.c-chart { padding-top: 8px; padding-bottom: 6px; }
+.files td.c-actions { padding: 6px 8px; text-align: right; white-space: nowrap; }
+.tool { width: 32px; height: 32px; padding: 0; background: none; border: 1px solid transparent; border-radius: 4px; color: var(--muted); }
+.tool:hover { border-color: var(--edge); color: var(--ink); }
+.icon { display: block; width: 16px; height: 16px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+.mini { display: block; overflow: visible; }
+.mini .bar { fill: var(--act); }
+.mini .bar.flag { fill: var(--bad); }
+.mini .law { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+.mini .base { stroke: var(--edge); }
+.mini .cut { stroke: var(--paper); stroke-width: 2.5; }
+.mini text { fill: var(--muted); font-size: 11px; }
+.mini .digit.flag { fill: var(--bad); font-weight: 700; }
+.mini .over { fill: var(--ink); font-weight: 600; }
+
+/* Vedľa otvoreného detailu ostáva tabuľke menej miesta */
+@container home (max-width: 1000px) {
+  .files th, .files td { padding-left: 6px; padding-right: 6px; }
+  .compare-body { grid-template: "head" "chart" "notes" / minmax(0, 1fr); gap: 8px; }
+  .compare-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+  .field-inline { display: flex; align-items: center; gap: 8px; margin: 0; }
+  .c-n { width: 54px; }
+  .c-verdict { width: 146px; }
+  .c-chart { width: 176px; }
+  .c-mad { width: 72px; }
+  .c-chi2 { width: 84px; }
+  .files .c-excluded { display: none; }
+  .c-actions { width: 40px; }
+  .files td.c-actions { padding: 4px 4px; }
+  .files td.c-actions .tool { display: block; }
+  .files .c-pick { width: 50px; padding-left: 8px; }
+  .files .c-chart { padding-left: 8px; }
+  .files td.c-verdict .words { display: block; }
+}
+
+@container home (min-width: 860px) and (max-width: 1000px) {
+  .files .c-excluded { display: table-cell; }
+}
+
+/* Detail */
+.detail {
+  position: sticky; top: var(--stick); height: calc(100vh - var(--stick)); overflow-y: auto; padding: 0 24px 48px;
+  background: var(--paper); border-left: 1px solid var(--line); scroll-padding-top: 72px;
+}
+.detail-head {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  margin: 0 -24px; padding: 12px 24px; background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.detail-head h2 { min-width: 0; overflow-wrap: anywhere; }
+.detail-head .button { flex: none; margin-right: -14px; }
+.detail > h3 { margin-top: 28px; margin-bottom: 8px; }
+.verdict { display: grid; gap: 8px; padding: 16px 0; color: var(--muted); }
+.verdict:focus-visible { outline-offset: 4px; }
+.verdict .main { display: flex; gap: 10px; color: var(--ink); font-size: 17px; line-height: 24px; font-weight: 600; }
+.verdict .main .sign { margin-top: 1px; }
+.verdict .before { color: var(--ink); }
+.warnings { display: grid; gap: 4px; margin-bottom: 16px; padding: 8px 12px; border-left: 3px solid var(--ink); background: var(--bg); }
+.counts { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 20px; border: 1px solid var(--line); }
+.counts div { padding: 8px 12px; }
+.counts div + div { border-left: 1px solid var(--line); }
+dt { color: var(--muted); font-size: 13px; line-height: 18px; }
+.counts dd { font-size: 17px; line-height: 24px; font-weight: 600; }
+.tests { display: flex; margin-bottom: 16px; }
+.tests button { flex: 1; min-height: 36px; padding: 4px 8px; background: var(--paper); border: 1px solid var(--edge); }
+.tests button + button { margin-left: -1px; }
+.tests button:first-child { border-radius: 4px 0 0 4px; }
+.tests button:last-child { border-radius: 0 4px 4px 0; }
+.tests button[aria-pressed="true"] { position: relative; background: var(--tint); border-color: var(--act); color: var(--act); font-weight: 650; }
+.tests button:focus-visible { position: relative; z-index: 1; }
+.digits { margin-top: 12px; overflow-x: auto; }
+.digits.tall { max-height: 340px; overflow: auto; border: 1px solid var(--line); }
+.digits.tall thead th { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+.digits caption { display: none; }
+.digits th, .digits td { padding: 4px 8px; vertical-align: middle; }
+.digits td { text-align: right; }
+.digits thead th:not(:first-child, :last-child) { text-align: right; }
+.digits td:last-child { width: 150px; text-align: left; font-size: 13px; line-height: 18px; }
+.digits td:last-child:empty { padding: 0; }
+.digits button { min-width: 36px; min-height: 28px; padding: 0 8px; background: var(--paper); border: 1px solid var(--edge); border-radius: 4px; color: var(--act); font-weight: 650; }
+.digits button:hover { border-color: var(--act); }
+.digits [data-flag] td { color: var(--bad); }
+.digits [data-flag] td:nth-of-type(4) { font-weight: 650; }
+.digits [data-state="exact"] > * { background: var(--tint); }
+.digits button[aria-pressed="true"] { background: var(--act); border-color: var(--act); color: #fff; }
+.rows { display: grid; gap: 8px; margin-top: 20px; padding-top: 12px; border-top: 2px solid var(--act); }
+.rows-head { display: flex; align-items: center; justify-content: space-between; }
+.rows .frame { max-height: 380px; }
+.rows .frame:has(> :empty) { display: none; }
+.rows thead th { position: sticky; top: 0; background: var(--paper); }
+.rows td:first-of-type { font-weight: 600; }
+.rows-range:not(:empty)::before { content: "("; }
+.rows-range:not(:empty)::after { content: ")"; }
+.flags ul, .excluded ul { margin-top: 8px; }
+.flags li, .excluded li { padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.flags li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.excluded .number { float: right; font-weight: 600; }
+.exports .button { flex: 1 1 auto; }
+.details { display: grid; gap: 8px; margin-top: 16px; }
+.details h4 { margin-top: 12px; }
+.details dd { overflow-wrap: anywhere; }
+.values { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.values div, .formulas div { padding: 6px 0; border-top: 1px solid var(--line); }
+.values .whole { grid-column: 1 / -1; }
+.values dd { font-weight: 600; }
+
+/* Vysvetlenie */
+.explain { width: 100%; max-width: 1080px; padding: 32px 24px 64px; }
+.explain h2 { font-size: 20px; line-height: 28px; }
+.explain-law { max-width: 72ch; margin: 8px 0 24px; font-size: 16px; line-height: 24px; }
+.explain-try { padding: 20px; background: var(--paper); border: 1px solid var(--line); }
+.rate { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: baseline; max-width: 560px; margin-bottom: 20px; }
+.rate label { font-weight: 600; }
+.rate input { grid-column: 1 / -1; width: 100%; height: 28px; margin: 0; accent-color: var(--act); }
+.explain-text { display: grid; gap: 12px; max-width: 72ch; margin-top: 24px; font-size: 16px; line-height: 24px; }
+.explain-text p:first-child { font-weight: 600; min-height: 48px; }
+
+/* Užšie než dva stĺpce vedľa seba: detail nahradí tabuľku */
+@media (max-width: 1023px) {
+  [data-detail] .work { grid-template-columns: minmax(0, 1fr); }
+  .detail { position: static; height: auto; overflow: visible; border: 0; }
+  .detail-head { top: var(--stick); }
+  .detail { scroll-padding-top: 0; }
+  .rows { scroll-margin-top: 72px; }
+}
+
+/* Mobil: riadky sú karty, hlavička tabuľky je lišta triedenia */
+@media (max-width: 719px) {
+  :root { --stick: 49px; }
+  body { font-size: 15px; line-height: 22px; }
+  .app { position: relative; }
+  .top { display: contents; }
+  .brand { display: flex; align-items: center; height: 48px; padding: 0 16px; background: var(--paper); }
+  .lang { position: absolute; top: 2px; right: 12px; }
+  .lang button { min-width: 44px; min-height: 44px; }
+  .nav { position: sticky; top: 0; z-index: 5; gap: 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .nav button { flex: 1 1 auto; min-height: 48px; padding: 0 4px; font-size: 14px; line-height: 18px; }
+  .status { white-space: normal; text-align: left; padding: 0 16px; }
+  .status:not(:empty) { padding-top: 8px; overflow-wrap: anywhere; }
+  .notices { position: sticky; top: 49px; z-index: 4; padding: 0 16px; background: var(--paper); }
+  .notices button, .button, select, .tests button { min-height: 44px; }
+  select, textarea { font-size: 16px; }
+  .home { padding: 16px 16px 48px; }
+  .input, [data-empty] .input { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .drop { flex-direction: column; align-items: stretch; gap: 8px; }
+  [data-empty] .drop { align-items: stretch; padding: 16px; }
+  .openers .button { flex: 1; }
+  .paste .button, .samples-head .button { width: 100%; }
+  .samples-head { flex-direction: column; align-items: stretch; gap: 8px; }
+  .samples li { display: block; }
+  .samples li > button { min-height: 44px; }
+  .import { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
+  .check { min-height: 44px; }
+  .import .actions .button { flex: 1 1 auto; }
+  .compare-chart { padding: 12px 8px; }
+  .compare-head > *, .compare-notes .button { flex: 1 1 100%; justify-self: stretch; }
+  .field-inline select { flex: 1; }
+
+  .files, .files tbody, .files caption { display: block; }
+  .files { border: 0; background: none; }
+  .files thead { display: block; position: sticky; top: var(--stick); z-index: 2; margin: 0 -16px; padding: 0 12px; background: var(--paper); border: solid var(--line); border-width: 1px 0; }
+  .files thead tr { display: flex; }
+  .files thead th { position: static; flex: 1 1 auto; width: auto; height: auto; padding: 0; border: 0; background: none; }
+  .files thead button, .files thead .c-n button, .files thead .c-mad button, .files thead .c-chi2 button, .files thead .c-excluded button {
+    flex-direction: row; justify-content: center; width: 100%; min-width: 44px; min-height: 44px; padding: 0 2px; gap: 3px; }
+  .files thead .c-excluded { display: block; }
+  .files thead .c-pick, .files thead .c-chart, .files thead .c-actions { display: none; }
+  .files tbody { margin-top: 12px; }
+  .files tbody tr {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); background: var(--paper); border: 1px solid var(--line);
+    grid-template-areas: "pick pick name name name name name name act act act act" "verdict verdict verdict verdict verdict verdict chart chart chart chart chart chart" "n n n mad mad mad chi chi chi ex ex ex";
+  }
+  .files tbody tr > *, .files tbody + tbody > tr > * { width: auto; min-width: 0; border: 0; background: none; }
+  .files tbody td.c-pick { grid-area: pick; padding: 0; }
+  .files .c-pick label { height: 48px; min-width: 44px; padding-left: 10px; }
+  .files tbody .c-name { grid-area: name; padding: 0 0 4px; }
+  .files .c-name .link { min-width: 44px; min-height: 44px; padding: 13px 0 4px; }
+  .files td.c-actions { grid-area: act; padding: 2px 4px 0 0; }
+  .files td.c-actions .tool { display: inline-block; }
+  .tool { width: 44px; height: 44px; }
+  .files td.c-verdict { grid-area: verdict; display: block; padding: 8px 8px 8px 12px; }
+  .files td.c-chart { grid-area: chart; padding: 8px 12px 8px 0; }
+  .mini { width: 100%; max-width: 162px; height: auto; margin-left: auto; }
+  .files td.c-n { grid-area: n; }
+  .files td.c-mad { grid-area: mad; }
+  .files td.c-chi2 { grid-area: chi; }
+  .files td.c-excluded { grid-area: ex; display: block; }
+  .files td.c-n, .files td.c-mad, .files td.c-chi2, .files td.c-excluded { padding: 8px 0 10px 10px; border-top: 1px solid var(--line); text-align: left; }
+  .files td.c-n::before, .files td.c-mad::before, .files td.c-chi2::before, .files td.c-excluded::before { content: attr(data-label); display: block; color: var(--muted); font-size: 13px; line-height: 18px; }
+  .files td .under { line-height: 17px; }
+
+  .detail { padding: 0 16px 48px; }
+  .detail-head { margin: 0 -16px; padding: 8px 16px; align-items: center; }
+  .counts div { padding: 8px; }
+  .digits th, .digits td { padding: 4px 2px; }
+  .digits table { font-size: 14px; }
+  .digits button { min-width: 44px; min-height: 44px; }
+  .digits td:last-child { width: 56px; padding-left: 6px; font-size: 12px; line-height: 15px; }
+  .digits thead th { white-space: normal; font-size: 11px; line-height: 14px; vertical-align: bottom; }
+  .exports .button { flex: 1 1 100%; }
+  .values { column-gap: 16px; }
+  .explain { padding: 20px 16px 48px; }
+  .explain-try { padding: 16px 12px; }
+  .rate input { height: 44px; }
+  .rate { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button, .tool, .digits button { transition: border-color .12s, background-color .12s; }
 }
 </style>
 </head>
 <body>
-<main data-testid="app">
-<h1>Porovnávač</h1>
+<div data-testid="app" class="app">
+<header class="top">
+  <p class="brand" data-i18n="ui.brand">Porovnávač</p>
+  <nav class="nav" data-i18n-attr="aria-label:nav.label">
+    <button type="button" data-testid="nav-data" data-i18n="ui.navFiles"></button>
+    <button type="button" data-testid="nav-result" data-i18n="ui.navDetail"></button>
+    <button type="button" data-testid="nav-compare" data-i18n="nav.compare"></button>
+    <button type="button" data-testid="nav-explain" data-i18n="nav.explain"></button>
+  </nav>
+  <p class="status" data-testid="status" role="status" aria-live="polite"></p>
+  <div class="lang" role="group" data-i18n-attr="aria-label:lang.label">
+    <button type="button" data-testid="lang-sk" data-i18n-attr="aria-label:lang.sk">SK</button>
+    <button type="button" data-testid="lang-en" data-i18n-attr="aria-label:lang.en">EN</button>
+  </div>
+  <div class="notices" data-part="notices" role="alert"></div>
+</header>
+
+<main class="work">
+<section class="home" data-testid="view-data">
+  <div class="lead">
+    <h1 data-i18n="ui.heading"></h1>
+    <ul class="tally" data-part="tally"></ul>
+    <div class="lead-text" data-part="lead-text">
+      <p data-i18n="ui.intro"></p>
+      <p class="muted" data-i18n="app.privacy"></p>
+    </div>
+  </div>
+
+  <section class="input" data-part="input" data-i18n-attr="aria-label:input.title">
+    <div class="drop" data-testid="drop-zone">
+      <label class="button primary file"><span data-i18n="input.choose"></span>
+        <input type="file" multiple data-testid="file-input" accept=".csv,.txt,.tsv,.xlsx,.xlsm"></label>
+      <p class="drop-text"><span data-i18n="ui.dropAnywhere"></span> <span class="muted" data-i18n="input.formats"></span></p>
+    </div>
+    <div class="openers" data-part="openers">
+      <button type="button" class="button" data-part="open-paste" aria-controls="paste-box" data-i18n="ui.paste"></button>
+      <button type="button" class="button" data-part="open-samples" aria-controls="samples-box" data-i18n="ui.samples"></button>
+    </div>
+    <div class="paste" id="paste-box" data-part="paste-box">
+      <label for="paste" data-i18n="ui.pasteLabel"></label>
+      <textarea id="paste" data-testid="paste-input" rows="5" spellcheck="false" aria-describedby="paste-hint"></textarea>
+      <p class="muted" id="paste-hint" data-i18n="input.pasteHint"></p>
+      <button type="button" class="button" data-testid="paste-submit" data-i18n="input.pasteSubmit"></button>
+    </div>
+    <div class="samples" id="samples-box" data-part="samples-box">
+      <div class="samples-head">
+        <h2 data-i18n="ui.samplesTitle"></h2>
+        <button type="button" class="button" data-part="all-samples"></button>
+      </div>
+      <ul data-part="samples"></ul>
+    </div>
+  </section>
+
+  <section class="import" data-testid="import-panel" hidden>
+    <div class="import-form">
+      <h2 data-i18n="import.title" tabindex="-1" data-part="import-heading"></h2>
+      <p class="import-name"><strong data-testid="import-name"></strong> <span class="muted" data-testid="import-progress"></span></p>
+      <div class="field" data-field><label for="im-sheet" data-i18n="import.sheet"></label><select id="im-sheet" data-testid="import-sheet"></select></div>
+      <div class="field" data-field><label for="im-column" data-i18n="import.column"></label><select id="im-column" data-testid="import-column"></select></div>
+      <div class="field" data-field><label for="im-format" data-i18n="import.format"></label><select id="im-format" data-testid="import-format"></select></div>
+      <div class="field" data-field><label for="im-delimiter" data-i18n="import.delimiter"></label><select id="im-delimiter" data-testid="import-delimiter"></select></div>
+      <label class="check" data-field><input type="checkbox" data-testid="import-header"> <span data-i18n="import.header"></span></label>
+      <div aria-live="polite">
+        <p class="import-count" data-testid="import-count"></p>
+        <div class="note" data-testid="import-warning"></div>
+        <div class="note bad" data-testid="import-error"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="button primary" data-testid="import-confirm" data-i18n="import.confirm"></button>
+        <button type="button" class="button" data-part="confirm-all" aria-describedby="confirm-all-hint" hidden></button>
+        <button type="button" class="button plain" data-testid="import-cancel" data-i18n="import.cancel"></button>
+      </div>
+      <p class="muted" id="confirm-all-hint" data-part="confirm-all-hint" data-i18n="ui.confirmAllHint" hidden></p>
+    </div>
+    <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div class="grid" data-testid="import-preview"></div></div>
+  </section>
+
+  <section class="compare" data-testid="view-compare" data-i18n-attr="aria-label:compare.title">
+    <p class="muted" data-testid="compare-empty"></p>
+    <div class="compare-body" data-part="compare-content">
+      <div class="compare-head">
+        <h2 data-i18n="ui.compareTitle"></h2>
+        <div class="field-inline"><label for="cmp-test" data-i18n="compare.test"></label><select id="cmp-test" data-testid="compare-test"></select></div>
+      </div>
+      <div class="compare-chart" data-testid="compare-chart"></div>
+      <div class="compare-notes">
+        <div class="note" data-testid="compare-size-warning"></div>
+        <button type="button" class="button" data-testid="compare-export-csv" data-i18n="export.compareCsv"></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="note bad limit" data-testid="compare-limit" role="status"></div>
+  <div data-part="table"></div>
+  <p class="muted small scope" data-part="scope" data-i18n="compare.scope"></p>
+</section>
+
+<section class="detail" data-testid="view-result" data-i18n-attr="aria-label:ui.navDetail">
+  <div class="detail-head">
+    <h2 data-part="result-name"></h2>
+    <button type="button" class="button plain" data-part="close" data-i18n="ui.close"></button>
+  </div>
+  <div class="verdict" data-testid="verdict" tabindex="-1"></div>
+  <ul class="warnings" data-part="warnings"></ul>
+  <dl class="counts" data-part="counts"></dl>
+  <div class="tests" role="group" data-i18n-attr="aria-label:test.label">
+    <button type="button" data-testid="test-first" data-i18n="test.first"></button>
+    <button type="button" data-testid="test-second" data-i18n="test.second"></button>
+    <button type="button" data-testid="test-first2" data-i18n="test.first2"></button>
+  </div>
+  <section data-test="first"><div data-testid="chart-first"></div><div class="grid digits"></div></section>
+  <section data-test="second"><div data-testid="chart-second"></div><div class="grid digits"></div></section>
+  <section data-test="first2"><div data-testid="chart-first2"></div><div class="grid digits tall" tabindex="0" role="region" data-i18n-attr="aria-label:test.first2"></div></section>
+  <section class="rows" data-testid="rows-panel" hidden>
+    <div class="rows-head">
+      <h3 data-part="rows-title"></h3>
+      <button type="button" class="button plain" data-testid="rows-close" data-i18n="rows.close"></button>
+    </div>
+    <p class="muted"><span data-testid="rows-total"></span> <span class="rows-range" data-part="rows-range"></span></p>
+    <p data-testid="rows-empty"></p>
+    <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:rows.value"><div class="grid" data-part="rows-list"></div></div>
+    <div class="actions">
+      <button type="button" class="button" data-testid="rows-prev" data-i18n="rows.prev"></button>
+      <button type="button" class="button" data-testid="rows-next" data-i18n="rows.next"></button>
+    </div>
+  </section>
+  <h3 data-i18n="flags.title"></h3>
+  <div class="flags" data-testid="flags"></div>
+  <h3 data-i18n="excluded.title"></h3>
+  <div class="excluded" data-part="excluded"></div>
+  <h3 data-i18n="export.title"></h3>
+  <div class="actions exports">
+    <button type="button" class="button" data-testid="export-png" data-i18n="export.png"></button>
+    <button type="button" class="button" data-testid="export-csv" data-i18n="export.csv"></button>
+    <button type="button" class="button" data-testid="export-report" data-i18n="export.report"></button>
+  </div>
+  <h3 data-i18n="details.title"></h3>
+  <button type="button" class="button" data-testid="details-toggle"></button>
+  <div class="details" data-testid="details-panel"></div>
+</section>
+
+<section class="explain" data-testid="view-explain">
+  <h2 data-i18n="explain.title"></h2>
+  <p class="explain-law" data-i18n="explain.law"></p>
+  <div class="explain-try">
+    <div class="rate">
+      <label for="rate" data-i18n="explain.rate"></label>
+      <output for="rate" data-part="explain-rate-value"></output>
+      <input id="rate" type="range" min="1" max="100" step="1" value="7" data-testid="explain-rate">
+    </div>
+    <div data-testid="explain-chart"></div>
+  </div>
+  <div class="explain-text" data-testid="explain-text"></div>
+</section>
 </main>
+<div class="drop-hint" aria-hidden="true"><p data-i18n="ui.dropNow"></p></div>
+</div>
 <script id="bf-core">
 // Zakladá globálny objekt BF. Načítava sa prvý v stránke, vo Workeri aj v Node.
 // Ostatné súbory jadra siahajú na BF.* iných súborov až vo vnútri funkcií, nie pri načítaní.
@@ -5042,14 +5611,486 @@ body {
 })();
 </script>
 <script id="bf-navrh">
-// Vlastné texty návrhu: BF.addMessages({ sk: { 'ui.kluc': '…' }, en: { 'ui.kluc': '…' } });
+// Vlastné texty návrhu.
 (function () {
   'use strict';
+  globalThis.BF.addMessages({
+    sk: {
+      'ui.title': 'Porovnávač – Benfordov zákon',
+      'ui.brand': 'Porovnávač',
+      'ui.navFiles': 'Súbory',
+      'ui.navDetail': 'Detail súboru',
+      'ui.heading': 'Kde Benfordov zákon vychádza a kde nie',
+      'ui.intro': 'Nahrajte viac súborov naraz. Appka porovná ich číslice so zákonom a výsledky dá do jednej tabuľky.',
+      'ui.dropAnywhere': 'Súbory môžete pustiť kamkoľvek na stránku.',
+      'ui.dropNow': 'Pustite súbory kdekoľvek',
+      'ui.paste': 'Vložiť čísla',
+      'ui.pasteLabel': 'Čísla zo schránky',
+      'ui.samples': 'Ukážky',
+      'ui.samplesTitle': 'Ukážkové súbory',
+      'ui.allSamples': 'Vyhodnotiť všetky ({n})',
+      'ui.confirmAll': 'Vyhodnotiť všetky ({n})',
+      'ui.confirmAllHint': 'Hromadné vyhodnotenie sa zastaví pri súbore, ktorý treba skontrolovať.',
+      'ui.compareTitle': 'Porovnanie zaškrtnutých',
+      'ui.colPick': 'Porovnať',
+      'ui.colChart': 'Podiely číslic',
+      'ui.colExcluded': 'Vyradené',
+      'ui.colActions': 'Úpravy',
+      'ui.byChance': 'náhodou {value}',
+      'ui.unsuitable': 'zákon sa sem asi nehodí',
+      'ui.mini': '{test}: {list}. Najväčší rozdiel oproti zákonu má {digit}: {diff}.',
+      'ui.miniEmpty': '{test}: žiadne použiteľné čísla.',
+      'ui.close': 'Zavrieť detail',
+    },
+    en: {
+      'ui.title': "File comparer – Benford's law",
+      'ui.brand': 'File comparer',
+      'ui.navFiles': 'Files',
+      'ui.navDetail': 'File detail',
+      'ui.heading': "Where Benford's law holds and where it does not",
+      'ui.intro': 'Load several files at once. The app compares their digits with the law and puts the results in one table.',
+      'ui.dropAnywhere': 'You can drop files anywhere on the page.',
+      'ui.dropNow': 'Drop the files anywhere',
+      'ui.paste': 'Paste numbers',
+      'ui.pasteLabel': 'Numbers from the clipboard',
+      'ui.samples': 'Samples',
+      'ui.samplesTitle': 'Sample files',
+      'ui.allSamples': 'Analyse all ({n})',
+      'ui.confirmAll': 'Analyse all ({n})',
+      'ui.confirmAllHint': 'Analysing all stops at any file that needs checking.',
+      'ui.compareTitle': 'Comparison of ticked files',
+      'ui.colPick': 'Compare',
+      'ui.colChart': 'Digit shares',
+      'ui.colExcluded': 'Excluded',
+      'ui.colActions': 'Actions',
+      'ui.byChance': 'by chance {value}',
+      'ui.unsuitable': 'the law probably does not apply',
+      'ui.mini': '{test}: {list}. The largest difference from the law is at {digit}: {diff}.',
+      'ui.miniEmpty': '{test}: no usable numbers.',
+      'ui.close': 'Close detail',
+    },
+  });
 })();
 ;
-// Rozhranie návrhu. Používa len API z docs/SPEC.md, časť 6; načítava sa ako posledné.
+// Porovnávač: domovom je triedená tabuľka súborov, detail sa otvára v bočnom paneli.
+// Používa len API z docs/SPEC.md, časť 6.
 (function () {
   'use strict';
+  const BF = globalThis.BF;
+  const { el, fill, fmt, view, bind } = BF;
+  const TESTS = ['first', 'second', 'first2'];
+  const get = (name) => document.querySelector(`[data-testid="${name}"]`);
+  const part = (name) => document.querySelector(`[data-part="${name}"]`);
+  const narrow = matchMedia('(max-width: 1023px)');   // zhodné so style.css: detail nahradí tabuľku
+
+  const phone = matchMedia('(max-width: 719px)');     // legenda pod sebou potrebuje vlastnú výšku
+
+  const s = BF.createSession({ onChange: render });
+  // Tabuľka súborov je zároveň tabuľkou porovnania, preto ju kreslí návrh.
+  const compare = bind.compare(document, s, { table: false, chart: { get height() { return phone.matches ? null : 214; } } });
+  const parts = [
+    bind.lang(document, s), bind.status(document, s), bind.notices(document, s),
+    bind.input(document, s, { dropTarget: document.body }), bind.import(document, s), bind.rows(document, s),
+    bind.details(document), bind.exports(document, s), compare, bind.explain(document, s, { chart: { height: 280 } }),
+  ];
+
+  let prev = s.state;
+  let drawn = {};             // časť -> hodnoty, z ktorých je vykreslená
+  let area = 'data';          // 'data' | 'compare' | 'explain': čo je v hlavnej ploche
+  let detail = false;         // je otvorený bočný panel?
+  let batch = false;          // hromadné pridávanie nechá používateľa pri tabuľke
+  let sort = null;            // {key, dir}
+  const open = { paste: false, samples: false };
+
+  const changed = (key, ...values) => {
+    const same = drawn[key] && values.every((v, i) => v === drawn[key][i]);
+    drawn[key] = values;
+    return !same;
+  };
+  const activeOf = (state) => state.datasets.find((d) => d.id === state.activeId);
+
+  // ---- navigácia ----
+
+  function layout() {
+    const empty = !s.state.datasets.length;
+    const wide = area !== 'explain';
+    detail = detail && !empty;
+    get('view-data').hidden = !wide || (detail && narrow.matches);
+    get('view-explain').hidden = wide;
+    get('view-result').hidden = !detail;
+    document.body.toggleAttribute('data-detail', detail);
+    get('nav-result').disabled = empty;
+    const current = detail ? 'result' : area;
+    for (const x of ['data', 'result', 'compare', 'explain']) {
+      if (x === current) get(`nav-${x}`).setAttribute('aria-current', 'page');
+      else get(`nav-${x}`).removeAttribute('aria-current');
+    }
+  }
+
+  const activeRow = () => document.querySelector('.files [data-current]');
+  const onScreen = (box) => box.top > 90 && box.bottom < innerHeight;
+
+  // Otvorením panela sa plocha zúži a riadky sa posunú. Vybraný riadok ostane tam, kde bol, alebo sa ukáže.
+  function keepRow(before) {
+    const line = activeRow();
+    if (!line || !line.getClientRects().length) return;
+    if (before && onScreen(before)) scrollBy(0, line.getBoundingClientRect().top - before.top);
+    if (!onScreen(line.getBoundingClientRect())) line.scrollIntoView({ block: 'center' });
+  }
+
+  function go(name) {
+    const n = s.state.datasets.findIndex((d) => d.id === s.state.activeId) + 1;
+    const row = get(`dataset-${n}`);
+    const before = row && row.getClientRects().length ? row.getBoundingClientRect() : null;
+    if (name === 'result') {
+      if (area === 'explain') area = 'data';
+      detail = true;
+    } else {
+      area = name;
+      detail = false;
+    }
+    layout();
+    renderTable(s.state);
+    if (name === 'compare') get('view-compare').scrollIntoView();
+    else if (name !== 'result') scrollTo(0, 0);
+    else if (narrow.matches) scrollTo(0, 0);
+    else { get('view-result').scrollTop = 0; keepRow(before); }
+  }
+
+  function closeDetail() {
+    go('data');
+    const n = s.state.datasets.findIndex((d) => d.id === s.state.activeId) + 1;
+    const button = document.querySelector(`[data-testid="dataset-${n}"] [data-testid="dataset-select"]`);
+    if (button) button.focus({ preventScroll: true });
+    if (button && !onScreen(button.getBoundingClientRect())) button.scrollIntoView({ block: 'center' });
+  }
+
+  for (const x of ['data', 'result', 'compare', 'explain']) get(`nav-${x}`).addEventListener('click', () => go(x));
+  for (const id of TESTS) {
+    get(`test-${id}`).addEventListener('click', () => {
+      s.setTest(id);
+      // Nadpis riadkov menuje len číslicu; pri inom teste by sa čítal nesprávne.
+      const chosen = s.state.selectedDigit;
+      if (chosen && chosen.testId !== id) s.selectDigit(chosen.testId, null);
+    });
+  }
+  part('close').addEventListener('click', closeDetail);
+  get('view-result').addEventListener('keydown', (event) => { if (event.key === 'Escape') closeDetail(); });
+  narrow.addEventListener('change', layout);
+  // Výška hlavičky závisí od oznamov a jazyka; panel aj hlavička tabuľky sa lepia pod ňu.
+  new ResizeObserver(([entry]) => {
+    document.documentElement.style.setProperty('--head', `${entry.target.offsetHeight}px`);
+  }).observe(document.querySelector('.top'));
+
+  // ---- vstup ----
+
+  // Kým nie sú dáta, je vidno všetko. Potom sa vloženie a ukážky otvárajú tlačidlami.
+  function layoutInput(state) {
+    const empty = !state.datasets.length;
+    document.body.toggleAttribute('data-empty', empty);
+    part('input').hidden = state.pending.length > 0;
+    part('lead-text').hidden = !empty;
+    part('openers').hidden = empty;
+    part('scope').hidden = state.datasets.length < 2;
+    for (const [key, reveals] of [['paste', 'paste-*'], ['samples', 'sample-*']]) {
+      const button = part(`open-${key}`);
+      const shown = empty || open[key];
+      part(`${key}-box`).hidden = !shown;
+      button.setAttribute('aria-expanded', String(shown));
+      // Otvorené tlačidlo už nič neodkrýva, iba zatvára.
+      if (shown) button.removeAttribute('data-reveals'); else button.setAttribute('data-reveals', reveals);
+    }
+  }
+  for (const key of Object.keys(open)) {
+    part(`open-${key}`).addEventListener('click', () => { open[key] = !open[key]; layoutInput(s.state); });
+  }
+
+  // Viac súborov za sebou: detail sa neotvára, výsledkom je tabuľka.
+  async function inBatch(work) {
+    batch = true;
+    try { await work(); } finally { batch = false; }
+    open.paste = false;
+    open.samples = false;
+    layoutInput(s.state);
+    if (s.state.pending.length) return;
+    go('data');
+    const active = document.activeElement;
+    const first = get('dataset-select');
+    // Bez posunu: začiatok stránky má súhrn všetkých súborov.
+    if (first && (active === document.body || !active.getClientRects().length)) first.focus({ preventScroll: true });
+  }
+
+  part('all-samples').addEventListener('click', () => inBatch(async () => {
+    for (const { id } of BF.samples) await s.addSample(id);
+  }));
+
+  // Potvrdí súbor na rade a po ňom všetky, pri ktorých nie je čo riešiť.
+  part('confirm-all').addEventListener('click', () => inBatch(async () => {
+    await s.confirmPending();
+    for (let next = s.state.pending[0]; next && !next.error && !next.warnings.length; next = s.state.pending[0]) {
+      await s.confirmPending();
+      if (s.state.pending[0] === next) break;
+    }
+  }));
+
+  function renderSamples() {
+    fill(part('all-samples'), BF.t('ui.allSamples', { n: BF.samples.length }));
+    fill(part('samples'), BF.samples.map(view.sample).map((x) => el('li', {},
+      el('button', { type: 'button', class: 'link', 'data-testid': `sample-${x.id}`, 'aria-describedby': `sample-${x.id}-kind sample-${x.id}-info`,
+        onclick: async () => {
+          await s.addSample(x.id);
+          // Ukážka, ktorá už bola aktívna, stav nezmení.
+          if (s.state.datasets.some((d) => d.sampleId === x.id)) { go('result'); view.keepFocus('verdict'); }
+        } }, x.name),
+      el('span', { class: 'under', id: `sample-${x.id}-kind` }, x.kind),
+      el('div', { id: `sample-${x.id}-info` }, el('p', {}, x.about), el('p', { class: 'muted small' }, x.source)))));
+  }
+
+  function renderImport(state) {
+    const rest = state.pendingTotal - state.pendingIndex;
+    const blocked = !state.pending.length || Boolean(state.pending[0].error);
+    part('confirm-all').hidden = rest < 1;
+    part('confirm-all-hint').hidden = rest < 1;
+    part('confirm-all').disabled = blocked;
+    if (rest > 0) fill(part('confirm-all'), BF.t('ui.confirmAll', { n: rest + 1 }));
+  }
+
+  // ---- tabuľka súborov ----
+
+  const svg = (tag, attrs, ...children) => el(`svg:${tag}`, attrs, ...children);
+  const icon = (d) => svg('svg', { class: 'icon', viewBox: '0 0 16 16', 'aria-hidden': 'true' }, svg('path', { d }));
+  // Záver matematickým znakom, aby sa stĺpec dal prebehnúť očami aj bez farby.
+  const SIGN = { consistent: '=', small_deviation: '≈', inconclusive: '?', deviation: '≠', too_few: '–' };
+  const RANK = ['consistent', 'small_deviation', 'inconclusive', 'deviation', 'too_few'];
+  const sign = (code) => el('span', { class: 'sign', 'data-code': code, 'aria-hidden': 'true' }, SIGN[code]);
+
+  // Tvary zodpovedajú značkám rady v grafe porovnania (SPEC, časť 6, seriesSlots).
+  const SHAPES = ['M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z', 'M4 4h8v8H4z', 'M8 3l5.2 9H2.8z', 'M8 2.4L13.6 8L8 13.6L2.4 8z'];
+  const seriesMark = (slot) => (slot === undefined ? el('span', { class: 'mark' })
+    : svg('svg', { class: 'mark', viewBox: '0 0 16 16', 'aria-hidden': 'true', style: { color: `var(--bf-chart-series-${slot + 1})` } },
+      svg('path', { d: SHAPES[slot] })));
+
+  // Malý graf: stĺpce sú dáta, schodovitá čiara zákon. Mierka je vo všetkých riadkoch rovnaká;
+  // stĺpec nad ňou je prerušený a má napísanú hodnotu.
+  const MINI = { width: 162, plot: 36, height: 50 };
+  function mini(dataset, testId) {
+    const { digits, n } = dataset.tests[testId];
+    const { expected, labels } = BF.stats.TESTS[testId];
+    const slot = MINI.width / labels.length;
+    const top = expected[0] * 1.45;
+    const y = (share) => MINI.plot - (Math.min(share, top) / top) * MINI.plot;
+    const pairs = testId === 'first2';
+    const gap = pairs ? 0.3 : 2.5;
+    const test = BF.t(`test.${testId}`);
+    let label = BF.t('ui.miniEmpty', { test });
+    if (n) {
+      const by = [...digits].sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+      const listed = pairs ? by.slice(0, 5) : digits;
+      const list = listed.map((d) => BF.t('flags.item', { digit: String(d.digit), observed: fmt.pct(d.observed), expected: fmt.pct(d.expected) })).join('; ');
+      label = BF.t('ui.mini', { test, list, digit: String(by[0].digit), diff: fmt.pp(by[0].diff) });
+    }
+    const steps = expected.map((share, i) => `${i ? 'L' : 'M'}${(i * slot).toFixed(2)} ${y(share).toFixed(2)}H${((i + 1) * slot).toFixed(2)}`).join('');
+    return svg('svg', { class: 'mini', viewBox: `0 0 ${MINI.width} ${MINI.height}`, width: MINI.width, height: MINI.height, role: 'img', 'aria-label': label },
+      digits.map((d, i) => {
+        if (!d.count) return null;
+        const x = i * slot + gap;
+        const cut = d.observed > top;
+        const next = digits[i + 1];
+        return [
+          svg('rect', { class: d.flag ? 'bar flag' : 'bar', x: x.toFixed(2), y: y(d.observed).toFixed(2), width: (slot - 2 * gap).toFixed(2),
+            height: Math.max(0.8, MINI.plot - y(d.observed)).toFixed(2) }),
+          cut && svg('path', { class: 'cut', d: `M${x - 1.5} 9.5L${x + slot - 2 * gap + 1.5} 5.5` }),
+          cut && !pairs && next && next.observed < top / 3 && svg('text', { class: 'over', x: (i + 1) * slot + 2, y: 9 }, fmt.pct(d.observed, 0)),
+        ];
+      }),
+      svg('path', { class: 'law', d: steps }),
+      svg('path', { class: 'base', d: `M0 ${MINI.plot + 0.5}H${MINI.width}` }),
+      labels.map((digit, i) => (pairs && digit % 10 ? null
+        : svg('text', { class: !pairs && digits[i].flag ? 'digit flag' : 'digit', x: pairs ? i * slot : (i + 0.5) * slot, y: MINI.height - 1.5,
+          'text-anchor': pairs ? 'start' : 'middle' }, String(digit)))));
+  }
+
+  const COLUMNS = [
+    { key: 'pick', label: 'ui.colPick', quiet: true },
+    { key: 'name', label: 'compare.name', of: (d) => d.name, sort: true },
+    { key: 'n', label: 'column.n', of: (d, t) => t.n, sort: true, number: true },
+    { key: 'verdict', label: 'column.verdict', of: (d, t) => RANK.indexOf(t.verdict), sort: true },
+    { key: 'chart', label: 'ui.colChart' },
+    { key: 'mad', label: 'column.mad', of: (d, t) => t.mad.value, sort: true, number: true },
+    { key: 'chi2', label: 'column.chi2', of: (d, t) => t.chi2.value, sort: true, number: true },
+    { key: 'excluded', label: 'ui.colExcluded', of: (d) => d.counts.excluded, sort: true, number: true },
+    { key: 'actions', label: 'ui.colActions', quiet: true },
+  ];
+
+  // Poradie pridania drží číslo v kotve; triedenie mení len poradie riadkov. Chýbajúca hodnota je vždy dole.
+  function sorted(datasets, testId) {
+    const list = datasets.map((d, i) => ({ d, n: i + 1 }));
+    if (!sort) return list;
+    const { of } = COLUMNS.find((c) => c.key === sort.key);
+    const value = ({ d }) => of(d, d.tests[testId]);
+    const text = new Intl.Collator(BF.getLang(), { numeric: true });
+    return list.sort((a, b) => {
+      const [x, y] = [value(a), value(b)];
+      if (x === null || y === null) return (x === null) - (y === null) || a.n - b.n;
+      return sort.dir * (typeof x === 'string' ? text.compare(x, y) : x - y) || a.n - b.n;
+    });
+  }
+
+  function head(column) {
+    const label = BF.t(column.label);
+    const attrs = { scope: 'col', role: 'columnheader', class: `c-${column.key}` };
+    if (column.quiet) return el('th', attrs, el('span', { class: 'sr' }, label));
+    if (!column.sort) return el('th', attrs, label);
+    const dir = sort && sort.key === column.key ? sort.dir : 0;
+    return el('th', { ...attrs, 'aria-sort': dir ? (dir > 0 ? 'ascending' : 'descending') : 'none' },
+      el('button', { type: 'button', 'data-testid': `sort-${column.key}`, 'aria-label': BF.t('compare.sort', { column: label }),
+        onclick: () => { sort = { key: column.key, dir: dir ? -dir : 1 }; renderTable(s.state); } },
+      label, svg('svg', { class: 'arrow', viewBox: '0 0 10 12', 'aria-hidden': 'true' },
+        svg('path', { d: 'M5 1L8.5 5H1.5z', class: dir > 0 ? 'on' : null }), svg('path', { d: 'M5 11L8.5 7H1.5z', class: dir < 0 ? 'on' : null }))));
+  }
+
+  function row({ d, n }, { testId, state, slots }) {
+    const t = d.tests[testId];
+    const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: () => { go('result'); get('verdict').focus({ preventScroll: true }); } });
+    select.className = 'link';
+    for (const [button, path] of [[reopen, 'M8 3v10M3 8h10'], [remove, 'M4 4l8 8M12 4l-8 8']]) {
+      button.className = 'tool';
+      button.title = button.textContent;
+      fill(button, icon(path));
+    }
+    const cell = (key, ...children) => {
+      const column = COLUMNS.find((c) => c.key === key);
+      return el('td', { role: 'cell', class: `c-${key}`, 'data-label': column.quiet ? null : BF.t(column.label) }, ...children);
+    };
+    const under = (text, rest) => el('span', { class: 'under', ...rest }, text);
+    const current = detail && d.id === state.activeId;
+    return el('tbody', { role: 'rowgroup', 'data-testid': `dataset-${n}`, 'data-current': current ? '' : null },
+      el('tr', { role: 'row', 'data-testid': state.datasets.length > 1 ? `compare-row-${n}` : null,
+        // Klik kdekoľvek v riadku je skratka pre myš; klávesnica má tlačidlo s názvom.
+        onclick: (event) => {
+          if (event.target.closest('button, label, input') || String(getSelection())) return;
+          select.click();
+        } },
+      cell('pick', el('label', {}, compare.toggle(d, n), seriesMark(slots.get(d.id)))),
+      el('th', { scope: 'row', role: 'rowheader', class: 'c-name' }, select, under(view.columnName(d))),
+      cell('n', el('span', {}, fmt.int(t.n))),
+      cell('verdict', sign(t.verdict), el('span', { class: 'words' }, el('span', {}, BF.t(`verdictShort.${t.verdict}`)),
+        t.mad.level && under(BF.msg('mad', { code: t.mad.level })),
+        testId === 'first' && d.verdict.params.unsuitable ? under(BF.t('ui.unsuitable'), { class: 'under unsuitable' }) : null)),
+      cell('chart', mini(d, testId)),
+      cell('mad', el('span', {}, fmt.num(t.mad.value, 5)), under(BF.t('ui.byChance', { value: fmt.num(t.mad.expectedByChance, 5) }))),
+      cell('chi2', el('span', {}, fmt.num(t.chi2.value, 3)), under(fmt.pText(t.chi2.p))),
+      cell('excluded', el('span', {}, fmt.int(d.counts.excluded))),
+      cell('actions', reopen, remove)));
+  }
+
+  function renderTable(state) {
+    const { datasets, compareIds, activeId, lang } = state;
+    const many = datasets.length > 1;
+    // S jediným súborom nie je voľba testu vidieť, preto sa vráti na prvú číslicu.
+    if (!many && get('compare-test').value !== 'first') {
+      get('compare-test').value = 'first';
+      get('compare-test').dispatchEvent(new Event('change'));
+    }
+    const testId = get('compare-test').value || 'first';
+    if (!changed('table', datasets, compareIds, activeId, lang, detail, sort, testId)) return;
+    if (!datasets.length) {
+      sort = null;
+      fill(part('table'));
+      fill(part('tally'));
+      return;
+    }
+    const picked = datasets.filter((d) => compareIds.includes(d.id));
+    const colors = many ? BF.chart.seriesSlots(picked) : [];
+    const slots = new Map(picked.map((d, i) => [d.id, colors[i]]));
+    fill(part('table'), el('table', { class: 'files', role: 'table', 'data-testid': many ? 'compare-table' : null },
+      el('caption', {}, el('span', {}, BF.t('dataset.list')), ' ', el('span', { class: 'muted' }, BF.t(`test.${testId}`))),
+      el('thead', { role: 'rowgroup' }, el('tr', { role: 'row' }, COLUMNS.map(head))),
+      sorted(datasets, testId).map((x) => row(x, { testId, state, slots }))));
+    fill(part('tally'), many && RANK.map((code) => [code, datasets.filter((d) => d.tests[testId].verdict === code).length])
+      .filter(([, count]) => count)
+      .map(([code, count]) => el('li', {}, sign(code), el('strong', {}, fmt.int(count)), ` ${BF.t(`verdictShort.${code}`)}`)));
+  }
+  // bind.compare počúva na tej istej voľbe a je pripojené skôr, takže graf je už prekreslený.
+  get('compare-test').addEventListener('change', () => { if (s.state.datasets.length > 1) renderTable(s.state); });
+
+  // ---- detail ----
+
+  function renderDetails(dataset, testId) {
+    const texts = view.method();
+    fill(get('details-panel'),
+      el('h4', {}, BF.t(`test.${testId}`)),
+      el('dl', { class: 'values' }, view.stats(dataset, testId).map((x) => el('div', { class: x.key === 'verdict' ? 'whole' : null },
+        el('dt', {}, x.label), view.value(x, 'dd')))),
+      texts.meaning.map((x) => el('p', {}, x)),
+      el('h4', {}, BF.t('formula.title')),
+      el('dl', { class: 'formulas' }, texts.formulas.map((x) => el('div', {}, el('dt', {}, x.label), el('dd', {}, x.text)))),
+      el('p', {}, texts.symbols),
+      el('h4', {}, BF.t('method.title')), texts.method.map((x) => el('p', {}, x)),
+      el('h4', {}, BF.t('limits.title')), texts.limits.map((x) => el('p', {}, x)));
+  }
+
+  function renderResult(state) {
+    const dataset = activeOf(state);
+    if (!dataset) {
+      for (const node of [part('result-name'), get('verdict'), part('warnings'), part('counts'), part('excluded'), get('flags'), get('details-panel')]) fill(node);
+      return;
+    }
+    const { testId, selectedDigit } = state;
+    const { before, main, after } = BF.verdictText(dataset);
+    fill(part('result-name'), dataset.name, el('span', { class: 'under' }, view.columnName(dataset)));
+    get('verdict').setAttribute('data-code', dataset.verdict.code);
+    fill(get('verdict'), before.map((x) => el('p', { class: 'before' }, x)),
+      el('p', { class: 'main' }, sign(dataset.verdict.code), el('span', {}, main)), after.map((x) => el('p', {}, x)));
+    const warnings = view.warnings(dataset);
+    part('warnings').hidden = !warnings.length;
+    fill(part('warnings'), warnings.map((x) => view.value(x, 'li')));
+    fill(part('counts'), view.counts(dataset).map((x) => el('div', {}, el('dt', {}, x.label), view.value(x, 'dd'))));
+    fill(part('excluded'), dataset.excluded.length
+      ? el('ul', {}, view.excluded(dataset).map((x) => el('li', { 'data-testid': x.anchor, 'data-value': x.value },
+        el('span', { class: 'reason' }, x.label), ' ', el('span', { class: 'number' }, x.text), ' ',
+        el('span', { class: 'under' }, x.examples.join('; ')))))
+      : el('p', {}, BF.t('excluded.none')));
+    for (const id of TESTS) {
+      get(`test-${id}`).setAttribute('aria-pressed', String(id === testId));
+      const section = document.querySelector(`section[data-test="${id}"]`);
+      section.hidden = id !== testId;
+      if (section.hidden) continue;
+      const onDigit = (digit) => s.selectDigit(id, digit);
+      BF.chart.mount(get(`chart-${id}`), { kind: 'digits', dataset, testId: id, selectedDigit }, { onDigit, height: 240 });
+      fill(section.lastElementChild, view.digitsTable(dataset, id, { selectedDigit, onDigit }));
+    }
+    const { message, items } = view.flags(dataset, testId);
+    fill(get('flags'), el('p', {}, message), items.length > 0 && el('ul', {}, items.map((x) => el('li', {}, x.text, el('span', { class: 'under' }, x.direction)))));
+    renderDetails(dataset, testId);
+  }
+
+  // ---- prekreslenie ----
+
+  function render(state) {
+    const target = view.next(prev, state);
+    prev = state;
+    parts.forEach((p) => p.update(state));
+    layout();
+    if (target === 'result') { open.paste = false; open.samples = false; get('paste-input').value = ''; }
+    layoutInput(state);
+    renderImport(state);
+    if (changed('samples', state.lang)) renderSamples();
+    renderTable(state);
+    if (changed('result', state.lang, activeOf(state), state.testId, state.selectedDigit)) renderResult(state);
+
+    if (target === 'import') {
+      go('data');
+      const active = document.activeElement;
+      if (active === document.body || !active.getClientRects().length) part('import-heading').focus({ preventScroll: true });
+    }
+    if (target === 'empty') go('data');
+    if (target === 'result' && !batch) { go('result'); view.keepFocus('verdict'); }
+    if (target === 'rows') get('rows-panel').scrollIntoView();
+  }
+
+  render(s.state);
+  go('data');
 })();
 </script>
 </body>
