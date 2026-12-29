@@ -68,6 +68,15 @@ def population():
         return [row["population"] for row in csv.DictReader(f)]
 
 
+def excel(sheet, column):
+    """Stlpec z Excelu s prikladmi navrhu Vyprava; nuly appka vyradi, preto tu nie su."""
+    from openpyxl import load_workbook
+    path = os.path.join(HERE, "..", "..", "src", "navrhy", "3-vyprava", "ukazky", "priklady.xlsx")
+    rows = list(load_workbook(path, data_only=True)[sheet].iter_rows(values_only=True))
+    i = rows[0].index(column)
+    return [format(r[i], ".15g") for r in rows[1:] if type(r[i]) in (int, float) and r[i] != 0]
+
+
 def build():
     return {
         "mocniny": [str(2 ** k) for k in range(1, 1001)],
@@ -78,4 +87,14 @@ def build():
         "nahodne": uniform(SEED + 2, 2000),
         "vysky": heights(SEED + 3, 1000),
         "poradie": [str(100001 + i) for i in range(1500)],
+        "obce-obyvatelia": excel("Počet obyvateľov obcí (2021)", "Počet obyvateľov"),
+        "obce-vyska": excel("Nadmorská výška obcí (2021)", "Nadmorská výška (m)"),
+        "toky": excel("Dĺžka vodných tokov (SK)", "Dĺžka toku (m)"),
+        "krajiny-rozloha": excel("Rozlohy krajín (2023)", "Rozloha v km2"),
+        "krajiny-hdp": excel("HDP krajín sveta (2025)", "HDP v USD"),
+        "krajiny-vek": excel("Priemerná dĺžka života na svete", "Priemerná dĺžka života v rokoch"),
+        "firmy-trzby": excel("Tržby spoločností S&P 500 2026", "Ročné tržby v USD"),
+        "volby-usa": excel("Prezidentské voľby USA (2020)", "Celkový počet hlasov"),
+        "faktury-mzp": excel("Faktúry MŽP SR (2025)", "Hodnota v EUR"),
+        "faktury-ruvz": excel("Faktúry RÚVZ Rožňava (2026)", "Celková hodnota v EUR"),
     }

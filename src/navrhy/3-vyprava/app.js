@@ -392,6 +392,125 @@
     return { update() { measure(); labels(); request(); } };
   }
 
+  // ---- vysvetlivky ----
+
+  // Pojmy sa hľadajú v hotovom texte, preto ich majú aj popisy z jadra. Dlhší pojem je pred kratším: „Pásmo MAD“ pred „MAD“.
+  const TERMS = {
+    chance: { sk: 'MAD čakané len náhodou|MAD náhodou', en: 'MAD expected by chance|MAD by chance' },
+    limits: { sk: 'Hranic[ea] pásiem MAD', en: 'MAD category limits' },
+    level: { sk: 'Pásmo MAD', en: 'MAD category' },
+    critical: { sk: 'Kritická hodnota', en: 'Critical value' },
+    df: { sk: 'Stupne voľnosti', en: 'Degrees of freedom' },
+    bonferroni: { sk: 'Bonferroniho opravou', en: 'Bonferroni correction' },
+    alpha: { sk: 'hladine významnosti', en: 'significance level' },
+    independent: { sk: 'nezávislé pozorovania', en: 'independent observations' },
+    z: { sk: 'z-skóre', en: 'z-scores?' },
+    p: { sk: 'p-hodnot(?:a|u|y)|^p$', en: 'p-values?|^p$' },
+    chi2: { sk: 'chí-kvadrát(?:u)?(?: \\(χ²\\))?|^χ²$', en: 'chi-square(?: \\(χ²\\))?|^χ²$' },
+    mad: { sk: 'MAD, priemerná odchýlka podielov|MAD(?![₀\\p{L}])', en: 'MAD, mean absolute deviation|MAD(?![₀\\p{L}])' },
+    n: { sk: 'Počet čísel v teste \\(n\\)|^n$', en: 'Numbers in the test \\(n\\)|^n$' },
+    skipped: { sk: 'Preskočené krátke čísla', en: 'Short numbers skipped' },
+    observed: { sk: '^Pozorované$', en: '^Observed$' },
+    expected: { sk: '^Očakávané$', en: '^Expected$' },
+    diff: { sk: '^Rozdiel$', en: '^Difference$' },
+    flag: { sk: '^Nápadnosť$', en: '^Notable$' },
+  };
+
+  // V texte sú skloňované alebo s malým písmenom.
+  const NAMES = { bonferroni: 'ui.termBonferroni', alpha: 'ui.termAlpha', independent: 'ui.termIndependent' };
+
+  function createTerms() {
+    const tip = part('tip');
+    const patterns = {};
+    for (const lang of ['sk', 'en']) {
+      patterns[lang] = new RegExp(Object.entries(TERMS).map(([key, x]) => `(?<${key}>${x[lang]})`).join('|'), 'giu');
+    }
+    let anchor = null;
+    let timer = 0;
+    let language = '';
+
+    function place() {
+      if (!anchor) return;
+      const box = anchor.getBoundingClientRect();
+      if (!anchor.isConnected || !box.width || box.bottom < 0 || box.top > innerHeight) { hide(); return; }
+      const { offsetWidth: w, offsetHeight: h } = tip;
+      const width = document.documentElement.clientWidth;
+      const above = box.top - h - 10;
+      tip.style.left = `${clamp(box.left + box.width / 2 - w / 2, 8, Math.max(8, width - w - 8))}px`;
+      tip.style.top = `${above >= 8 ? above : box.bottom + 10}px`;
+    }
+    function show(node) {
+      clearTimeout(timer);
+      if (anchor !== node) {
+        anchor = node;
+        const { term: key } = node.dataset;
+        fill(tip, el('strong', {}, NAMES[key] ? t(NAMES[key]) : node.textContent), el('span', {}, t(`ui.term.${key}`)));
+        tip.hidden = false;
+      }
+      place();
+    }
+    function hide() {
+      clearTimeout(timer);
+      anchor = null;
+      tip.hidden = true;
+    }
+    const later = (action, ms) => { clearTimeout(timer); timer = setTimeout(action, ms); };
+
+    // Myš môže prejsť z pojmu na vysvetlivku, tá pritom nezmizne.
+    tip.addEventListener('pointerenter', () => clearTimeout(timer));
+    tip.addEventListener('pointerleave', () => later(hide, 200));
+    addEventListener('scroll', place, { capture: true, passive: true });
+    addEventListener('resize', hide);
+    addEventListener('keydown', (event) => { if (event.key === 'Escape') hide(); });
+    addEventListener('pointerdown', (event) => {
+      if (anchor && !tip.contains(event.target) && !event.target.closest('.term')) hide();
+    });
+
+    const term = (key, text) => el('button', {
+      type: 'button', class: 'term', 'data-term': key, 'aria-describedby': `pojem-${key}`,
+      onpointerenter: (event) => { const node = event.currentTarget; if (event.pointerType === 'mouse') later(() => show(node), 120); },
+      onpointerleave: (event) => { if (event.pointerType === 'mouse') later(hide, 200); },
+      onfocus: (event) => { if (event.currentTarget.matches(':focus-visible')) show(event.currentTarget); },
+      onblur: hide,
+      onclick: (event) => show(event.currentTarget),
+    }, text);
+
+    return {
+      // V každom z prvkov označí prvý výskyt pojmu; odsek plný podčiarknutí by sa zle čítal.
+      mark(nodes) {
+        const pattern = patterns[language];
+        for (const root of nodes) {
+          if (root.querySelector('.term')) continue;
+          const seen = new Set();
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          const texts = [];
+          while (walker.nextNode()) if (!walker.currentNode.parentElement.closest('button, a, label, caption')) texts.push(walker.currentNode);
+          for (const node of texts) {
+            const out = [];
+            let from = 0;
+            for (const match of node.data.matchAll(pattern)) {
+              const [key] = Object.entries(match.groups).find(([, x]) => x !== undefined);
+              if (seen.has(key)) continue;
+              seen.add(key);
+              out.push(node.data.slice(from, match.index), term(key, match[0]));
+              from = match.index + match[0].length;
+            }
+            if (out.length) node.replaceWith(...out, node.data.slice(from));
+          }
+        }
+      },
+      update({ lang }) {
+        if (anchor && !anchor.isConnected) hide();
+        if (lang === language) return;
+        language = lang;
+        hide();
+        // Odtiaľto číta vysvetlivku čítačka obrazovky; viditeľná bublina je pre ňu skrytá, aby ju nečítala dvakrát.
+        fill(part('terms'), Object.keys(TERMS).map((key) => el('p', { id: `pojem-${key}` }, t(`ui.term.${key}`))));
+      },
+    };
+  }
+  const terms = createTerms();
+
   // ---- zastávky ----
 
   const s = BF.createSession({ onChange: render });
@@ -573,6 +692,7 @@
     fill(part('method'), paragraphs([...texts.meaning, ...texts.method]));
     fill(part('limits'), paragraphs(texts.limits));
     fill(part('about-png'), t('ui.aboutPng', { test: t(`test.${testId}`) }));
+    terms.mark([...get('details-panel').querySelectorAll('dt, thead th'), get('verdict-text'), part('method'), part('limits')]);
   }
 
   function renderResult(state) {
@@ -621,10 +741,12 @@
     prev = state;
     parts.forEach((p) => p.update(state));
     guessBox.update();
+    terms.update(state);
     const changed = (...keys) => !drawn || drawn.lang !== state.lang || keys.some((k) => drawn[k] !== state[k]);
     if (changed()) { renderSamples(); guess.update(); }
     if (changed('datasets')) renderDatasets(state);
     if (changed('datasets', 'activeId', 'testId', 'selectedDigit')) renderResult(state);
+    terms.mark(part('compare-detail-table').querySelectorAll('thead th'));
     part('compare-add').hidden = state.datasets.length > 1;
     part('input').hidden = state.pending.length > 0;
     drawn = state;

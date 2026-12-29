@@ -81,7 +81,9 @@ Súbory zostávajú v tvojom počítači. Appka tvoje súbory nikam neposiela a 
 
 ## Ukážkové dáta
 
-Skutočná je iba prvá ukážka. Ostatné sú vypočítané alebo vymyslené počítačom a appka to pri nich uvádza.
+**Výprava** má desať ukážok z Excelu autora práce, všetky sú skutočné dáta: obyvatelia a nadmorská výška slovenských obcí, dĺžky vodných tokov, rozlohy, HDP a dĺžka života v krajinách, tržby firiem S&P 500, voľby v USA a dva súbory faktúr. Výsledky sú v [docs/MATH.md](docs/MATH.md), časť 10. **Pôvodný zdroj a licenciu treba ešte doplniť.** Odborné pojmy v podrobných výsledkoch majú vo Výprave vysvetlivku.
+
+Ostatné štyri návrhy majú pôvodné ukážky. Skutočná je z nich iba prvá. Ostatné sú vypočítané alebo vymyslené počítačom a appka to pri nich uvádza.
 
 | Ukážka | Pôvod | Čo ukazuje |
 |---|---|---|
@@ -94,7 +96,7 @@ Skutočná je iba prvá ukážka. Ostatné sú vypočítané alebo vymyslené po
 
 Zdroj skutočných dát: World Bank, World Development Indicators, počet obyvateľov (SP.POP.TOTL), cez balík DataHub `datasets/population`, licencia CC BY 4.0. Vybraný je rok 2023 a vynechané sú súhrnné skupiny, napríklad svet a regióny. Ak tieto dáta použiješ v práci, uveď zdroj, licenciu aj túto úpravu.
 
-Ukážky sú dočasné, neskôr ich nahradí vlastný Excel autora. Postup je v [docs/UKAZKY.md](docs/UKAZKY.md).
+Postup výmeny ukážok je v [docs/UKAZKY.md](docs/UKAZKY.md).
 
 ## Obmedzenia
 
@@ -102,7 +104,7 @@ Ukážky sú dočasné, neskôr ich nahradí vlastný Excel autora. Postup je v 
 
 - Appka je overená len v prehliadači Chromium. Vo Firefoxe a Safari overená nebola.
 - Úzka obrazovka je overená len ako zmenšené okno, nie na skutočnom telefóne.
-- Nebola vyskúšaná s čítačkou obrazovky ani so súborom uloženým skutočným Excelom. Súbory `.xlsx` sa skúšali z LibreOffice a z testovacích skriptov.
+- Nebola vyskúšaná s čítačkou obrazovky. Zo skutočného Excelu bol vyskúšaný jeden súbor s desiatimi hárkami.
 
 **Na čo si dať pozor pri nahrávaní**
 
@@ -155,7 +157,7 @@ Prvý spustí testy spustenia a rozcestníka, bez názvov súborov by spustil v�
 | `navrhy/` | hotové návrhy |
 | `src/core/` | spoločné výpočty, čítanie súborov, grafy a texty |
 | `src/navrhy/` | vzhľad a ovládanie jednotlivých návrhov |
-| `data/ukazky/` | ukážkové dáta |
+| `data/ukazky/` | ukážkové dáta štyroch návrhov; Výprava ich má v `src/navrhy/3-vyprava/ukazky/` |
 | `tests/` | testy, testovacie súbory a referenčné hodnoty |
 | `tools/` | build a snímky návrhov |
 | `docs/` | dokumentácia |

@@ -253,3 +253,10 @@ test('files.json má presne súbory zo src/core a celé jadro sa načíta v Node
   assert.deepEqual([e.code, e.params], ['empty_file', { name: 'a.csv' }]);
   assert.throws(() => load('neexistuje'), /neexistuje/);
 });
+
+test('návrh s vlastným priečinkom ukazky/ nemá spoločné ukážky', async () => {
+  const { samplesDir } = await import('../../tools/build.mjs');
+  const root = path.resolve(__dirname, '../..');
+  assert.equal(samplesDir(root, 'src/navrhy/3-vyprava'), 'src/navrhy/3-vyprava/ukazky');
+  assert.equal(samplesDir(root, 'src/navrhy/4-spis'), 'data/ukazky');
+});

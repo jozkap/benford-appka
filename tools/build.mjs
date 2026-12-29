@@ -130,9 +130,12 @@ function readTemplate(root, dir) {
   return html;
 }
 
+/** Spoločné ukážky sú v data/ukazky/. Návrh s vlastným priečinkom ukazky/ má namiesto nich svoje. */
+export const samplesDir = (root, src) => (existsSync(path.join(root, src, 'ukazky/ukazky.json')) ? `${src}/ukazky` : 'data/ukazky');
+
 /** Obsah bloku #bf-samples: {records, files}. Súbor použitý viackrát je v files raz. */
-export function collectSamples(root = ROOT) {
-  const list = 'data/ukazky/ukazky.json';
+export function collectSamples(root = ROOT, dir = 'data/ukazky') {
+  const list = `${dir}/ukazky.json`;
   const records = readJson(root, list);
   if (!Array.isArray(records)) throw new BuildError(`${list}: má byť pole záznamov`);
   const files = {};
@@ -143,9 +146,9 @@ export function collectSamples(root = ROOT) {
     if (ids.has(id)) throw new BuildError(`${list}: id ${id} je dvakrát`);
     ids.add(id);
     if (typeof file !== 'string' || !file || /[\\/]/.test(file)) {
-      throw new BuildError(`${list}: ${id} má mať vo file názov súboru z data/ukazky/`);
+      throw new BuildError(`${list}: ${id} má mať vo file názov súboru z ${dir}/`);
     }
-    files[file] ??= readBytes(root, `data/ukazky/${file}`).toString('base64');
+    files[file] ??= readBytes(root, `${dir}/${file}`).toString('base64');
   });
   return { records, files };
 }
@@ -169,7 +172,7 @@ export function compose(root, { src, out }) {
   checkSyntax(scripts.map(([, code]) => code).join('\n;\n'), `${out} (skripty spolu)`);
 
   const tags = scripts.map(([id, code]) => [id, `\n${code}\n`]);
-  const samples = JSON.stringify(collectSamples(root)).replace(/</g, '\\u003c');
+  const samples = JSON.stringify(collectSamples(root, samplesDir(root, src))).replace(/</g, '\\u003c');
   const csp = [
     "default-src 'none'",
     `script-src ${tags.map(([, code]) => sha256(code)).join(' ')}`,

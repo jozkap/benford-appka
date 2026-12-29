@@ -119,6 +119,7 @@ Merané pri 1280 × 800 a 375 px, po slovensky aj anglicky. Slovo je časť vidi
 
 - **AK-38** Úvodná karta je viditeľná bez kliknutia a vysvetlí zákon na príklade, s obrázkom deviatich stĺpcov. Na počítači je celá v prvej obrazovke, na mobile aspoň jej nadpis a veta o 30 číslach zo 100. `view-data` bez dát má najviac 230 viditeľných slov.
 - **AK-39** Výsledok pred otvorením podrobností má najviac 110 viditeľných slov, bez vzorcov, druhej číslice a odborných výrazov (χ², MAD, p-hodnota, pozorované, hypotéza, signifikantný; v nadpisoch ani rozdelenie). Záver je v zábere, na 1280 × 800 aj celý graf prvej číslice.
+- **AK-43** Len Výprava: odborné pojmy v podrobnostiach a v podrobnom porovnaní sú tlačidlá `.term` s `data-term`. Vysvetlivku `term-tip` ukáže myš, fokus z klávesnice aj ťuknutie, zavrie ju Escape alebo odchod. To isté znenie má pojem v `aria-describedby`.
 - **AK-40** Jeden klik na `details-toggle` ukáže všetko z podrobností; druhý a tretí test smú čakať na jeden ďalší klik.
 - **AK-41** Od prázdnej stránky k výsledku vlastného súboru vedú dva kliky: výber súboru a Vyhodnotiť.
 - **AK-42** Ani základ porovnania a vysvetlenie nemajú odborné výrazy.
@@ -542,7 +543,7 @@ Spoločné: rozmery dotykových prvkov aspoň 44 px na mobile, fokus viditeľný
 
 ## 10. Ukážkové dáta
 
-Jediné miesto je `data/ukazky/`. `ukazky.json` je pole v poradí zobrazenia:
+Spoločné ukážky sú v `data/ukazky/`. Návrh s priečinkom `ukazky/` (Výprava) má namiesto nich svoje, s rovnakými pravidlami. `ukazky.json` je pole v poradí zobrazenia:
 
 ```json
 {"id": "obyvatelstvo", "file": "obyvatelstvo.csv", "sheet": null, "column": "population",

@@ -6,7 +6,9 @@ const path = require('node:path');
 const { load, ROOT } = require('../helpers/bf');
 
 const BF = load();
-const records = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/ukazky/ukazky.json'), 'utf8'));
+const SETS = ['data/ukazky', 'src/navrhy/3-vyprava/ukazky'];
+const readSet = (set) => JSON.parse(fs.readFileSync(path.join(ROOT, set, 'ukazky.json'), 'utf8'));
+const records = readSet(SETS[0]);
 const reference = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/reference/reference.json'), 'utf8')).datasets;
 test.before(async () => {
   BF.loadSamples((await import('../../tools/build.mjs')).collectSamples());
@@ -59,9 +61,13 @@ test('súbor: čítanie, import, potvrdenie, stavy práce', async () => {
   assert.ok(BF.verdictText(d).main);
 });
 
-test('každá ukážka sa vyhodnotí a sedí s referenciou', async () => {
+for (const set of SETS) test(`každá ukážka sa vyhodnotí a sedí s referenciou: ${set}`, async (t) => {
+  const { collectSamples } = await import('../../tools/build.mjs');
+  BF.loadSamples(collectSamples(ROOT, set));
+  t.after(() => BF.loadSamples(collectSamples()));
+  const list = readSet(set);
   const { s } = create();
-  for (const { id, sheet, column: wanted, name, generated } of records) {
+  for (const { id, sheet, column: wanted, name, generated } of list) {
     await s.addSample(id);
     const d = s.state.datasets.at(-1);
     assert.deepEqual(s.state.notices, [], id);
@@ -79,11 +85,11 @@ test('každá ukážka sa vyhodnotí a sedí s referenciou', async () => {
     }
   }
   // Opakovaný klik iba aktivuje.
-  await s.addSample(records[0].id);
-  assert.equal(s.state.datasets.length, records.length);
+  await s.addSample(list[0].id);
+  assert.equal(s.state.datasets.length, list.length);
   assert.equal(s.state.activeId, s.state.datasets[0].id);
   await s.setLang('en');
-  assert.deepEqual(names(s), records.map((r) => r.name.en));
+  assert.deepEqual(names(s), list.map((r) => r.name.en));
 });
 
 test('ukážka s hárkom a stĺpcom z XLSX; chýbajúci stĺpec je chyba', async (t) => {

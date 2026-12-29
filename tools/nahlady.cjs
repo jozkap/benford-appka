@@ -1,6 +1,7 @@
 // Doplní do index.html náhľady piatich návrhov a hash jeho skriptu do CSP.
 //
 //   NODE_PATH="$(npm root -g)" node tools/nahlady.cjs            odfotí hotové návrhy z navrhy/ (najprv build)
+//   … node tools/nahlady.cjs --only=3-vyprava                   odfotí len jeden návrh
 //   node tools/nahlady.cjs --hash                                len hash, po zmene skriptu; Playwright netreba
 //
 // Náhľad je skutočná snímka návrhu s ukážkami z data/ukazky/, preto ho treba po ich výmene alebo po zmene vzhľadu obnoviť.
@@ -46,7 +47,9 @@ async function shoot() {
   const browser = await chromium.launch();
   const images = {};
   try {
-    for (const [id, scene] of Object.entries(SCENES)) {
+    const only = process.argv.find((x) => x.startsWith('--only='))?.slice('--only='.length);
+    if (only && !SCENES[only]) throw new Error(`Neznámy návrh ${only}`);
+    for (const [id, scene] of Object.entries(SCENES).filter(([x]) => !only || x === only)) {
       const page = await browser.newPage({ viewport: { width: 1280, height: 920 }, locale: 'sk-SK', reducedMotion: 'reduce' });
       await page.goto(pathToFileURL(path.join(ROOT, 'navrhy', `${id}.html`)).href);
       const samples = await page.evaluate(() => BF.samples.map((s) => ({ id: s.id, name: s.name.sk, generated: s.generated })));

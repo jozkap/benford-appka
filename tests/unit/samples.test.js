@@ -8,7 +8,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { load, ROOT } = require('../helpers/bf');
 
-const DIR = path.join(ROOT, 'data/ukazky');
+// Spoločné ukážky a vlastné ukážky Výpravy.
+const SETS = ['data/ukazky', 'src/navrhy/3-vyprava/ukazky'];
 const REFERENCE_DIR = path.join(ROOT, 'tests/reference');
 const HELP = 'pozri docs/UKAZKY.md';
 const KEYS = ['id', 'file', 'sheet', 'column', 'name', 'short', 'about', 'source', 'generated'];
@@ -19,7 +20,6 @@ const ORIGINS = [
   { sk: 'Simulované dáta: ', en: 'Simulated data: ', generated: true },
 ];
 
-const records = JSON.parse(fs.readFileSync(path.join(DIR, 'ukazky.json'), 'utf8'));
 const reference = JSON.parse(fs.readFileSync(path.join(REFERENCE_DIR, 'reference.json'), 'utf8'));
 const isText = (v) => typeof v === 'string' && v.trim() === v && v !== '';
 
@@ -49,11 +49,57 @@ function problems(r) {
   return out;
 }
 
-test('záznamy v ukazky.json sú úplné a priznávajú pôvod', () => {
-  assert.ok(records.length > 0, 'ukazky.json je prázdny');
-  assert.equal(new Set(records.map((r) => r.id)).size, records.length, 'id sa opakuje');
-  assert.deepEqual(records.flatMap((r) => problems(r).map((p) => `${r.id}: ${p}`)), [], HELP);
-});
+for (const set of SETS) {
+  const DIR = path.join(ROOT, set);
+  const records = JSON.parse(fs.readFileSync(path.join(DIR, 'ukazky.json'), 'utf8'));
+
+  test(`${set}: záznamy v ukazky.json sú úplné a priznávajú pôvod`, () => {
+    assert.ok(records.length > 0, 'ukazky.json je prázdny');
+    assert.equal(new Set(records.map((r) => r.id)).size, records.length, 'id sa opakuje');
+    assert.deepEqual(records.flatMap((r) => problems(r).map((p) => `${r.id}: ${p}`)), [], HELP);
+  });
+
+  test(`${set}: v priečinku sú práve súbory, ktoré niektorý záznam používa`, () => {
+    // Zabudnutý súbor by v repozitári zostal verejný; chýbajúci by zhodil build.
+    const used = new Set(records.map((r) => r.file));
+    assert.deepEqual(fs.readdirSync(DIR).sort(), [...used, 'ukazky.json'].sort(), HELP);
+    for (const file of used) assert.ok(fs.statSync(path.join(DIR, file)).size > 0, `${file} je prázdny`);
+  });
+
+  test(`${set}: každá ukážka má referenčné hodnoty podľa id`, () => {
+    const missing = records.map((r) => r.id).filter((id) => !Object.hasOwn(reference.datasets, id));
+    assert.deepEqual(missing, [], `chýbajú v tests/reference/reference.json, ${HELP}`);
+  });
+
+  test(`${set}: súbor prevzatý z tests/reference/datasets je jeho presná kópia`, () => {
+    for (const { file } of records) {
+      const original = path.join(REFERENCE_DIR, 'datasets', file);
+      if (!fs.existsSync(original)) continue; // napr. autorov Excel
+      assert.ok(fs.readFileSync(path.join(DIR, file)).equals(fs.readFileSync(original)), file);
+    }
+  });
+
+  test(`${set}: BF.samples a BF.sampleFile vrátia to, čo je v data/ukazky`, async () => {
+    const { collectSamples } = await import('../../tools/build.mjs');
+    const BF = load('samples');
+    const list = BF.samples;
+    assert.deepEqual(list, []);
+    BF.loadSamples(collectSamples(ROOT, set));
+    assert.equal(BF.samples, list, 'odkaz na pole sa nesmie zmeniť');
+    assert.deepEqual(list, records.map(({ id, name, short, about, source, generated, start = false }) => ({ id, name, short, about, source, generated, start })));
+    assert.ok(list.filter((x) => x.start).length <= 1, 'na začiatok sa odporúča najviac jedna ukážka');
+    for (const { id, file, sheet, column } of records) {
+      const got = BF.sampleFile(id);
+      assert.deepEqual({ ...got, bytes: null }, { file, bytes: null, sheet, column });
+      assert.ok(got.bytes instanceof Uint8Array);
+      assert.ok(fs.readFileSync(path.join(DIR, file)).equals(got.bytes), id);
+      assert.notEqual(BF.sampleFile(id).bytes.buffer, got.bytes.buffer);
+    }
+    assert.throws(() => BF.sampleFile('neexistuje'), (e) => e instanceof BF.Err && e.code === 'internal');
+    BF.loadSamples({ records: [], files: {} });
+    assert.deepEqual(list, []);
+  });
+}
 
 test('kontrola záznamu chyby naozaj nájde', () => {
   const good = {
@@ -70,47 +116,6 @@ test('kontrola záznamu chyby naozaj nájde', () => {
     'simulované vydávané za skutočné': { about: { sk: 'Simulované dáta: a', en: 'Simulated data: a' } },
   };
   for (const [name, change] of Object.entries(bad)) assert.notDeepEqual(problems({ ...good, ...change }), [], name);
-});
-
-test('v data/ukazky sú práve súbory, ktoré niektorý záznam používa', () => {
-  // Zabudnutý súbor by v repozitári zostal verejný; chýbajúci by zhodil build.
-  const used = new Set(records.map((r) => r.file));
-  assert.deepEqual(fs.readdirSync(DIR).sort(), [...used, 'ukazky.json'].sort(), HELP);
-  for (const file of used) assert.ok(fs.statSync(path.join(DIR, file)).size > 0, `${file} je prázdny`);
-});
-
-test('každá ukážka má referenčné hodnoty podľa id', () => {
-  const missing = records.map((r) => r.id).filter((id) => !Object.hasOwn(reference.datasets, id));
-  assert.deepEqual(missing, [], `chýbajú v tests/reference/reference.json, ${HELP}`);
-});
-
-test('súbor prevzatý z tests/reference/datasets je jeho presná kópia', () => {
-  for (const { file } of records) {
-    const original = path.join(REFERENCE_DIR, 'datasets', file);
-    if (!fs.existsSync(original)) continue; // napr. autorov Excel
-    assert.ok(fs.readFileSync(path.join(DIR, file)).equals(fs.readFileSync(original)), file);
-  }
-});
-
-test('BF.samples a BF.sampleFile vrátia to, čo je v data/ukazky', async () => {
-  const { collectSamples } = await import('../../tools/build.mjs');
-  const BF = load('samples');
-  const list = BF.samples;
-  assert.deepEqual(list, []);
-  BF.loadSamples(collectSamples());
-  assert.equal(BF.samples, list, 'odkaz na pole sa nesmie zmeniť');
-  assert.deepEqual(list, records.map(({ id, name, short, about, source, generated, start = false }) => ({ id, name, short, about, source, generated, start })));
-  assert.ok(list.filter((x) => x.start).length <= 1, 'na začiatok sa odporúča najviac jedna ukážka');
-  for (const { id, file, sheet, column } of records) {
-    const got = BF.sampleFile(id);
-    assert.deepEqual({ ...got, bytes: null }, { file, bytes: null, sheet, column });
-    assert.ok(got.bytes instanceof Uint8Array);
-    assert.ok(fs.readFileSync(path.join(DIR, file)).equals(got.bytes), id);
-    assert.notEqual(BF.sampleFile(id).bytes.buffer, got.bytes.buffer);
-  }
-  assert.throws(() => BF.sampleFile('neexistuje'), (e) => e instanceof BF.Err && e.code === 'internal');
-  BF.loadSamples({ records: [], files: {} });
-  assert.deepEqual(list, []);
 });
 
 test('v prehliadači sa ukážky načítajú samy z bloku #bf-samples', () => {

@@ -113,7 +113,7 @@ test('AK-7 pri odchode sa prehliadač spýta, len keď by sa stratili vlastné d
     return { asked, stayed: await page.evaluate(() => globalThis.bfSame === true) };
   };
   await app.open();
-  await (await app.show('sample-platby')).click();
+  await (await app.show(`sample-${await app.firstSample()}`)).click();
   await app.show('verdict');
   expect(await reload(), 'len ukážka').toEqual({ asked: 0, stayed: false });
   await app.upload(csv('a.csv', `suma\n${sums(200).join('\n')}`));
@@ -181,7 +181,7 @@ test('AK-35 slová sa nelámu uprostred: výsledok po anglicky pri 320 px, dáta
   expect.soft(await brokenWords(page), 'dáta pri 768 px').toEqual([]);
   await page.setViewportSize({ width: 320, height: 640 });
   await app.get('lang-en').click();
-  await (await app.show('sample-platby')).click();
+  await (await app.show(`sample-${await app.firstSample()}`)).click();
   await app.show('verdict');
   expect.soft(await brokenWords(page), 'výsledok pri 320 px').toEqual([]);
 });

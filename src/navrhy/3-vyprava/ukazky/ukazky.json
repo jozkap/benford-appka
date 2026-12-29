@@ -1,0 +1,203 @@
+[
+  {
+    "id": "obce-obyvatelia",
+    "file": "priklady.xlsx",
+    "sheet": "Počet obyvateľov obcí (2021)",
+    "column": "Počet obyvateľov",
+    "name": {
+      "sk": "Obyvatelia obcí SR (2021)",
+      "en": "Residents of Slovak municipalities (2021)"
+    },
+    "short": {
+      "sk": "od 12 do 114 000 ľudí",
+      "en": "from 12 to 114,000 people"
+    },
+    "about": {
+      "sk": "Skutočné dáta: počty obyvateľov 2926 slovenských obcí a mestských častí. Jeden vojenský obvod má nula obyvateľov, preto sa vyradil. Veľkosti obcí siahajú od desiatok po stotisíce, a práve vtedy zákon zvyčajne sedí.",
+      "en": "Real data: populations of 2926 Slovak municipalities and city districts. One military district has zero residents and was excluded. Sizes range from tens to hundreds of thousands, which is when the law usually fits."
+    },
+    "source": "Zozbieral autor práce. Pôvodný zdroj a licencia: zatiaľ neuvedené.",
+    "generated": false,
+    "start": true
+  },
+  {
+    "id": "obce-vyska",
+    "file": "priklady.xlsx",
+    "sheet": "Nadmorská výška obcí (2021)",
+    "column": "Nadmorská výška (m)",
+    "name": {
+      "sk": "Nadmorská výška obcí SR (2021)",
+      "en": "Elevation of Slovak municipalities (2021)"
+    },
+    "short": {
+      "sk": "od 99 do 1112 metrov",
+      "en": "from 99 to 1112 metres"
+    },
+    "about": {
+      "sk": "Skutočné dáta: nadmorské výšky 2938 slovenských obcí v metroch. Takmer všetky ležia medzi 100 a 1000 metrami a väčšina je nižšie než 400 metrov, preto sa čísla začínajú najmä nízkymi číslicami.",
+      "en": "Real data: elevations of 2938 Slovak municipalities in metres. Almost all lie between 100 and 1000 metres and most are below 400 metres, so the numbers start mainly with low digits."
+    },
+    "source": "Zozbieral autor práce. Pôvodný zdroj a licencia: zatiaľ neuvedené.",
+    "generated": false
+  },
+  {
+    "id": "toky",
+    "file": "priklady.xlsx",
+    "sheet": "Dĺžka vodných tokov (SK)",
+    "column": "Dĺžka toku (m)",
+    "name": {
+      "sk": "Dĺžky vodných tokov SR",
+      "en": "Lengths of Slovak watercourses"
+    },
+    "short": {
+      "sk": "v metroch, najmenej 1,2 kilometra",
+      "en": "in metres, at least 1.2 kilometres"
+    },
+    "about": {
+      "sk": "Skutočné dáta: dĺžky 1428 slovenských vodných tokov v metroch. Najkratší v zozname má 1,2 kilometra a veľa ich je medzi 5 a 10 kilometrami, preto je číslic 5 až 9 viac, než zákon čaká.",
+      "en": "Real data: lengths of 1428 Slovak watercourses in metres. The shortest one listed is 1.2 kilometres and many are between 5 and 10 kilometres, so digits 5 to 9 are more common than the law expects."
+    },
+    "source": "Zozbieral autor práce. Pôvodný zdroj a licencia: zatiaľ neuvedené.",
+    "generated": false
+  },
+  {
+    "id": "krajiny-rozloha",
+    "file": "priklady.xlsx",
+    "sheet": "Rozlohy krajín (2023)",
+    "column": "Rozloha v km2",
+    "name": {
+      "sk": "Rozlohy krajín (2023)",
+      "en": "Areas of countries (2023)"
+    },
+    "short": {
+      "sk": "197 krajín sveta",
+      "en": "197 countries of the world"
+    },
+    "about": {
+      "sk": "Skutočné dáta: rozlohy 197 krajín v kilometroch štvorcových, od 2 po viac než 16 miliónov. Čísel je málo, preto sú výsledky len orientačné.",
+      "en": "Real data: areas of 197 countries in square kilometres, from 2 to more than 16 million. There are few numbers, so the results are only a rough guide."
+    },
+    "source": "Zozbieral autor práce. Pôvodný zdroj a licencia: zatiaľ neuvedené.",
+    "generated": false
+  },
+  {
+    "id": "krajiny-hdp",
+    "file": "priklady.xlsx",
+    "sheet": "HDP krajín sveta (2025)",
+    "column": "HDP v USD",
+    "name": {
+      "sk": "HDP krajín (2025)",
+      "en": "GDP of countries (2025)"
+    },
+    "short": {
+      "sk": "189 krajín, v dolároch",
+      "en": "189 countries, in US dollars"
+    },
+    "about": {
+      "sk": "Skutočné dáta: hrubý domáci produkt 189 krajín v amerických dolároch. Čísel je málo, preto sú výsledky len orientačné.",
+      "en": "Real data: gross domestic product of 189 countries in US dollars. There are few numbers, so the results are only a rough guide."
+    },
+    "source": "Zozbieral autor práce. Pôvodný zdroj a licencia: zatiaľ neuvedené.",
+    "generated": false
+  },
+  {
+    "id": "krajiny-vek",
+    "file": "priklady.xlsx",
+    "sheet": "Priemerná dĺžka života na svete",
+    "column": "Priemerná dĺžka života v rokoch",
+    "name": {
+      "sk": "Priemerná dĺžka života",
+      "en": "Life expectancy"
+    },
+    "short": {
+      "sk": "201 krajín, od 54 do 86 rokov",
+      "en": "201 countries, from 54 to 86 years"
+    },
+    "about": {
+      "sk": "Skutočné dáta: priemerná dĺžka života v 201 krajinách a územiach v rokoch. Všetky hodnoty sú od 54 do 86, takže sa nemôžu začínať jednotkou. Na takéto dáta sa zákon nehodí.",
+      "en": "Real data: life expectancy in 201 countries and territories in years. All values are between 54 and 86, so none can start with 1. The law is not suited to such data."
+    },
+    "source": "Zozbieral autor práce. Pôvodný zdroj a licencia: zatiaľ neuvedené.",
+    "generated": false
+  },
+  {
+    "id": "firmy-trzby",
+    "file": "priklady.xlsx",
+    "sheet": "Tržby spoločností S&P 500 2026",
+    "column": "Ročné tržby v USD",
+    "name": {
+      "sk": "Tržby firiem S&P 500 (2026)",
+      "en": "Revenues of S&P 500 companies (2026)"
+    },
+    "short": {
+      "sk": "499 amerických firiem",
+      "en": "499 US companies"
+    },
+    "about": {
+      "sk": "Skutočné dáta: ročné tržby 499 spoločností z indexu S&P 500 v amerických dolároch.",
+      "en": "Real data: annual revenues of 499 companies in the S&P 500 index in US dollars."
+    },
+    "source": "Zozbieral autor práce. Pôvodný zdroj a licencia: zatiaľ neuvedené.",
+    "generated": false
+  },
+  {
+    "id": "volby-usa",
+    "file": "priklady.xlsx",
+    "sheet": "Prezidentské voľby USA (2020)",
+    "column": "Celkový počet hlasov",
+    "name": {
+      "sk": "Voľby v USA (2020)",
+      "en": "US election (2020)"
+    },
+    "short": {
+      "sk": "hlasy v 3155 okresoch",
+      "en": "votes in 3155 counties"
+    },
+    "about": {
+      "sk": "Skutočné dáta: celkové počty hlasov v 3155 okresoch USA v prezidentských voľbách. Okresy sú rôzne veľké a zákon neznamená, že sa im musí presne prispôsobiť. Odchýlka o priebehu volieb nič nehovorí.",
+      "en": "Real data: total numbers of votes in 3155 US counties in the presidential election. Counties differ in size and nothing requires them to match the law exactly. A deviation says nothing about how the election was run."
+    },
+    "source": "Zozbieral autor práce. Pôvodný zdroj a licencia: zatiaľ neuvedené.",
+    "generated": false
+  },
+  {
+    "id": "faktury-mzp",
+    "file": "priklady.xlsx",
+    "sheet": "Faktúry MŽP SR (2025)",
+    "column": "Hodnota v EUR",
+    "name": {
+      "sk": "Faktúry ministerstva (2025)",
+      "en": "Ministry invoices (2025)"
+    },
+    "short": {
+      "sk": "1557 súm v eurách",
+      "en": "1557 amounts in euros"
+    },
+    "about": {
+      "sk": "Skutočné dáta: sumy 1557 faktúr Ministerstva životného prostredia SR v eurách, bez opisov. Odchýlka nehovorí nič o správnosti faktúr, opakované platby ju môžu spôsobiť tiež.",
+      "en": "Real data: amounts of 1557 invoices of the Slovak Ministry of Environment in euros, without descriptions. A deviation says nothing about whether the invoices are correct; repeated payments can cause it too."
+    },
+    "source": "Zozbieral autor práce. Pôvodný zdroj a licencia: zatiaľ neuvedené.",
+    "generated": false
+  },
+  {
+    "id": "faktury-ruvz",
+    "file": "priklady.xlsx",
+    "sheet": "Faktúry RÚVZ Rožňava (2026)",
+    "column": "Celková hodnota v EUR",
+    "name": {
+      "sk": "Faktúry RÚVZ Rožňava (2026)",
+      "en": "Invoices of the Rožňava health office (2026)"
+    },
+    "short": {
+      "sk": "208 súm v eurách",
+      "en": "208 amounts in euros"
+    },
+    "about": {
+      "sk": "Skutočné dáta: sumy 208 faktúr Regionálneho úradu verejného zdravotníctva v Rožňave v eurách, bez opisov. Čísel je málo a pravidelné platby sa opakujú. Odchýlka nehovorí nič o správnosti faktúr.",
+      "en": "Real data: amounts of 208 invoices of the Regional Public Health Authority in Rožňava in euros, without descriptions. There are few numbers and regular payments repeat. A deviation says nothing about whether the invoices are correct."
+    },
+    "source": "Zozbieral autor práce. Pôvodný zdroj a licencia: zatiaľ neuvedené.",
+    "generated": false
+  }
+]

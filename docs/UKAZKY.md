@@ -4,7 +4,16 @@ Ukážky sú súbory, ktoré si používateľ v appke vyskúša jedným klikom. 
 
 Príkazy sa spúšťajú v termináli v hlavnom priečinku projektu. Treba Node 22 alebo novší, na krok 4 aj Python 3.
 
+**Návrh Výprava má vlastné ukážky** v `src/navrhy/3-vyprava/ukazky/`: desať stĺpcov z Excelu autora v súbore `priklady.xlsx`. Build ich použije namiesto spoločných, ostatné štyri návrhy sa ich zmenou nemenia. Postup nižšie platí aj pre ne, len s týmto priečinkom.
+
+- `priklady.xlsx` je vyčistená kópia: názov a hodnota ako čísla, bez vzorcov, grafov a údajov o autorovi súboru.
+- Hárky s faktúrami majú len sumy. V opisoch faktúr boli mená a evidenčné čísla vozidiel.
+- Rozlohy 18 krajín boli v Exceli uložené ako text, v kópii sú to čísla.
+- Pôvodný zdroj a licencia dát zatiaľ nie sú známe a appka to pri ukážkach priznáva. Doplnia sa do poľa `source`.
+
 ## Čo je tam teraz
+
+Spoločné ukážky ostatných štyroch návrhov:
 
 | `id` | Druh dát | Zdroj |
 |---|---|---|

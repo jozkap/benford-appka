@@ -157,6 +157,11 @@ class App {
     await this.confirm(name);
   }
 
+  // Id prvej ukážky; Výprava má iné ukážky než ostatné návrhy.
+  firstSample() {
+    return this.page.evaluate(() => BF.samples[0].id);
+  }
+
   async sample(id) {
     await (await this.show(`sample-${id}`)).click();
   }

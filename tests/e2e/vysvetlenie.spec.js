@@ -67,7 +67,9 @@ test('AK-30 vysvetlenie bez dát reaguje na posuvník', async ({ app }) => {
 test('AK-31 ukážky: krátky riadok, označenie, pôvod pod jedným tlačidlom a vyhodnotenie jedným klikom', async ({ app, page }) => {
   await app.open();
   const samples = await page.evaluate(() => BF.samples);
-  expect(samples.some((s) => s.generated) && samples.some((s) => !s.generated)).toBe(true);
+  expect(samples.some((s) => !s.generated)).toBe(true);
+  // Výprava má len skutočné dáta z Excelu autora, ostatné návrhy aj vymyslené.
+  expect(samples.some((s) => s.generated)).toBe(app.id !== '3-vyprava');
   for (const s of samples) {
     const button = await app.show(`sample-${s.id}`);
     const about = await button.evaluate((n) => {
@@ -111,7 +113,8 @@ test('AK-32 vymenená ukážka je po jednom builde v návrhu bez zmeny kódu', a
   const root = testInfo.outputPath('repo');
   const src = app.id === 'kontrolna' ? 'tests/kontrolna' : `src/navrhy/${app.id}`;
   for (const dir of ['src/core', src]) fs.cpSync(path.join(ROOT, dir), path.join(root, dir), { recursive: true });
-  const samples = path.join(root, 'data/ukazky');
+  const { compose, samplesDir } = await import(pathToFileURL(path.join(ROOT, 'tools/build.mjs')).href);
+  const samples = path.join(root, samplesDir(ROOT, src));
   fs.mkdirSync(samples, { recursive: true });
   const sheet = (values) => `<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${
     values.map((row, r) => `<row r="${r + 1}">${row.map((x, c) => (typeof x === 'number' ? `<c r="${'AB'[c]}${r + 1}"><v>${x}</v></c>`
@@ -124,7 +127,6 @@ test('AK-32 vymenená ukážka je po jednom builde v návrhu bez zmeny kódu', a
     short: { sk: 'tri skúšobné tržby', en: 'three test sales' },
     about: { sk: 'Skúšobný popis', en: 'Test description' }, source: 'vlastný zošit', generated: false,
   }]));
-  const { compose } = await import(pathToFileURL(path.join(ROOT, 'tools/build.mjs')).href);
   const page = path.join(root, 'navrh.html');
   fs.writeFileSync(page, compose(root, { src, out: 'navrh.html' }));
 

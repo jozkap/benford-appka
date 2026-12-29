@@ -326,7 +326,9 @@ test('AK-35 na mobile majú ovládače aspoň 44 px', async ({ app, page }) => {
   const small = new Set();
   const look = async () => {
     for (const x of await page.evaluate(() => [...document.querySelectorAll('button, select, input, textarea, [role="tab"], nav a')]
-      .filter((n) => n.checkVisibility({ visibilityProperty: true }) && !n.closest('svg'))
+      .filter((n) => n.checkVisibility({ visibilityProperty: true }) && !n.closest('svg')
+        // Pojem uprostred vety je výnimka „inline“ z WCAG 2.5.8; v popisoch a hlavičkách tabuliek má 44 px.
+        && !n.matches('p .term'))
       .map((n) => {
         // Zaškrtávacie pole a skrytý výber súboru sa ovládajú aj cez popis.
         const boxes = [n, ...(n.labels || [])].map((x) => x.getBoundingClientRect());

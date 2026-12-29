@@ -415,6 +415,25 @@ Druhá číslica a prvé dve číslice:
 
 **Zdroj `obyvatelstvo`:** World Bank, World Development Indicators, Population, total (SP.POP.TOTL), licencia CC BY 4.0; balík DataHub `datasets/population`, revízia `13c7dcdece37ddbdbe4272c92a9b16d237ce1c34`. Úprava: rok 2023, bez 48 súhrnných skupín (regióny, príjmové skupiny, svet). Zdroj a licenciu treba uviesť v appke aj v práci. Licencia je podľa README balíka, na stránke Svetovej banky overená nebola.
 
+### Ukážky návrhu Výprava
+
+Desať stĺpcov z Excelu autora práce, `src/navrhy/3-vyprava/ukazky/priklady.xlsx`. Pôvodný zdroj a licencia zatiaľ nie sú uvedené. Hodnoty χ² sa zhodujú s tými, ktoré autor vypočítal v Exceli.
+
+| `id` | Obsah | n | χ² | p | MAD | Kategória | Záver |
+|---|---|---|---|---|---|---|---|
+| `obce-obyvatelia` | Obyvatelia obcí SR (2021) | 2926 | 15,186 | 0,0556 | 0,00585 | `close` | `consistent` |
+| `obce-vyska` | Nadmorská výška obcí SR (2021) | 2938 | 423,250 | < 0,0001 | 0,03399 | `nonconforming` | `deviation` |
+| `toky` | Dĺžky vodných tokov SR | 1428 | 1051,260 | < 0,0001 | 0,07241 | `nonconforming` | `deviation` |
+| `krajiny-rozloha` | Rozlohy krajín (2023) | 197 | 3,581 | 0,8928 | 0,01330 | `marginal` | `inconclusive` |
+| `krajiny-hdp` | HDP krajín (2025) | 189 | 9,044 | 0,3386 | 0,01624 | `nonconforming` | `inconclusive` |
+| `krajiny-vek` | Priemerná dĺžka života | 201 | 989,558 | < 0,0001 | 0,17646 | `nonconforming` | `deviation` |
+| `firmy-trzby` | Tržby firiem S&P 500 (2026) | 499 | 5,786 | 0,6712 | 0,00888 | `acceptable` | `consistent` |
+| `volby-usa` | Voľby v USA (2020) | 3155 | 25,877 | 0,0011 | 0,00753 | `acceptable` | `small_deviation` |
+| `faktury-mzp` | Faktúry ministerstva (2025) | 1557 | 26,166 | 0,0010 | 0,01128 | `acceptable` | `small_deviation` |
+| `faktury-ruvz` | Faktúry RÚVZ Rožňava (2026) | 208 | 24,290 | 0,0020 | 0,02674 | `nonconforming` | `deviation` |
+
+Autorov Excel rozhoduje len podľa chí-kvadrátu, appka aj podľa veľkosti rozdielu (MAD). Preto sú `volby-usa` a `faktury-mzp` v appke malá odchýlka a `krajiny-rozloha` a `krajiny-hdp` nejednoznačné.
+
 ## 11. Referenčné hodnoty
 
 | Časť `reference.json` | Obsah |

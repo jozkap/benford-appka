@@ -213,7 +213,7 @@ test('AK-35 nastavenia importu so širokou tabuľkou neroztiahnu stránku', asyn
 
 test('AK-40 po otvorení podrobností je hneď vidno ich začiatok', async ({ app, page }) => {
   await app.open();
-  await app.sample('faktury');
+  await app.sample(await app.firstSample());
   await (await app.show('details-toggle')).click();
   await expect(app.get('details-panel')).toBeVisible();
   await expect.poll(async () => page.viewportSize().height - (await app.get('details-panel').boundingBox()).y,
