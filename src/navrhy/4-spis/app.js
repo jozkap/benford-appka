@@ -217,6 +217,10 @@
     fill(part('stamp'), BF.t(`verdictShort.${code}`));
     fill(part('counts'), view.counts(dataset).map((x) => el('div', {}, el('dt', {}, x.label), view.value(x, 'dd'))));
     const list = ranked(dataset, 'first');
+    const few = dataset.tests.first.n < BF.stats.TESTS.first.minN;
+    const notable = !few && list.some((d) => d.flag);
+    fill(part('top-title'), BF.t(notable ? 'ui.topTitle' : 'ui.topTitleCalm'));
+    fill(part('top-hint'), BF.t(few ? 'ui.topHintFew' : notable ? 'ui.topHint' : 'ui.topHintCalm'));
     fill(part('top'), list.slice(0, 3).map((d) => card('first', d, mostOf(list), false)));
     fill(part('also'), (dataset.verdict.params.alsoIn || []).map((id) => el('button', { type: 'button', class: 'btn',
       onclick: () => { s.setTest(id); toTab('traces')(); } }, BF.t('ui.tracesIn', { test: BF.t(`test.${id}`) }))));
@@ -257,7 +261,7 @@
   }
 
   function clearResult() {
-    for (const name of ['result-name', 'result-meta', 'stamp', 'counts', 'top', 'also', 'profile', 'warnings', 'warnings-note', 'excluded',
+    for (const name of ['result-name', 'result-meta', 'stamp', 'counts', 'top-title', 'top-hint', 'top', 'also', 'profile', 'warnings', 'warnings-note', 'excluded',
       'trace-tests', 'traces', 'more-traces']) fill(part(name));
     for (const name of ['verdict', 'flags', 'details-panel']) fill(get(name));
     for (const id of TESTS) document.querySelector(`[data-test="${id}"]`).hidden = true;

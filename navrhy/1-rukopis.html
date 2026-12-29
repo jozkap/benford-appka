@@ -3,10 +3,107 @@
 <head>
 <meta charset="utf-8">
 <!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/1-rukopis/ a src/core/. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m0wf1xQx3dBsOJJn2Vxk8Ty+T3ypUsJFI78FeYsUGWo=' 'sha256-O7KHJRUER/nDp/TJcTHjB+RIehi2k5i6o7XeL/a4RXM=' 'sha256-p6gAw0RDtvXy+IVgB9X7bVTs2fcxu1lL7qymPIXgR2g='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-mj9xL8xpvadWK1m0jvsKVdyvNUh6fX5ZGa+a04FF7r0=' 'sha256-Fx5/xOUfA7GLjekVGw45pPLQtS1fsApkwM3SM9lzOmI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="ui.title">Rukopis – Benfordov zákon</title>
 <!-- Písmo: Source Serif 4, Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif), SIL Open Font License 1.1 -->
+<!--
+Licencia písma, LICENSE
+
+Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+===========================================================
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+===========================================================
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting == in part or in whole == any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+-->
 <style>
 /* Rukopis: odborný článok. Text 37rem, vpravo okraj na poznámky, vľavo obsah.
    Písmo Source Serif 4 (SIL OFL 1.1, fonts/LICENSE); grécke a matematické znaky sú vlastné podmnožiny. */
@@ -121,6 +218,9 @@ main > [data-testid="view-result"] { padding-right: 0; }
   cursor: pointer;
 }
 .contents .no { flex: 0 0 1rem; }
+.contents button:has(.gloss) { flex-wrap: wrap; row-gap: 0; }
+/* Odborný názov časti preloží laikovi drobný riadok pod ním. */
+.contents .gloss { flex: 0 0 100%; padding-left: 1.5rem; font-size: 0.875rem; font-weight: 400; font-style: italic; }
 .contents button:hover:not(:disabled) { color: var(--blue); text-decoration: underline; text-underline-offset: 0.2em; }
 .contents button[aria-current] { color: var(--ink); font-weight: 700; }
 .contents button:disabled { cursor: default; color: #8b929b; font-style: italic; }
@@ -145,6 +245,7 @@ h1 { font-weight: 400; font-size: 2.875rem; line-height: 1.12; letter-spacing: -
 .lead { margin-top: 1.25rem; font-size: 1.3125rem; line-height: 1.45; }
 
 h2 { font-weight: 700; font-size: 1.5rem; line-height: 1.25; margin-bottom: 1rem; }
+h2 + .gloss { margin: -0.9rem 0 1rem; font-style: italic; color: var(--muted); }
 h3 { font-weight: 400; font-style: italic; font-size: 1.3125rem; line-height: 1.3; margin: 2.5rem 0 0.75rem; }
 h4 { font-weight: 700; font-size: 1.0625rem; line-height: 1.35; margin: 1.75rem 0 0.4rem; }
 h2 .no, h3 .no { margin-right: 0.6em; }
@@ -233,7 +334,13 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; flex: none;
 .import { scroll-margin-top: calc(var(--head) + 0.9rem); }
 .import h3 { margin-top: 0; }
 [data-testid="import-preview"] [data-selected] { background: #dfe9f3; }
-[data-testid="import-preview"] :is(th, td) { padding-left: 0.5rem; }
+/* Jeden riadok dát je jeden riadok ukážky, inak by dlhý text odtlačil zvyšok stránky. */
+[data-testid="import-preview"] :is(th, td) { max-width: 10rem; padding-left: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-testid="import-preview"] tr > [data-selected] { max-width: 18rem; }
+[data-testid="import-preview"] tr > :is(:first-child, :last-child) { max-width: none; }
+/* Počet nezobrazených stĺpcov stojí na mieste, aj keď sa široká tabuľka posúva. */
+[data-testid="import-preview"] { width: max-content; min-width: 100%; }
+[data-testid="import-preview"] > p { position: sticky; left: 0; width: max-content; max-width: min(var(--text), 100vw - 2rem); margin-bottom: 0.6rem; font-size: 0.9375rem; font-style: italic; color: var(--muted); }
 .import-file { margin-bottom: 1.25rem; }
 .import-file span { color: var(--muted); margin-left: 0.4rem; }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
@@ -242,7 +349,7 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; flex: none;
 .import-count { margin: 1rem 0; font-weight: 700; }
 .caution, .fault { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--bf-chart-flag); }
 .fault { border-color: var(--red); color: var(--red); }
-.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
 /* ---- tabuľky: len vodorovné linky ---- */
 
@@ -261,6 +368,7 @@ th:last-child, td:last-child { padding-right: 0; }
 .data tbody > tr > * { padding-top: 0.6rem; padding-bottom: 0.6rem; overflow-wrap: anywhere; }
 .data th:first-child { width: 60%; }
 .data td:nth-child(2) { white-space: nowrap; }
+.data tbody > tr > td:last-child { overflow-wrap: normal; }
 .data [data-testid="dataset-select"] { font-size: 1.0625rem; }
 .data .active [data-testid="dataset-select"] { font-weight: 700; color: var(--ink); }
 .row-actions { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: 0.9375rem; }
@@ -415,7 +523,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
   }
   .contents { flex-direction: row; margin: 0; gap: 1.25rem; }
   .contents .wide, .contents .no { display: none; }
-  .contents button { min-width: 2.75rem; min-height: 3.5rem; align-items: center; justify-content: center; padding: 0; }
+  .contents button { min-width: 2.75rem; min-height: 3.5rem; flex-direction: column; flex-wrap: nowrap; gap: 0; align-items: center; padding: 0.9rem 0 0; }
+  .contents .gloss { flex: none; padding: 0; font-size: 0.8125rem; line-height: 1.15; }
   .status { order: 3; flex: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .langs { order: 4; margin: 0; }
   .langs button { min-width: 2.75rem; min-height: 2.75rem; }
@@ -453,7 +562,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
   .brand { order: 0; }
   .langs { order: 2; margin-right: -0.7rem; }
   .contents { order: 3; flex: 0 0 100%; gap: 0; justify-content: space-between; border-top: 1px solid var(--rule); }
-  .contents button { min-height: 2.75rem; }
+  .contents button { min-height: 2.75rem; padding-top: 0.4rem; }
+  [data-testid="import-preview"] tr > :not(:first-child, :last-child, [data-selected]) { max-width: 6rem; }
   h1 { font-size: 2.125rem; }
   .blank { width: 2.9em; }
   .lead { font-size: 1.1875rem; margin-top: 1rem; }
@@ -503,12 +613,12 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
   </div>
   <nav class="contents" data-i18n-attr="aria-label:ui.contents">
     <button type="button" data-testid="nav-data" data-goto="view-data"><span class="no"></span><span data-i18n="ui.nav.data"></span></button>
-    <button type="button" data-testid="nav-result" data-goto="view-result"><span class="no"></span><span data-i18n="ui.nav.abstract"></span></button>
+    <button type="button" data-testid="nav-result" data-goto="view-result"><span class="no"></span><span data-i18n="ui.nav.abstract"></span><span class="gloss" data-i18n="ui.gloss.abstract"></span></button>
     <button type="button" class="wide" data-goto="methods"><span class="no">1</span><span data-i18n="ui.nav.methods"></span></button>
     <button type="button" class="wide" data-goto="results"><span class="no">2</span><span data-i18n="ui.nav.results"></span></button>
     <button type="button" class="wide" data-goto="discussion"><span class="no">3</span><span data-i18n="ui.nav.discussion"></span></button>
     <button type="button" data-testid="nav-compare" data-goto="view-compare"><span class="no">4</span><span data-i18n="ui.nav.compare"></span></button>
-    <button type="button" data-testid="nav-explain" data-goto="view-explain"><span class="no">A</span><span data-i18n="ui.nav.appendix"></span></button>
+    <button type="button" data-testid="nav-explain" data-goto="view-explain"><span class="no">A</span><span data-i18n="ui.nav.appendix"></span><span class="gloss" data-i18n="ui.gloss.appendix"></span></button>
   </nav>
   <p class="status" data-testid="status" role="status" aria-live="polite"></p>
 </header>
@@ -561,11 +671,11 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       <div class="caution" data-testid="import-warning"></div>
       <div class="fault" data-testid="import-error"></div>
     </div>
-    <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div data-testid="import-preview"></div></div>
     <p class="actions">
       <button type="button" class="button primary" data-testid="import-confirm" data-i18n="import.confirm"></button>
       <button type="button" class="button" data-testid="import-cancel" data-i18n="import.cancel"></button>
     </p>
+    <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div data-testid="import-preview"></div></div>
   </section>
 </section>
 
@@ -583,6 +693,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
   <section class="abstract noted">
     <div>
       <h2 tabindex="-1" data-i18n="ui.nav.abstract"></h2>
+      <p class="gloss" data-i18n="ui.abstract.gloss"></p>
       <div class="verdict" data-testid="verdict" tabindex="-1"></div>
     </div>
     <aside class="note" data-i18n-attr="aria-label:ui.abstract.note">
@@ -1388,6 +1499,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
 
   const MAX_ENTRY_BYTES = 300 * 1024 * 1024;
   const MAX_CELLS = 5000000;          // vrátane prázdnych miest pred poslednou vyplnenou bunkou riadka
+  const MAX_SHEETS = 1000;
   const MAX_ROWS = 1048576;           // rozmery hárka v Exceli
   const MAX_COLUMNS = 16384;
   const MAX_TOKEN = 1 << 20;          // bunka má najviac 32 767 znakov; dlhší kus XML nevytvorí žiadna tabuľka
@@ -1731,6 +1843,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
         if (name === 'workbookPr') book.date1904 = isTrue(attrs().date1904);
         else if (name === 'sheets') inSheets = true;
         else if (name === 'sheet' && inSheets) {
+          if (book.sheets.length === MAX_SHEETS) throw tooLarge();   // každý hárok je položka výberu v importe
           const { name: title = '', state, id } = attrs();
           book.sheets.push({ name: title, hidden: state === 'hidden' || state === 'veryHidden', id });
         }
@@ -2261,7 +2374,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     const warnings = dataWarnings(values, summary.spread90).map((code) => ({ code, params: {} }));
     const unsuitable = warnings.some((w) => UNSUITABLE.has(w.code));
     if (n > 0 && n < BF.stats.TESTS.first.recommendedN) warnings.push({ code: 'small_sample', params: {} });
-    const low = TEST_IDS.filter((id) => tests[id].n > 0 && tests[id].n < BF.stats.TESTS[id].minN);
+    // Aj test s n = 0, ak nejaké číslo v dátach je: z „1e-7“ sa druhá číslica zistiť nedá.
+    const low = n > 0 ? TEST_IDS.filter((id) => tests[id].n < BF.stats.TESTS[id].minN) : [];
     if (low.length) warnings.push({ code: 'low_expected', params: { tests: low } });
     const empty = byReason.has('empty') ? byReason.get('empty').count : 0;
     const bad = total - n - empty;
@@ -2722,7 +2836,6 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     // Import
     'import.title': ['Skontrolujte dáta', 'Check the data'],
     'import.progress': ['{index} z {total}', '{index} of {total}'],
-    'import.name': ['Súbor', 'File'],
     'import.sheet': ['Hárok', 'Sheet'],
     'import.sheetHidden': ['{name} (skrytý)', '{name} (hidden)'],
     'import.column': ['Stĺpec s číslami', 'Column with numbers'],
@@ -2734,6 +2847,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     'import.delimiter': ['Oddeľovač stĺpcov', 'Column separator'],
     'import.format': ['Desatinný znak', 'Decimal mark'],
     'import.preview': ['Ukážka prvých riadkov', 'Preview of the first rows'],
+    'import.columnsHidden': [
+      'Ukážka má len časť stĺpcov. Nezobrazené stĺpce: {n}.', 'The preview shows only some columns. Columns not shown: {n}.'],
     'import.row': ['Riadok', 'Row'],
     'import.value': ['Prečítané číslo', 'Number as read'],
     'import.count': [
@@ -2760,17 +2875,10 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     'dataset.reopenNamed': ['Pridať ďalší stĺpec zo súboru {name}', 'Add another column from {name}'],
     'dataset.remove': ['Odstrániť', 'Remove'],
     'dataset.removeNamed': ['Odstrániť {name}', 'Remove {name}'],
-    'dataset.empty': [
-      'Zatiaľ tu nie sú žiadne dáta. Nahrajte súbor, vložte čísla alebo skúste ukážku.',
-      'There are no data yet. Load a file, paste numbers or try a sample.'],
     'count.total': ['Všetky hodnoty', 'All values'],
     'count.used': ['Použité čísla', 'Numbers used'],
     'count.excluded': ['Vyradené hodnoty', 'Excluded values'],
-    'count.values': ['{n} {n|hodnota|hodnoty|hodnôt}', '{n} {n|value|values}'],
     'count.numbers': ['{n} {n|číslo|čísla|čísel}', '{n} {n|number|numbers}'],
-    'count.files': ['{n} {n|súbor|súbory|súborov}', '{n} {n|file|files}'],
-    'count.basis': [
-      'Záver vychádza z {n} {n|čísla|čísel|čísel}.', 'The result is based on {n} {n|number|numbers}.'],
     'excluded.title': ['Vyradené hodnoty', 'Excluded values'],
     'excluded.reason': ['Dôvod', 'Reason'],
     'excluded.count': ['Počet', 'Count'],
@@ -2799,7 +2907,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       'Prvé číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou.',
       "The first digits are consistent with Benford's law. The differences are small and can be explained by chance."],
     'verdict.small_deviation': [
-      'Prvé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa vysvetliť nedá ľahko.',
+      'Prvé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa dá vysvetliť len ťažko.',
       "The first digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance."],
     'verdict.inconclusive': [
       'Výsledok nie je jednoznačný. Rozdiely vyzerajú väčšie, ale pri tomto počte čísel môžu byť náhodné.',
@@ -2811,7 +2919,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       'Druhé číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou.',
       "The second digits are consistent with Benford's law. The differences are small and can be explained by chance."],
     'verdict.small_deviation.second': [
-      'Druhé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa vysvetliť nedá ľahko.',
+      'Druhé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa dá vysvetliť len ťažko.',
       "The second digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance."],
     'verdict.deviation.second': [
       'Druhé číslice sa od Benfordovho zákona výrazne odchyľujú. Oplatí sa pozrieť, prečo.',
@@ -2820,7 +2928,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       'Prvé dve číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou.',
       "The first two digits are consistent with Benford's law. The differences are small and can be explained by chance."],
     'verdict.small_deviation.first2': [
-      'Prvé dve číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa vysvetliť nedá ľahko.',
+      'Prvé dve číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa dá vysvetliť len ťažko.',
       "The first two digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance."],
     'verdict.deviation.first2': [
       'Prvé dve číslice sa od Benfordovho zákona výrazne odchyľujú. Oplatí sa pozrieť, prečo.',
@@ -2855,6 +2963,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     'mad.acceptable': ['prijateľná zhoda', 'acceptable conformity'],
     'mad.marginal': ['hraničná zhoda', 'marginal conformity'],
     'mad.nonconforming': ['nezhoda', 'nonconformity'],
+    // Pri závere too_few: {level} je text pásma. Skladá BF.madText.
+    'mad.approx': ['{level} (orientačne, málo dát)', '{level} (approximate, too few data)'],
 
     // MATH.md, časť 8, a upozornenia zdroja
     'warnings.title': ['Upozornenia', 'Warnings'],
@@ -2978,12 +3088,9 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     'details.thresholds': ['Hranice pásiem MAD', 'MAD category limits'],
     'details.verdict': ['Záver testu', 'Test result'],
     'details.skipped': ['Preskočené krátke čísla', 'Short numbers skipped'],
-    'details.minExpected': ['Najmenšia očakávaná početnosť', 'Smallest expected count'],
-    'details.range': ['Najmenšia a najväčšia veľkosť čísla', 'Smallest and largest magnitude'],
-    'details.spread': ['90\u00a0% čísel je v rozpätí (rády)', '90% of numbers span (orders of magnitude)'],
     'details.unreliable': ['orientačne, málo dát', 'approximate, too few data'],
     'details.significant': [
-      'Náhodou sa taký rozdiel ľahko vysvetliť nedá (p < 0,05).',
+      'Taký rozdiel sa dá náhodou vysvetliť len ťažko (p < 0,05).',
       'Chance does not easily explain a difference like this (p < 0.05).'],
     'details.notSignificant': [
       'Taký rozdiel môže byť náhodný (p ≥ 0,05).', 'A difference like this may be due to chance (p ≥ 0.05).'],
@@ -3079,8 +3186,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       'Naraz sa dajú porovnať najviac 4 súbory. Najprv jeden zrušte.',
       'You can compare up to 4 files at once. Deselect one first.'],
     'compare.size': [
-      'Súbory majú rôzny počet čísel. Menší súbor máva vyššie MAD aj náhodou.',
-      'The files differ in size. A smaller file tends to have a higher MAD by chance alone.'],
+      'Súbory majú rôzny počet čísel. Menší súbor máva vyššie MAD aj náhodou a χ² pri rovnakej odchýlke rastie s počtom čísel.',
+      'The files differ in size. A smaller file tends to have a higher MAD by chance alone, and for the same deviation χ² grows with the number of values.'],
     'compare.scope': [
       'Každý súbor sa porovnáva so zákonom. Či sa súbory líšia medzi sebou, appka netestuje.',
       'Each file is compared with the law. The app does not test whether the files differ from each other.'],
@@ -3124,7 +3231,6 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     'report.title': [
       'Správa o vyhodnotení podľa Benfordovho zákona', "Report on the Benford's law analysis"],
     'report.date': ['Dátum: {date}', 'Date: {date}'],
-    'report.data': ['Dáta', 'Data'],
 
     // Vysvetlenie zákona
     'explain.title': ['Prečo je jednotka najčastejšia', 'Why 1 is the most common first digit'],
@@ -3226,6 +3332,12 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     }
     const text = BF.t(key, values);
     return group === 'error' && values.name ? BF.t('error.named', { name: values.name, text }) : text;
+  };
+
+  // Pásmo MAD jedného testu. MATH.md, časť 6: pod minimom len s výhradou, pri n = 0 pomlčka.
+  BF.madText = function madText({ verdict, mad }) {
+    const level = BF.msg('mad', { code: mad.level });
+    return verdict === 'too_few' && mad.level ? BF.t('mad.approx', { level }) : level;
   };
 
   // MATH.md, časť 7: vhodnosť pred záverom, potom záver, spor testov, lokálna odchýlka a stála veta.
@@ -4283,6 +4395,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
 //   await BF.exports.png(model, opts)        ten istý model ako BF.chart.mount
 //   BF.exports.csv(dataset)
 //   BF.exports.compareCsv(datasets, testId)
+//   BF.exports.prepare(datasets)             len naplní #bf-report, napríklad pred tlačou cez Ctrl+P
 //   BF.exports.print(datasets)               naplní #bf-report a otvorí tlač
 //
 // Čísla v CSV sú nezaokrúhlené a zapísané podľa jazyka appky.
@@ -4442,7 +4555,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
         BF.t('details.critical'), BF.t('details.p'), BF.t('column.mad'), BF.t('column.level'),
         BF.t('details.madChance'), BF.t('details.skipped')],
       ...tests.map((t) => [BF.t(`test.${t.id}`), shortVerdict(t.verdict), t.n, t.chi2.value, t.chi2.df,
-        t.chi2.critical, t.chi2.p, t.mad.value, BF.msg('mad', { code: t.mad.level }), t.mad.expectedByChance, t.skipped]),
+        t.chi2.critical, t.chi2.p, t.mad.value, BF.madText(t), t.mad.expectedByChance, t.skipped]),
       [],
       [BF.t('test.label'), BF.t('table.digit'), BF.t('table.count'), percent('table.observed'),
         percent('table.expected'), pointsHeader(), BF.t('table.z'), BF.t('table.p'), BF.t('table.flag')],
@@ -4468,7 +4581,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
         BF.t('column.chi2'), BF.t('details.df'), BF.t('column.p'), BF.t('column.verdict')],
       ...datasets.map((d) => {
         const { n, mad, chi2, verdict } = d.tests[testId];
-        return [d.name, n, mad.value, mad.expectedByChance, BF.msg('mad', { code: mad.level }), chi2.value, chi2.df,
+        return [d.name, n, mad.value, mad.expectedByChance, BF.madText(d.tests[testId]), chi2.value, chi2.df,
           chi2.p, shortVerdict(verdict)];
       }),
       [],
@@ -4592,7 +4705,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
         facts([
           [BF.t('details.p'), `${fmt.p(chi2.p)}${unreliable}`],
           [BF.t('column.mad'), fmt.num(mad.value, 5)],
-          [BF.t('details.level'), BF.msg('mad', { code: mad.level })],
+          [BF.t('details.level'), BF.madText(test)],
           [BF.t('details.thresholds'), mad.thresholds.map((x) => fmt.num(x, id === 'first2' ? 4 : 3)).join(' | ')],
           [BF.t('details.madChance'), fmt.num(mad.expectedByChance, 5)]])),
       svg,
@@ -4643,7 +4756,17 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
 
   let cleanup = null;
 
+  // Naplní správu. Hotovú (z tlačidla) nechá: prehliadač hlási beforeprint aj pri window.print().
+  function prepare(datasets) {
+    if (!cleanup) fillReport(datasets);
+  }
+
   function print(datasets) {
+    fillReport(datasets);
+    window.print();
+  }
+
+  function fillReport(datasets) {
     if (!Array.isArray(datasets) || !datasets.length) throw new TypeError('Správa potrebuje aspoň jeden dataset');
     cleanup?.();
     let report = document.getElementById('bf-report');
@@ -4667,7 +4790,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     document.title = `${BF.t('report.title')} – ${datasets.map((d) => d.name).join(', ')}`;
     const own = document.title;            // prehliadač medzery v názve upraví
     // Správa zostane, kým používateľ znova niečo neurobí v stránke: na mobile sa tlač pripravuje ešte
-    // po udalosti afterprint. Neskoršie Ctrl+P potom vytlačí samotnú appku, nie starú správu.
+    // po udalosti afterprint. Neskoršie Ctrl+P tak nevytlačí starú správu.
     const events = ['pointerdown', 'keydown'];
     const restoreTitle = () => { if (document.title === own) document.title = title; };
     cleanup = () => {
@@ -4679,12 +4802,11 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     };
     const done = () => cleanup?.();
     window.addEventListener('afterprint', restoreTitle);
-    window.print();
     for (const name of events) window.addEventListener(name, done, true);
   }
 
   // Ostatné funkcie sú pre testy.
-  BF.exports = { png, csv, compareCsv, print, toCsv, csvRows, compareRows, fileName };
+  BF.exports = { png, csv, compareCsv, prepare, print, toCsv, csvRows, compareRows, fileName };
 })();
 ;
 // BF.createSession: stav appky (U-7). API: docs/SPEC.md, časť 6. DOM sa nedotýka.
@@ -5166,6 +5288,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
 //   BF.view.next(prev, state)                čo má návrh po zmene stavu ukázať
 //   BF.view.focus(...anchors)                fokus na prvú viditeľnú kotvu
 //   BF.view.keepFocus(...anchors)            to isté, ale len keď prvok s fokusom zmizol
+//   BF.view.isRepeat(event)                  je to druhý klik dvojkliku?
 (function () {
   'use strict';
   const BF = globalThis.BF;
@@ -5236,7 +5359,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       item('critical', 'details.critical', fmt.num(chi2.critical, 3)),
       number('p', 'details.p', fmt.p(chi2.p) + note, chi2.p),
       number('mad', 'details.mad', fmt.num(mad.value, 5), mad.value),
-      item('level', 'details.level', BF.msg('mad', { code: mad.level }), { anchor: `level-${testId}`, code: mad.level }),
+      item('level', 'details.level', BF.madText(dataset.tests[testId]), { anchor: `level-${testId}`, code: mad.level }),
       item('thresholds', 'details.thresholds', mad.thresholds.map((x) => fmt.num(x, testId === 'first2' ? 4 : 3)).join(' | ')),
       number('mad-chance', 'details.madChance', fmt.num(mad.expectedByChance, 5), mad.expectedByChance),
     ];
@@ -5293,7 +5416,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       const { fmt } = BF;
       return BF.el('tr', { 'data-testid': `compare-row-${i + 1}` },
         BF.el('th', { scope: 'row' }, d.name),
-        [fmt.int(n), fmt.num(mad.value, 5), fmt.num(mad.expectedByChance, 5), BF.msg('mad', { code: mad.level }),
+        [fmt.int(n), fmt.num(mad.value, 5), fmt.num(mad.expectedByChance, 5), BF.madText(d.tests[testId]),
           fmt.num(chi2.value, 3), fmt.p(chi2.p), BF.t(`verdictShort.${verdict}`)].map((text) => BF.el('td', {}, text)));
     }));
 
@@ -5326,6 +5449,16 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     return focus(...anchors);
   }
 
+  // Druhý klik dvojkliku. Po prvom sa mohlo na to isté miesto posunúť iné tlačidlo, napríklad na odstránenie
+  // ďalšieho súboru. Klávesnica a čítačka majú detail 0; dotyk počet klikov nehlási všade, preto aj čas.
+  const DOUBLE_TAP = 400;
+  let lastTap = -Infinity;
+  function isRepeat(event) {
+    const quick = event.pointerType === 'touch' && event.timeStamp - lastTap < DOUBLE_TAP;
+    if (event.pointerType === 'touch') lastTap = event.timeStamp;
+    return event.detail > 1 || quick;
+  }
+
   function datasetControls(dataset, s, { onSelect = () => {} } = {}) {
     const { name } = dataset;
     const button = (key, onclick, label, text) => BF.el('button',
@@ -5333,7 +5466,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     return {
       select: button('select', async () => { await s.setActive(dataset.id); onSelect(); }, BF.t('dataset.select', { name }), name),
       reopen: button('reopen', () => s.reopen(dataset.id), BF.t('dataset.reopenNamed', { name }), BF.t('dataset.reopen')),
-      remove: button('remove', async () => {
+      remove: button('remove', async (event) => {
+        if (isRepeat(event)) return;
         await s.remove(dataset.id);
         // Tlačidlo zmizlo aj s fokusom; bez neho by čítačka a klávesnica začínali od začiatku stránky.
         keepFocus('dataset-select', 'file-input', 'nav-data');
@@ -5356,7 +5490,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
 
   BF.view = {
     value, columnName, sample, counts, warnings, excluded, flags, stats, method,
-    digitsTable, compareTable, sizesDiffer, datasetControls, next, focus, keepFocus, cut, example,
+    digitsTable, compareTable, sizesDiffer, datasetControls, next, focus, keepFocus, isRepeat, cut, example,
   };
 })();
 ;
@@ -5375,6 +5509,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
   const DELIMITERS = [';', ',', '\t', '|', 'space', 'none'];
   const FORMATS = ['comma', 'dot'];
   const TEST_IDS = ['first', 'second', 'first2'];
+  const PREVIEW_COLUMNS = 30;            // toľko ďalších stĺpcov ukáže import okrem vybraného
 
   function find(root, name) {
     const node = root.querySelector(`[data-testid="${name}"]`);
@@ -5445,31 +5580,60 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       if (inside(event)) s.addFiles(event.dataTransfer.files);
     });
     const text = find(root, 'paste-input');
-    on(find(root, 'paste-submit'), 'click', () => s.addText(text.value));
+    let adding = null;                 // text, ktorý sa práve pridáva
+    on(find(root, 'paste-submit'), 'click', async (event) => {
+      const { value } = text;
+      if (BF.view.isRepeat(event) || value === adding) return;
+      adding = value;
+      try { await s.addText(value); } finally { adding = null; }
+    });
+    // Odchod zo stránky dáta stratí. Ukážka sa dá otvoriť znova, na tú sa prehliadač nepýta.
+    on(window, 'beforeunload', (event) => {
+      if (!s.state.pending.length && s.state.datasets.every((d) => d.sampleId)) return;
+      event.preventDefault();
+      event.returnValue = true;        // starší Chrome a Safari
+    });
     return { update() {} };
   }
 
   // ---- import ----
 
   // Tabuľka prvých riadkov; vybraný stĺpec má data-selected, posledný stĺpec je prečítané číslo.
+  // Pri mnohých stĺpcoch ukáže vybraný a prvých 30 ďalších a povie, koľko ich chýba.
   function previewTable({ columns, preview, selection }) {
     const chosen = (i) => (columns[i].index === selection.column ? '' : null);
-    return BF.el('table', {},
+    let others = 0;
+    const visible = [...columns.keys()].filter((i) => chosen(i) === '' || others++ < PREVIEW_COLUMNS);
+    const hidden = columns.length - visible.length;
+    return [hidden ? BF.el('p', {}, BF.t('import.columnsHidden', { n: hidden })) : null, BF.el('table', {},
       BF.el('caption', {}, BF.t('import.preview')),
       BF.el('thead', {}, BF.el('tr', {},
         BF.el('th', { scope: 'col' }, BF.t('import.row')),
-        columns.map((c, i) => BF.el('th', { scope: 'col', 'data-selected': chosen(i) }, c.letter)),
+        visible.map((i) => BF.el('th', { scope: 'col', 'data-selected': chosen(i) }, columns[i].letter)),
         BF.el('th', { scope: 'col' }, BF.t('import.value')))),
       BF.el('tbody', {}, preview.map((line) => BF.el('tr', {},
         BF.el('th', { scope: 'row' }, String(line.row)),
-        line.cells.map((cell, i) => BF.el('td', { 'data-selected': chosen(i) }, BF.fmt.cell(cell))),
-        BF.el('td', {}, line.reason ? BF.msg('reason', { code: line.reason }) : line.value === null ? '' : BF.fmt.num(line.value))))));
+        visible.map((i) => BF.el('td', { 'data-selected': chosen(i) }, BF.fmt.cell(line.cells[i]))),
+        BF.el('td', {}, line.reason ? BF.msg('reason', { code: line.reason }) : line.value === null ? '' : BF.fmt.num(line.value))))))];
   }
 
   // Stĺpce s rovnakým názvom rozlíši písmeno, ktoré majú aj v Exceli a v hlavičke ukážky.
-  function columnLabel({ index, label, letter }, columns) {
-    if (label && columns.some((c) => c.index !== index && c.label === label)) return BF.t('import.columnRepeated', { name: label, letter });
-    return BF.view.columnName({ columnLabel: label, columnLetter: letter });
+  function columnOptions(columns) {
+    const times = new Map();
+    for (const { label } of columns) times.set(label, (times.get(label) || 0) + 1);
+    return columns.map(({ index, label, letter, numericCount }) => [String(index), BF.t('import.columnOption', {
+      label: label && times.get(label) > 1 ? BF.t('import.columnRepeated', { name: label, letter })
+        : BF.view.columnName({ columnLabel: label, columnLetter: letter }),
+      n: numericCount,
+    })]);
+  }
+
+  // Nadpis importu; návrh mu nemusí nič pridávať, stačí data-i18n="import.title".
+  function importHeading(panel) {
+    const heading = part(panel, 'import-heading') || panel.querySelector('[data-i18n="import.title"]');
+    if (!heading) throw new Error('V import-panel chýba nadpis s data-i18n="import.title"');
+    if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+    return heading;
   }
 
   function importPanel(root, s) {
@@ -5477,13 +5641,15 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     const at = anchors(root, 'import', ['name', 'progress', 'sheet', 'column', 'header', 'delimiter', 'format',
       'preview', 'count', 'warning', 'error', 'confirm', 'cancel']);
     const field = (node) => node.closest('[data-field]') || node;
+    const heading = importHeading(panel);
     on(at.sheet, 'change', () => s.updatePending({ sheet: Number(at.sheet.value) }));
     on(at.column, 'change', () => s.updatePending({ column: Number(at.column.value) }));
     on(at.header, 'change', () => s.updatePending({ header: at.header.checked }));
     on(at.delimiter, 'change', () => s.updatePending({ delimiter: at.delimiter.value }));
     on(at.format, 'change', () => s.updatePending({ numberFormat: at.format.value }));
-    on(at.confirm, 'click', async () => { await s.confirmPending(); BF.view.keepFocus('verdict', 'nav-result'); });
-    on(at.cancel, 'click', async () => { await s.cancelPending(); BF.view.keepFocus('file-input', 'nav-data'); });
+    // Dvojklik by potvrdil alebo zrušil aj ďalší súbor, ktorý sa medzitým ukázal.
+    on(at.confirm, 'click', async (event) => { if (BF.view.isRepeat(event)) return; await s.confirmPending(); BF.view.keepFocus('verdict', 'nav-result'); });
+    on(at.cancel, 'click', async (event) => { if (BF.view.isRepeat(event)) return; await s.cancelPending(); BF.view.keepFocus('file-input', 'nav-data'); });
 
     let shown = null;          // {source, lang}
     return {
@@ -5496,15 +5662,23 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
         // Kým sa zmena prepočítava, ovládače držia to, čo používateľ zvolil; starý stav by mu voľbu vrátil.
         const waiting = Boolean(state.busy) && shown !== null && shown.source.id === source.id;
         const { sheet, column, header, delimiter, numberFormat } = source.selection;
-        const pick = (select, list, value) => options(select, list, waiting ? select.value : String(value));
-        pick(at.sheet, source.sheets.map((x, i) => [String(i), x.hidden ? BF.t('import.sheetHidden', { name: x.name }) : x.name]), sheet);
-        pick(at.column, source.columns.map((c) => [String(c.index),
-          BF.t('import.columnOption', { label: columnLabel(c, source.columns), n: c.numericCount })]), column ?? '');
-        pick(at.delimiter, DELIMITERS.map((x) => [x, BF.t(`delimiter.${x}`)]), delimiter ?? '');
-        pick(at.format, FORMATS.map((x) => [x, BF.t(`format.${x}`)]), numberFormat);
+        const changed = !shown || shown.source !== source || shown.lang !== state.lang;
+        const arrived = !shown || shown.source.id !== source.id;
+        // Zoznam sa skladá len po zmene zdroja alebo jazyka (stĺpcov môžu byť tisíce), hodnota sa vracia vždy.
+        const pick = (select, list, value) => {
+          const wanted = waiting ? select.value : String(value);
+          if (changed) options(select, list(), wanted);
+          else if (select.value !== wanted) select.value = wanted;
+        };
+        pick(at.sheet, () => source.sheets.map((x, i) => [String(i), x.hidden ? BF.t('import.sheetHidden', { name: x.name }) : x.name]), sheet);
+        pick(at.column, () => columnOptions(source.columns), column ?? '');
+        pick(at.delimiter, () => DELIMITERS.map((x) => [x, BF.t(`delimiter.${x}`)]), delimiter ?? '');
+        pick(at.format, () => FORMATS.map((x) => [x, BF.t(`format.${x}`)]), numberFormat);
         if (!waiting) at.header.checked = header;
 
-        if (shown && shown.source === source && shown.lang === state.lang) return;
+        // Až po vykreslení: pohľad s importom ukáže návrh, ktorý beží po tejto funkcii.
+        if (arrived) queueMicrotask(() => heading.focus({ preventScroll: true }));
+        if (!changed) return;
         shown = { source, lang: state.lang };
         BF.fill(at.name, source.name);
         field(at.sheet).hidden = source.sheets.length < 2;
@@ -5650,7 +5824,9 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
 
   // ---- export ----
 
-  function exportButtons(root, s) {
+  // ownPrint: návrh má vlastné štýly @media print a Ctrl+P má tlačiť jeho stránku, nie správu.
+  function exportButtons(root, s, { ownPrint = false } = {}) {
+    if (!ownPrint) on(window, 'beforeprint', () => { if (active()) BF.exports.prepare([active()]); });
     const at = anchors(root, 'export', ['png', 'csv', 'report']);
     const active = () => s.state.datasets.find((d) => d.id === s.state.activeId);
     on(at.png, 'click', () => BF.exports.png({ kind: 'digits', dataset: active(), testId: s.state.testId })
@@ -5758,6 +5934,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       'ui.nav.discussion': 'Diskusia',
       'ui.nav.compare': 'Porovnanie',
       'ui.nav.appendix': 'Dodatok',
+      'ui.gloss.abstract': 'výsledok',
+      'ui.gloss.appendix': 'vysvetlenie',
       'ui.heading.before': 'Riadia sa dáta ',
       'ui.heading.name': '„{name}“',
       'ui.heading.after': ' Benfordovým zákonom?',
@@ -5778,6 +5956,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       'ui.outline.results': 'Prvá číslica, druhá číslica a prvé dve číslice. Každá časť má graf, tabuľku a riadky z vašich dát.',
       'ui.outline.discussion': 'Čo z výsledku vyplýva a čo nie.',
 
+      'ui.abstract.gloss': 'Výsledok v skratke',
       'ui.abstract.note': 'Počty hodnôt a upozornenia',
 
       'ui.methods.data': 'Vyhodnotené dáta majú {total} {total|hodnotu|hodnoty|hodnôt}. Do výpočtu {used|vošlo|vošli|vošlo} {used} {used|číslo|čísla|čísel}.',
@@ -5799,7 +5978,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       'ui.note.first2': 'Dvojíc je 90, preto tento test potrebuje najviac čísel. Môže však ukázať aj odchýlku, ktorú prvá číslica skryje.',
       'ui.details.lead': 'Všetky testové hodnoty, vzorce, metodika a obmedzenia.',
 
-      'ui.discussion.range': 'Najmenšie a najväčšie číslo sú od seba {orders} rádu, prostredných 90\u00a0% čísel zaberá {spread} rádu. Zákon zvyčajne potrebuje rozsah cez viac rádov.',
+      'ui.discussion.range': 'Najmenšia a najväčšia veľkosť čísla (bez znamienka) sú od seba {orders} rádu, prostredných 90\u00a0% čísel zaberá {spread} rádu. Zákon zvyčajne potrebuje rozsah cez viac rádov.',
       'ui.discussion.flags': 'Nápadné číslice podľa testov: {list}.',
       'ui.discussion.flagsItem': '{test} – {digits}',
       'ui.discussion.none': 'žiadna',
@@ -5824,6 +6003,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       'ui.nav.discussion': 'Discussion',
       'ui.nav.compare': 'Comparison',
       'ui.nav.appendix': 'Appendix',
+      'ui.gloss.abstract': 'result',
+      'ui.gloss.appendix': 'explanation',
       'ui.heading.before': 'Do the data ',
       'ui.heading.name': '“{name}”',
       'ui.heading.after': ' follow Benford’s law?',
@@ -5844,6 +6025,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       'ui.outline.results': 'First digit, second digit and first two digits. Each part has a chart, a table and rows from your data.',
       'ui.outline.discussion': 'What follows from the result and what does not.',
 
+      'ui.abstract.gloss': 'The result in brief',
       'ui.abstract.note': 'Counts of values and warnings',
 
       'ui.methods.data': 'The analysed data have {total} {total|value|values}. The calculation uses {used} {used|number|numbers}.',
@@ -5865,7 +6047,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       'ui.note.first2': 'There are 90 pairs, so this test needs the most numbers. It can, however, show a deviation that the first digit hides.',
       'ui.details.lead': 'All test values, formulas, the method and its limitations.',
 
-      'ui.discussion.range': 'The smallest and the largest number are {orders} orders of magnitude apart; the middle 90% of the numbers span {spread} orders. The law usually needs a range over several orders of magnitude.',
+      'ui.discussion.range': 'The smallest and the largest magnitude (ignoring the sign) are {orders} orders of magnitude apart; the middle 90% of the numbers span {spread} orders. The law usually needs a range over several orders of magnitude.',
       'ui.discussion.flags': 'Notable digits by test: {list}.',
       'ui.discussion.flagsItem': '{test} – {digits}',
       'ui.discussion.none': 'none',
@@ -5900,7 +6082,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
   const parts = [
     bind.lang(document, s), bind.status(document, s), bind.notices(document, s), bind.input(document, s),
     bind.import(document, s), bind.rows(document, s, { render: rowsList }), bind.details(document),
-    bind.exports(document, s), compare, bind.explain(document, s),
+    bind.exports(document, s, { ownPrint: true }), compare, bind.explain(document, s),
   ];
 
   let prev = s.state;

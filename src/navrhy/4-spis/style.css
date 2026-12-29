@@ -186,7 +186,10 @@ button.folder-tab::after { content: ""; position: absolute; inset: 0; }
 .fields label:not(.check) { display: grid; gap: 4px; }
 .fields select { width: 100%; }
 .import [data-selected] { background: #E6E2C8; }
-.import-state { display: grid; gap: 12px; margin: 22px 0; }
+[data-testid="import-preview"] > p { margin-bottom: 8px; color: var(--muted); font-size: .9375rem; }
+/* Ukážka má slúžiť na rozpoznanie stĺpca, preto je každý riadok na jeden riadok. */
+.import .frame td { max-width: 236px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-state { display: grid; gap: 12px; margin: 18px 0; }
 .import-state > p { font-weight: 700; }
 
 /* spis: obal, menovka, záložky na pravom okraji, papier */
@@ -377,6 +380,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
   .drawer .folder:nth-child(3n + 2) .folder-tab { margin-left: 12%; }
   .drawer .folder:nth-child(3n) .folder-tab { margin-left: 20%; max-width: 80%; }
   .sheet { padding: 20px 16px 28px; }
+  .import .frame td { max-width: 150px; }
   .case { margin-inline: -4px; }
   .case-label { grid-template-columns: minmax(0, 1fr); padding: 14px 18px 12px; gap: 4px; }
   .case-label p, .switch { grid-row: auto; grid-column: 1; }
@@ -400,4 +404,8 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
   [data-testid="rows-panel"] .buttons { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   [data-testid="rows-panel"] .btn { padding-inline: 6px; font-size: .9375rem; }
   .notices > * { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 349px) {
+  .stamp-place { padding-inline: 0; }
+  .finding .stamp { font-size: 1.1875rem; padding-inline: 14px; }
 }

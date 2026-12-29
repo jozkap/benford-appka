@@ -216,7 +216,7 @@ Vzorová implementácia je v `tests/reference/crosscheck.mjs`; najväčšia rela
 
 Minimum je bežné pravidlo očakávanej početnosti aspoň 5 [E], n ≥ 5/min(P_i). Odporúčané n je zo simulácie [V]: 95 % vzoriek z presne benfordovských dát sa od neho zmestí do „prijateľnej zhody“ podľa MAD.
 
-**Pod minimom** sa ukáže graf a tabuľka, záver testu je `too_few`, číslice sa neoznačujú, `chi2.reliable = false` a pri p je „orientačne, málo dát“. Medzi minimom a odporúčaným n sa hodnotí normálne s upozornením `small_sample` (podľa testu `first`).
+**Pod minimom** sa ukáže graf a tabuľka, záver testu je `too_few`, číslice sa neoznačujú, `chi2.reliable = false` a pri p je „orientačne, málo dát“. Rovnakú výhradu má všade, kde sa ukazuje, aj pásmo MAD: „{level} (orientačne, málo dát)“ / „{level} (approximate, too few data)“, napríklad „nezhoda (orientačne, málo dát)“. Bez nej by pásmo zavádzalo: v simulácii (20 000 vzoriek presne podľa zákona, `mad_small_n.py`) dostala prvá číslica pásmo „nezhoda“ v 98 % vzoriek pri n = 60, v 84 % pri n = 130 a v 0,1 % pri n = 1000. Pri n = 0 sa pásmo neukazuje. Medzi minimom a odporúčaným n sa hodnotí normálne s upozornením `small_sample` (podľa testu `first`).
 
 ## 7. Jeden celkový záver
 
@@ -262,7 +262,7 @@ Pri malých vzorkách teda záver často nie je možný ani pre dokonalé dáta 
 |---|---|---|
 | `too_few` | Na spoľahlivé vyhodnotenie je málo čísel. Použiteľné čísla: {n}, potrebné minimum: {min}. | There are too few numbers for a reliable result. Usable numbers: {n}; minimum needed: {min}. |
 | `consistent` | Prvé číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou. | The first digits are consistent with Benford's law. The differences are small and can be explained by chance. |
-| `small_deviation` | Prvé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa vysvetliť nedá ľahko. | The first digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance. |
+| `small_deviation` | Prvé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa dá vysvetliť len ťažko. | The first digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance. |
 | `inconclusive` | Výsledok nie je jednoznačný. Rozdiely vyzerajú väčšie, ale pri tomto počte čísel môžu byť náhodné. | The result is inconclusive. The differences look larger, but with this many numbers they may be due to chance. |
 | `deviation` | Prvé číslice sa od Benfordovho zákona výrazne odchyľujú. Oplatí sa pozrieť, prečo. | The first digits deviate clearly from Benford's law. It is worth finding out why. |
 
@@ -319,7 +319,7 @@ Slová zo zakázaného stĺpca sa smú objaviť iba v stálej vete a vo vysvetle
 | `price_endings` | ≥ 30 % hodnôt končí na ,99, ,95 alebo ,9 | nie |
 | `mixed_signs` | kladných aj záporných je aspoň po 10 % | nie |
 | `small_sample` | 0 < n < 1000 pre prvú číslicu | nie |
-| `low_expected` | niektorý test má 0 < n < minimum; parameter je zoznam testov | nie |
+| `low_expected` | dáta majú aspoň jedno platné číslo a niektorý test má n < minimum, aj n = 0; parameter je zoznam testov | nie |
 | `many_excluded` | vyradené neprázdne bunky tvoria ≥ 10 % neprázdnych | nie |
 
 **90 % rozpätie** = 95. percentil − 5. percentil hodnôt log10|x|, s lineárnou interpoláciou medzi poradiami (n − 1)·q. log10|x| = `exp10` + log10(signifikand), takže veľké čísla nepretečú. Percentily sú lepšie než max/min, ktoré pokazí jediná odľahlá hodnota.
@@ -362,7 +362,7 @@ Pri tempe r = 10^(p/q) − 1 s celými p, q sa číslice opakujú presne a záko
 
 ## 9. Porovnanie súborov
 - Pri každom súbore n, MAD, **MAD₀(n)**, chí-kvadrát, p a záver. Nezoraďovať predvolene podľa p.
-- MAD je priamo porovnateľné len pri podobnom n. Ak je najväčšie n aspoň dvojnásobok najmenšieho, zobraziť: „Súbory majú rôzny počet čísel. Menší súbor máva vyššie MAD aj náhodou.“ / „The files differ in size. A smaller file tends to have a higher MAD by chance alone.“ Prah je naša voľba.
+- MAD je priamo porovnateľné len pri podobnom n. Ak je najväčšie n aspoň dvojnásobok najmenšieho, zobraziť: „Súbory majú rôzny počet čísel. Menší súbor máva vyššie MAD aj náhodou a χ² pri rovnakej odchýlke rastie s počtom čísel.“ / „The files differ in size. A smaller file tends to have a higher MAD by chance alone, and for the same deviation χ² grows with the number of values.“ Prah je naša voľba.
 - Spoločný graf má na osi podiely, nie počty.
 - Appka netestuje, či sa dva súbory líšia medzi sebou, a nesmie to tvrdiť.
 - Pri mnohých súboroch približne jeden z 20 benfordovských vyjde s p < 0,05 náhodou.

@@ -27,6 +27,7 @@
   let batch = false;          // hromadné pridávanie nechá používateľa pri tabuľke
   let sort = null;            // {key, dir}
   const open = { paste: false, samples: false };
+  let submitted = null;       // vložený text, ktorý čaká na potvrdenie importu
 
   const changed = (key, ...values) => {
     const same = drawn[key] && values.every((v, i) => v === drawn[key][i]);
@@ -131,12 +132,27 @@
     part(`open-${key}`).addEventListener('click', () => { open[key] = !open[key]; layoutInput(s.state); });
   }
 
+  // Rozpísaný text zostane na očiach.
+  function closeInput() {
+    open.paste = get('paste-input').value.trim() !== '';
+    open.samples = false;
+  }
+  get('paste-submit').addEventListener('click', () => { submitted = get('paste-input').value; });
+
+  // Vložený text sa zmaže, až keď je z neho dataset; zatiaľ zmenený text ostáva.
+  function clearUsedPaste(before, state) {
+    const [source] = before.pending;
+    const used = source && source.kind === 'paste' && state.datasets.length > before.datasets.length;
+    if (!used || state.pending.some((x) => x.kind === 'paste')) return;
+    if (get('paste-input').value === submitted) get('paste-input').value = '';
+    submitted = null;
+  }
+
   // Viac súborov za sebou: detail sa neotvára, výsledkom je tabuľka.
   async function inBatch(work) {
     batch = true;
     try { await work(); } finally { batch = false; }
-    open.paste = false;
-    open.samples = false;
+    closeInput();
     layoutInput(s.state);
     if (s.state.pending.length) return;
     go('data');
@@ -146,12 +162,12 @@
     if (first && (active === document.body || !active.getClientRects().length)) first.focus({ preventScroll: true });
   }
 
-  part('all-samples').addEventListener('click', () => inBatch(async () => {
+  part('all-samples').addEventListener('click', (event) => !view.isRepeat(event) && inBatch(async () => {
     for (const { id } of BF.samples) await s.addSample(id);
   }));
 
   // Potvrdí súbor na rade a po ňom všetky, pri ktorých nie je čo riešiť.
-  part('confirm-all').addEventListener('click', () => inBatch(async () => {
+  part('confirm-all').addEventListener('click', (event) => !view.isRepeat(event) && inBatch(async () => {
     await s.confirmPending();
     for (let next = s.state.pending[0]; next && !next.error && !next.warnings.length; next = s.state.pending[0]) {
       await s.confirmPending();
@@ -215,18 +231,27 @@
       const list = listed.map((d) => BF.t('flags.item', { digit: String(d.digit), observed: fmt.pct(d.observed), expected: fmt.pct(d.expected) })).join('; ');
       label = BF.t('ui.mini', { test, list, digit: String(by[0].digit), diff: fmt.pp(by[0].diff) });
     }
+    // Hodnota orezaného stĺpca stojí vedľa neho nad nižšími stĺpcami: vpravo, inak vľavo. Zaberie šírku dvoch.
+    const low = (i) => !digits[i] || digits[i].observed < top * 0.7;
+    let taken = 0;                       // pokiaľ siaha predošlá hodnota
+    function overValue(i) {
+      const right = i < digits.length - 1 && low(i + 1) && low(i + 2);
+      const from = (right ? i + 1 : i - 2) * slot;
+      if ((!right && (i === 0 || !low(i - 1) || !low(i - 2))) || from < taken) return null;
+      taken = from + 2 * slot;
+      return svg('text', { class: 'over', x: right ? from + 2 : i * slot - 2, y: 9, 'text-anchor': right ? 'start' : 'end' }, fmt.pct(digits[i].observed, 0));
+    }
     const steps = expected.map((share, i) => `${i ? 'L' : 'M'}${(i * slot).toFixed(2)} ${y(share).toFixed(2)}H${((i + 1) * slot).toFixed(2)}`).join('');
     return svg('svg', { class: 'mini', viewBox: `0 0 ${MINI.width} ${MINI.height}`, width: MINI.width, height: MINI.height, role: 'img', 'aria-label': label },
       digits.map((d, i) => {
         if (!d.count) return null;
         const x = i * slot + gap;
         const cut = d.observed > top;
-        const next = digits[i + 1];
         return [
           svg('rect', { class: d.flag ? 'bar flag' : 'bar', x: x.toFixed(2), y: y(d.observed).toFixed(2), width: (slot - 2 * gap).toFixed(2),
             height: Math.max(0.8, MINI.plot - y(d.observed)).toFixed(2) }),
           cut && svg('path', { class: 'cut', d: `M${x - 1.5} 9.5L${x + slot - 2 * gap + 1.5} 5.5` }),
-          cut && !pairs && next && next.observed < top / 3 && svg('text', { class: 'over', x: (i + 1) * slot + 2, y: 9 }, fmt.pct(d.observed, 0)),
+          cut && !pairs && overValue(i),
         ];
       }),
       svg('path', { class: 'law', d: steps }),
@@ -301,8 +326,8 @@
       el('th', { scope: 'row', role: 'rowheader', class: 'c-name' }, select, under(view.columnName(d))),
       cell('n', el('span', {}, fmt.int(t.n))),
       cell('verdict', sign(t.verdict), el('span', { class: 'words' }, el('span', {}, BF.t(`verdictShort.${t.verdict}`)),
-        t.mad.level && under(BF.msg('mad', { code: t.mad.level })),
-        testId === 'first' && d.verdict.params.unsuitable ? under(BF.t('ui.unsuitable'), { class: 'under unsuitable' }) : null)),
+        t.verdict !== 'too_few' && under(BF.madText(t)),
+        d.verdict.params.unsuitable ? under(BF.t('ui.unsuitable'), { class: 'under unsuitable' }) : null)),
       cell('chart', mini(d, testId)),
       cell('mad', el('span', {}, fmt.num(t.mad.value, 5)), under(BF.t('ui.byChance', { value: fmt.num(t.mad.expectedByChance, 5) }))),
       cell('chi2', el('span', {}, fmt.num(t.chi2.value, 3)), under(fmt.pText(t.chi2.p))),
@@ -395,10 +420,11 @@
 
   function render(state) {
     const target = view.next(prev, state);
+    clearUsedPaste(prev, state);
     prev = state;
     parts.forEach((p) => p.update(state));
     layout();
-    if (target === 'result') { open.paste = false; open.samples = false; get('paste-input').value = ''; }
+    if (target === 'result') closeInput();
     layoutInput(state);
     renderImport(state);
     if (changed('samples', state.lang)) renderSamples();

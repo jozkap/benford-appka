@@ -51,7 +51,6 @@
   }
 
   function renderDatasets({ datasets }) {
-    part('no-datasets').hidden = datasets.length > 0;
     fill(part('datasets'), datasets.map((d, i) => {
       const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: () => go('result') });
       return el('li', { 'data-testid': `dataset-${i + 1}` }, select, ` ${view.columnName(d)} `, reopen, remove);

@@ -162,6 +162,8 @@ Každá úloha mení iba `src/navrhy/<id>/**` a `navrhy/<id>.html`. Fonty: woff2
     - Nový `tools/nahlady.cjs` vloží do `index.html` skutočné snímky návrhov a hash skriptu do CSP. Nie je v builde, lebo snímka závisí od písem počítača. Po zmene vzhľadu alebo ukážok ho treba spustiť ručne (UKAZKY.md, krok 5). Snímky sú slovenské aj v anglickej verzii.
     - Opravy jadra z vývoja návrhov: nadpisy „Kedy zákon zvyčajne sedí“ a „Kedy zvyčajne nesedí“ vkladá `BF.bind.explain`; medzi číslom a jednotkou je nedeliteľná medzera; vyradená prázdna bunka je „riadok 5“ bez dvojbodky (`BF.view.example`, spoločné so správou); nadpis riadkov a popis tlačidla číslice povedia, či ide o prvú číslicu, druhú alebo dvojicu; stĺpce s rovnakým názvom majú v importe písmeno.
     - Výmena ukážky za `.xlsx` je vyskúšaná na kópii mimo repozitára, súbor zapísal openpyxl. Import, CSV a PDF sú ručne overené so súborom z LibreOffice; súbor uložený skutočným Excelom ešte nikto nevyskúšal.
+  - Opravy jadra po záverečnej previerke (podrobne v SPEC, časti 2 až 7): strop 1000 hárkov; ukážka importu najviac s 31 stĺpcami; dvojklik na odstránenie, vloženie, potvrdenie a zrušenie importu platí raz; fokus na nadpise importu; otázka pri odchode s vlastnými dátami; správa aj cez Ctrl+P; pásmo MAD s výhradou pri málo číslach (`BF.madText`); licencie písiem v hotovom HTML; zmazané nepoužité texty.
+    - Odchýlka od zadania opráv: pri samotných ukážkach sa prehliadač pri odchode nepýta, dajú sa otvoriť znova.
 
 Po U-7 a znova po U-16 matematik nezávisle prepočíta výsledky (režim B).
 

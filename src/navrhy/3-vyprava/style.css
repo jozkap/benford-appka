@@ -143,6 +143,7 @@ input[type="checkbox"] { width: 24px; height: 24px; margin: 0; accent-color: var
 .plot-sum, .legend { min-height: 44px; align-items: center; }
 .plot-sum { margin-left: var(--gutter); display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: 15px; color: var(--muted); }
 .plot-sum .quiet { color: var(--ink); }
+.plot-stuck { margin-left: var(--gutter); max-width: 58ch; font-size: 15px; font-weight: 700; color: var(--notable); }
 .why-more h3 { font-size: 20px; line-height: 1.2; margin-bottom: 2px; }
 .keys { font-size: 15px; color: var(--muted); max-width: 46ch; }
 .answer { display: grid; gap: 12px; max-width: 46ch; }
@@ -207,6 +208,7 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
 .import .check label { display: flex; gap: 12px; align-items: center; min-height: 44px; font-weight: 400; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .pair [data-field]:only-child { grid-column: 1 / -1; }
+[data-testid="import-preview"] > p { padding: 10px 12px 0; font-size: 15px; color: var(--muted); }
 .import-count { font: 700 21px/1.2 var(--head); }
 .import td[data-selected], .import th[data-selected] { background: #E3EDFC; color: var(--ink); }
 .import td:last-child { font-weight: 700; }
@@ -223,6 +225,7 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
 .result-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 32px; }
 .result-head h2 { flex: 1 1 auto; }
 .which { display: flex; align-items: center; gap: 10px; max-width: 100%; min-width: 0; }
+.which label { flex: none; }
 .which select { min-width: 0; width: auto; flex: 0 1 auto; }
 .finding { display: grid; gap: 18px; }
 [data-testid="verdict"] { display: grid; gap: 10px; }
@@ -266,7 +269,7 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
 .table-slot .frame { max-height: 700px; }
 .table-slot td, .table-slot thead th:not(:first-child) { text-align: right; }
 .table-slot td:last-child, .table-slot thead th:last-child { text-align: left; }
-.table-slot th, .table-slot td { padding: 3px 9px; font-variant-numeric: tabular-nums; }
+.table-slot th, .table-slot td { padding: 3px 7px; font-variant-numeric: tabular-nums; }
 .table-slot thead th { padding-bottom: 6px; }
 .table-slot tbody button { background: #fff; border: 2px solid #93A3C6; border-radius: 50%; font: 700 18px/1 var(--head); padding: 0; }
 .table-slot tbody button:hover { border-color: var(--ink); }
@@ -275,7 +278,9 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
 .table-slot button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .table-slot tr[data-state="exact"] { background: #E3EDFC; }
 .flags { display: grid; gap: 10px; }
-.flags ul { display: flex; flex-wrap: wrap; gap: 8px 12px; max-height: 170px; overflow: auto; padding: 4px; margin: 0 -4px; }
+.flags ul { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+/* Dvojíc môže byť až 90; rámček ukáže, že sa zoznam posúva. */
+.flags ul:has(> :nth-child(11)) { max-height: 190px; overflow: auto; padding: 10px; background: #fff; border: 1px solid #A9BEDD; border-radius: 3px; }
 .flags button { background: #fff; border: 2px solid var(--notable); border-radius: var(--hand); padding: 4px 16px 4px 12px; color: var(--notable); }
 .flags button:hover { background: #FBEAF3; }
 .flags button { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; text-align: left; line-height: 1.25; font-size: 15px; }
@@ -289,6 +294,9 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
 .rows-head h3, .rows-foot p { flex: 1 1 auto; }
 .rows .frame { max-height: 270px; border-block: 1px solid #A9BEDD; }
 .rows .frame thead th { position: sticky; top: 0; background: #fff; box-shadow: 0 2px var(--ink); }
+/* Krátke stĺpce sú úzke a dlhý text má miesto, preto riadky nie sú vysoké; číslo a hodnota sú hore. */
+.rows table { width: max-content; min-width: 100%; }
+.rows tbody :is(th, td) { vertical-align: top; }
 .rows td { white-space: pre-wrap; max-width: 320px; overflow-wrap: anywhere; min-width: 90px; }
 .rows-foot span { display: block; font-size: 15px; }
 .rows-foot span:first-child { font-weight: 700; }
@@ -346,6 +354,7 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
   .plot-digits { font-size: 23px; line-height: 32px; }
   .plot-sum, .legend { min-height: 32px; }
   .plot-sum { margin-left: 0; font-size: 14px; gap: 0 10px; }
+  .plot-stuck { margin: 0 0 8px; font-size: 14px; line-height: 1.35; }
   caption { font-size: 15px; }
   .guess-act { gap: 10px; }
   .guess-act .actions { order: 1; }
@@ -370,6 +379,10 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
   .walk { flex-wrap: wrap; }
   .walk button { flex: 1 1 0; padding: 8px 10px; line-height: 1.2; }
   .walk-hint { order: -1; flex: 1 0 100%; text-align: left; }
+}
+@media (max-width: 349.98px) {
+  .brand h1 { font-size: 17px; }
+  .head { gap: 8px; padding: 6px 12px 6px 16px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .mark-law { animation: napis .22s ease-out; }

@@ -3416,7 +3416,8 @@
     ]
    },
    "state": "too_few",
-   "warnings": []
+   "warnings": [],
+   "lowExpectedTests": []
   },
   {
    "name": "jedna hodnota",
@@ -3550,6 +3551,11 @@
    "warnings": [
     "small_sample",
     "low_expected"
+   ],
+   "lowExpectedTests": [
+    "first",
+    "second",
+    "first2"
    ]
   },
   {
@@ -3687,7 +3693,8 @@
    "state": "too_few",
    "warnings": [
     "many_excluded"
-   ]
+   ],
+   "lowExpectedTests": []
   },
   {
    "name": "0.00123",
@@ -3821,6 +3828,11 @@
    "warnings": [
     "small_sample",
     "low_expected"
+   ],
+   "lowExpectedTests": [
+    "first",
+    "second",
+    "first2"
    ]
   },
   {
@@ -3955,6 +3967,11 @@
    "warnings": [
     "small_sample",
     "low_expected"
+   ],
+   "lowExpectedTests": [
+    "first",
+    "second",
+    "first2"
    ]
   },
   {
@@ -4089,6 +4106,11 @@
    "warnings": [
     "small_sample",
     "low_expected"
+   ],
+   "lowExpectedTests": [
+    "first",
+    "second",
+    "first2"
    ]
   },
   {
@@ -4243,6 +4265,11 @@
    "warnings": [
     "small_sample",
     "low_expected"
+   ],
+   "lowExpectedTests": [
+    "first",
+    "second",
+    "first2"
    ]
   },
   {
@@ -4390,6 +4417,11 @@
     "many_excluded",
     "small_sample",
     "low_expected"
+   ],
+   "lowExpectedTests": [
+    "first",
+    "second",
+    "first2"
    ]
   }
  ],

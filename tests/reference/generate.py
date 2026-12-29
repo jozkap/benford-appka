@@ -165,7 +165,7 @@ for name, toks in [("prazdny subor", []), ("jedna hodnota", ["42"]), ("same nuly
             ex[v["status"]] = ex.get(v["status"], 0) + 1
     f = b.full(ok, sum(c for k, c in ex.items() if k != "empty"))
     ref["edgeInputs"].append({"name": name, "tokens": toks, "convention": "dot", "total": len(toks), "valid": len(ok), "excluded": ex,
-                              "counts": f["counts"], "state": f["verdict"]["state"], "warnings": f["heuristics"]["warnings"]})
+                              "counts": f["counts"], "state": f["verdict"]["state"], "warnings": f["heuristics"]["warnings"], "lowExpectedTests": f["heuristics"]["lowExpectedTests"]})
 ref["datasets"] = {}
 for name, toks in datasets.build().items():
     txt = "\n".join(toks) + "\n"

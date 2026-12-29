@@ -17,7 +17,7 @@
   const parts = [
     bind.lang(document, s), bind.status(document, s), bind.notices(document, s), bind.input(document, s),
     bind.import(document, s), bind.rows(document, s, { render: rowsList }), bind.details(document),
-    bind.exports(document, s), compare, bind.explain(document, s),
+    bind.exports(document, s, { ownPrint: true }), compare, bind.explain(document, s),
   ];
 
   let prev = s.state;

@@ -3,11 +3,108 @@
 <head>
 <meta charset="utf-8">
 <!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/2-laboratorium/ a src/core/. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m0wf1xQx3dBsOJJn2Vxk8Ty+T3ypUsJFI78FeYsUGWo=' 'sha256-O7KHJRUER/nDp/TJcTHjB+RIehi2k5i6o7XeL/a4RXM=' 'sha256-+pLwrarETaw2QclvjtRxnZV6l746u17p9Lmmn4QB3x4='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-mj9xL8xpvadWK1m0jvsKVdyvNUh6fX5ZGa+a04FF7r0=' 'sha256-8ege/Dy8Eja2E/i78QUwJ2hvHKQSN8jd//mZ3KH+3E0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <!-- Písma IBM Plex Sans a IBM Plex Mono: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex".
      Licencia SIL Open Font License 1.1, https://openfontlicense.org -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="ui.title">Laboratórium – Benfordov zákon</title>
+<!--
+Licencia písma, LICENSE
+
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+===========================================================
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+===========================================================
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting == in part or in whole == any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+-->
 <style>
 @font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("data:font/woff2;base64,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") format("woff2");
   unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1FA-1FF, U+218-21B, U+237, U+259, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF, U+2113; }
@@ -108,6 +205,7 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var
 .lang button:last-child { border-radius: 0 3px 3px 0; margin-left: -1px; }
 .lang [aria-pressed="true"] { background: var(--ink); }
 .notices { flex: 0 0 100%; max-height: 45vh; overflow: auto; }
+.notices button { flex: none; white-space: nowrap; }
 .notices > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 6px; padding: 8px 12px;
   background: #3A2220; border-left: 4px solid var(--flag); }
 
@@ -167,7 +265,10 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var
 .import-set { display: grid; gap: 12px; align-content: start; }
 .check { display: flex; align-items: center; gap: 10px; }
 .import-count { font-size: 17px; font-weight: 700; }
-.import .frame { margin: 10px 0 14px; }
+.import .actions { margin: 12px 0; }
+/* Počet nezobrazených stĺpcov stojí na mieste, aj keď sa široká tabuľka posúva. */
+[data-testid="import-preview"] { width: max-content; min-width: 100%; }
+[data-testid="import-preview"] > p { position: sticky; left: 0; width: max-content; max-width: min(480px, 100vw - 24px); padding: 8px 10px; font-size: 13px; color: var(--muted); }
 .import .actions button { min-height: 44px; padding: 8px 22px; }
 
 /* tabuľky */
@@ -176,6 +277,10 @@ th, td { padding: 5px 10px; text-align: left; vertical-align: top; overflow-wrap
 .frame > div > table th, .frame > div > table td, .frame > table tbody tr { border-bottom: 1px solid var(--line); }
 thead th { font-weight: 400; color: var(--muted); font-size: 13px; }
 .import table td, .import table tbody th, .rows td, .rows tbody th { font-family: var(--mono); font-weight: 400; font-size: 13px; max-width: 280px; overflow-wrap: break-word; }
+/* Jeden riadok dát je jeden riadok ukážky, inak by dlhý text odtlačil zvyšok stránky. */
+.import table :is(th, td) { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import table [data-selected][data-selected] { max-width: 260px; }
+.import table tr > :last-child, .import table tr > :first-child { max-width: none; }
 .import tbody th, .rows tbody th { color: var(--muted); }
 .import [data-selected] { background: #403721; color: var(--ink); }
 .import table td:last-child { color: var(--ink); font-weight: 700; white-space: nowrap; }
@@ -211,10 +316,15 @@ thead th { font-weight: 400; color: var(--muted); font-size: 13px; }
 .band:nth-child(2) { background: #32444F; }
 .band:nth-child(3) { background: #465C68; }
 .band:nth-child(4) { background: #5F7884; border: 0; }
-.tick { position: absolute; top: 39px; transform: translateX(-50%); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-/* Druhá a tretia hranica sú blízko seba, popisy sa preto rozostúpia. */
-.tick:nth-of-type(6) { transform: translateX(-70%); }
-.tick:nth-of-type(7) { transform: translateX(-26%); }
+/* Popisy hraníc: riadok určuje tickRows() v app.js, k nižšiemu vedie od hranice čiarka. */
+.scale[data-rows="2"] { height: 74px; }
+.scale[data-rows="3"] { height: 88px; }
+.tick { position: absolute; top: 36px; width: 1px; height: 14px; margin-left: -1.5px; background: var(--edge); }
+.tick[data-row="1"] { height: 28px; }
+.tick[data-row="2"] { height: 42px; }
+.tick-label { position: absolute; top: 39px; margin-left: 2px; font-size: 11.5px; line-height: 14px; color: var(--muted); white-space: nowrap; }
+.tick-label[data-row="1"] { top: 53px; }
+.tick-label[data-row="2"] { top: 67px; }
 .needle { position: absolute; top: 2px; height: 34px; width: 3px; margin-left: -1.5px; background: var(--observed); }
 .needle::before { content: ""; position: absolute; left: -5px; top: 0; border: 6.5px solid transparent; border-top: 9px solid var(--observed); border-bottom: 0; }
 .needle[data-off]::before { left: -9px; top: 16px; border: 7px solid transparent; border-left: 10px solid var(--observed); border-right: 0; }
@@ -248,6 +358,8 @@ thead th { font-weight: 400; color: var(--muted); font-size: 13px; }
 .chart-panel .screen, .compare-view .screen, .explain-view .screen { padding: 12px 12px 8px; }
 
 /* tabuľka číslic */
+/* Vizuálne skrytý stĺpec má zostať v ráme, inak na úzkej obrazovke rozšíri stránku. */
+.table-panel .frame { position: relative; }
 .table-panel table { font-size: 13.5px; height: 100%; }
 .table-panel tbody th, .table-panel td { vertical-align: middle; }
 .table-panel tr[data-flag] button::after { content: ""; display: inline-block; width: 8px; height: 7px; margin: 0 -11px 1px 3px; background: var(--flag); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
@@ -425,6 +537,9 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
   .nav button { flex: 1 1 auto; min-height: 46px; padding: 3px 4px 0; font-size: 13.5px; }
   .status { order: 2; flex: 0 0 100%; text-align: left; line-height: 24px; min-height: 24px; }
   .notices { order: 3; }
+  .notices > div { flex-wrap: wrap; justify-content: flex-end; gap: 6px 14px; }
+  .notices p { flex: 1 1 100%; }
+  .import table :is(th, td) { max-width: 100px; }
   .face { padding: 0 0 20px; }
   .panel { padding: 14px 12px; }
   button, select, .datasets .actions button, .switch select, .samples button, .datasets [data-testid="dataset-select"] { min-height: 44px; }
@@ -452,6 +567,11 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
   .flags button { padding-block: 9px; }
   .explain-set h2 { font-size: 21px; }
   input[type="range"] { height: 44px; }
+}
+
+@media (max-width: 360px) {
+  .brand h1 { white-space: nowrap; }
+  .brand span { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -512,11 +632,11 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
         <div class="alert" data-testid="import-warning"></div>
         <div class="alert bad" data-testid="import-error"></div>
       </div>
-      <div class="frame screen" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div data-testid="import-preview"></div></div>
       <div class="actions">
         <button type="button" class="primary" data-testid="import-confirm" data-i18n="import.confirm"></button>
         <button type="button" data-testid="import-cancel" data-i18n="import.cancel"></button>
       </div>
+      <div class="frame screen" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div data-testid="import-preview"></div></div>
     </div>
   </section>
 
@@ -1360,6 +1480,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
 
   const MAX_ENTRY_BYTES = 300 * 1024 * 1024;
   const MAX_CELLS = 5000000;          // vrátane prázdnych miest pred poslednou vyplnenou bunkou riadka
+  const MAX_SHEETS = 1000;
   const MAX_ROWS = 1048576;           // rozmery hárka v Exceli
   const MAX_COLUMNS = 16384;
   const MAX_TOKEN = 1 << 20;          // bunka má najviac 32 767 znakov; dlhší kus XML nevytvorí žiadna tabuľka
@@ -1703,6 +1824,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
         if (name === 'workbookPr') book.date1904 = isTrue(attrs().date1904);
         else if (name === 'sheets') inSheets = true;
         else if (name === 'sheet' && inSheets) {
+          if (book.sheets.length === MAX_SHEETS) throw tooLarge();   // každý hárok je položka výberu v importe
           const { name: title = '', state, id } = attrs();
           book.sheets.push({ name: title, hidden: state === 'hidden' || state === 'veryHidden', id });
         }
@@ -2233,7 +2355,8 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     const warnings = dataWarnings(values, summary.spread90).map((code) => ({ code, params: {} }));
     const unsuitable = warnings.some((w) => UNSUITABLE.has(w.code));
     if (n > 0 && n < BF.stats.TESTS.first.recommendedN) warnings.push({ code: 'small_sample', params: {} });
-    const low = TEST_IDS.filter((id) => tests[id].n > 0 && tests[id].n < BF.stats.TESTS[id].minN);
+    // Aj test s n = 0, ak nejaké číslo v dátach je: z „1e-7“ sa druhá číslica zistiť nedá.
+    const low = n > 0 ? TEST_IDS.filter((id) => tests[id].n < BF.stats.TESTS[id].minN) : [];
     if (low.length) warnings.push({ code: 'low_expected', params: { tests: low } });
     const empty = byReason.has('empty') ? byReason.get('empty').count : 0;
     const bad = total - n - empty;
@@ -2694,7 +2817,6 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     // Import
     'import.title': ['Skontrolujte dáta', 'Check the data'],
     'import.progress': ['{index} z {total}', '{index} of {total}'],
-    'import.name': ['Súbor', 'File'],
     'import.sheet': ['Hárok', 'Sheet'],
     'import.sheetHidden': ['{name} (skrytý)', '{name} (hidden)'],
     'import.column': ['Stĺpec s číslami', 'Column with numbers'],
@@ -2706,6 +2828,8 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     'import.delimiter': ['Oddeľovač stĺpcov', 'Column separator'],
     'import.format': ['Desatinný znak', 'Decimal mark'],
     'import.preview': ['Ukážka prvých riadkov', 'Preview of the first rows'],
+    'import.columnsHidden': [
+      'Ukážka má len časť stĺpcov. Nezobrazené stĺpce: {n}.', 'The preview shows only some columns. Columns not shown: {n}.'],
     'import.row': ['Riadok', 'Row'],
     'import.value': ['Prečítané číslo', 'Number as read'],
     'import.count': [
@@ -2732,17 +2856,10 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     'dataset.reopenNamed': ['Pridať ďalší stĺpec zo súboru {name}', 'Add another column from {name}'],
     'dataset.remove': ['Odstrániť', 'Remove'],
     'dataset.removeNamed': ['Odstrániť {name}', 'Remove {name}'],
-    'dataset.empty': [
-      'Zatiaľ tu nie sú žiadne dáta. Nahrajte súbor, vložte čísla alebo skúste ukážku.',
-      'There are no data yet. Load a file, paste numbers or try a sample.'],
     'count.total': ['Všetky hodnoty', 'All values'],
     'count.used': ['Použité čísla', 'Numbers used'],
     'count.excluded': ['Vyradené hodnoty', 'Excluded values'],
-    'count.values': ['{n} {n|hodnota|hodnoty|hodnôt}', '{n} {n|value|values}'],
     'count.numbers': ['{n} {n|číslo|čísla|čísel}', '{n} {n|number|numbers}'],
-    'count.files': ['{n} {n|súbor|súbory|súborov}', '{n} {n|file|files}'],
-    'count.basis': [
-      'Záver vychádza z {n} {n|čísla|čísel|čísel}.', 'The result is based on {n} {n|number|numbers}.'],
     'excluded.title': ['Vyradené hodnoty', 'Excluded values'],
     'excluded.reason': ['Dôvod', 'Reason'],
     'excluded.count': ['Počet', 'Count'],
@@ -2771,7 +2888,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       'Prvé číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou.',
       "The first digits are consistent with Benford's law. The differences are small and can be explained by chance."],
     'verdict.small_deviation': [
-      'Prvé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa vysvetliť nedá ľahko.',
+      'Prvé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa dá vysvetliť len ťažko.',
       "The first digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance."],
     'verdict.inconclusive': [
       'Výsledok nie je jednoznačný. Rozdiely vyzerajú väčšie, ale pri tomto počte čísel môžu byť náhodné.',
@@ -2783,7 +2900,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       'Druhé číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou.',
       "The second digits are consistent with Benford's law. The differences are small and can be explained by chance."],
     'verdict.small_deviation.second': [
-      'Druhé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa vysvetliť nedá ľahko.',
+      'Druhé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa dá vysvetliť len ťažko.',
       "The second digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance."],
     'verdict.deviation.second': [
       'Druhé číslice sa od Benfordovho zákona výrazne odchyľujú. Oplatí sa pozrieť, prečo.',
@@ -2792,7 +2909,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       'Prvé dve číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou.',
       "The first two digits are consistent with Benford's law. The differences are small and can be explained by chance."],
     'verdict.small_deviation.first2': [
-      'Prvé dve číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa vysvetliť nedá ľahko.',
+      'Prvé dve číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa dá vysvetliť len ťažko.',
       "The first two digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance."],
     'verdict.deviation.first2': [
       'Prvé dve číslice sa od Benfordovho zákona výrazne odchyľujú. Oplatí sa pozrieť, prečo.',
@@ -2827,6 +2944,8 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     'mad.acceptable': ['prijateľná zhoda', 'acceptable conformity'],
     'mad.marginal': ['hraničná zhoda', 'marginal conformity'],
     'mad.nonconforming': ['nezhoda', 'nonconformity'],
+    // Pri závere too_few: {level} je text pásma. Skladá BF.madText.
+    'mad.approx': ['{level} (orientačne, málo dát)', '{level} (approximate, too few data)'],
 
     // MATH.md, časť 8, a upozornenia zdroja
     'warnings.title': ['Upozornenia', 'Warnings'],
@@ -2950,12 +3069,9 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     'details.thresholds': ['Hranice pásiem MAD', 'MAD category limits'],
     'details.verdict': ['Záver testu', 'Test result'],
     'details.skipped': ['Preskočené krátke čísla', 'Short numbers skipped'],
-    'details.minExpected': ['Najmenšia očakávaná početnosť', 'Smallest expected count'],
-    'details.range': ['Najmenšia a najväčšia veľkosť čísla', 'Smallest and largest magnitude'],
-    'details.spread': ['90\u00a0% čísel je v rozpätí (rády)', '90% of numbers span (orders of magnitude)'],
     'details.unreliable': ['orientačne, málo dát', 'approximate, too few data'],
     'details.significant': [
-      'Náhodou sa taký rozdiel ľahko vysvetliť nedá (p < 0,05).',
+      'Taký rozdiel sa dá náhodou vysvetliť len ťažko (p < 0,05).',
       'Chance does not easily explain a difference like this (p < 0.05).'],
     'details.notSignificant': [
       'Taký rozdiel môže byť náhodný (p ≥ 0,05).', 'A difference like this may be due to chance (p ≥ 0.05).'],
@@ -3051,8 +3167,8 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       'Naraz sa dajú porovnať najviac 4 súbory. Najprv jeden zrušte.',
       'You can compare up to 4 files at once. Deselect one first.'],
     'compare.size': [
-      'Súbory majú rôzny počet čísel. Menší súbor máva vyššie MAD aj náhodou.',
-      'The files differ in size. A smaller file tends to have a higher MAD by chance alone.'],
+      'Súbory majú rôzny počet čísel. Menší súbor máva vyššie MAD aj náhodou a χ² pri rovnakej odchýlke rastie s počtom čísel.',
+      'The files differ in size. A smaller file tends to have a higher MAD by chance alone, and for the same deviation χ² grows with the number of values.'],
     'compare.scope': [
       'Každý súbor sa porovnáva so zákonom. Či sa súbory líšia medzi sebou, appka netestuje.',
       'Each file is compared with the law. The app does not test whether the files differ from each other.'],
@@ -3096,7 +3212,6 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     'report.title': [
       'Správa o vyhodnotení podľa Benfordovho zákona', "Report on the Benford's law analysis"],
     'report.date': ['Dátum: {date}', 'Date: {date}'],
-    'report.data': ['Dáta', 'Data'],
 
     // Vysvetlenie zákona
     'explain.title': ['Prečo je jednotka najčastejšia', 'Why 1 is the most common first digit'],
@@ -3198,6 +3313,12 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     }
     const text = BF.t(key, values);
     return group === 'error' && values.name ? BF.t('error.named', { name: values.name, text }) : text;
+  };
+
+  // Pásmo MAD jedného testu. MATH.md, časť 6: pod minimom len s výhradou, pri n = 0 pomlčka.
+  BF.madText = function madText({ verdict, mad }) {
+    const level = BF.msg('mad', { code: mad.level });
+    return verdict === 'too_few' && mad.level ? BF.t('mad.approx', { level }) : level;
   };
 
   // MATH.md, časť 7: vhodnosť pred záverom, potom záver, spor testov, lokálna odchýlka a stála veta.
@@ -4255,6 +4376,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
 //   await BF.exports.png(model, opts)        ten istý model ako BF.chart.mount
 //   BF.exports.csv(dataset)
 //   BF.exports.compareCsv(datasets, testId)
+//   BF.exports.prepare(datasets)             len naplní #bf-report, napríklad pred tlačou cez Ctrl+P
 //   BF.exports.print(datasets)               naplní #bf-report a otvorí tlač
 //
 // Čísla v CSV sú nezaokrúhlené a zapísané podľa jazyka appky.
@@ -4414,7 +4536,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
         BF.t('details.critical'), BF.t('details.p'), BF.t('column.mad'), BF.t('column.level'),
         BF.t('details.madChance'), BF.t('details.skipped')],
       ...tests.map((t) => [BF.t(`test.${t.id}`), shortVerdict(t.verdict), t.n, t.chi2.value, t.chi2.df,
-        t.chi2.critical, t.chi2.p, t.mad.value, BF.msg('mad', { code: t.mad.level }), t.mad.expectedByChance, t.skipped]),
+        t.chi2.critical, t.chi2.p, t.mad.value, BF.madText(t), t.mad.expectedByChance, t.skipped]),
       [],
       [BF.t('test.label'), BF.t('table.digit'), BF.t('table.count'), percent('table.observed'),
         percent('table.expected'), pointsHeader(), BF.t('table.z'), BF.t('table.p'), BF.t('table.flag')],
@@ -4440,7 +4562,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
         BF.t('column.chi2'), BF.t('details.df'), BF.t('column.p'), BF.t('column.verdict')],
       ...datasets.map((d) => {
         const { n, mad, chi2, verdict } = d.tests[testId];
-        return [d.name, n, mad.value, mad.expectedByChance, BF.msg('mad', { code: mad.level }), chi2.value, chi2.df,
+        return [d.name, n, mad.value, mad.expectedByChance, BF.madText(d.tests[testId]), chi2.value, chi2.df,
           chi2.p, shortVerdict(verdict)];
       }),
       [],
@@ -4564,7 +4686,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
         facts([
           [BF.t('details.p'), `${fmt.p(chi2.p)}${unreliable}`],
           [BF.t('column.mad'), fmt.num(mad.value, 5)],
-          [BF.t('details.level'), BF.msg('mad', { code: mad.level })],
+          [BF.t('details.level'), BF.madText(test)],
           [BF.t('details.thresholds'), mad.thresholds.map((x) => fmt.num(x, id === 'first2' ? 4 : 3)).join(' | ')],
           [BF.t('details.madChance'), fmt.num(mad.expectedByChance, 5)]])),
       svg,
@@ -4615,7 +4737,17 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
 
   let cleanup = null;
 
+  // Naplní správu. Hotovú (z tlačidla) nechá: prehliadač hlási beforeprint aj pri window.print().
+  function prepare(datasets) {
+    if (!cleanup) fillReport(datasets);
+  }
+
   function print(datasets) {
+    fillReport(datasets);
+    window.print();
+  }
+
+  function fillReport(datasets) {
     if (!Array.isArray(datasets) || !datasets.length) throw new TypeError('Správa potrebuje aspoň jeden dataset');
     cleanup?.();
     let report = document.getElementById('bf-report');
@@ -4639,7 +4771,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     document.title = `${BF.t('report.title')} – ${datasets.map((d) => d.name).join(', ')}`;
     const own = document.title;            // prehliadač medzery v názve upraví
     // Správa zostane, kým používateľ znova niečo neurobí v stránke: na mobile sa tlač pripravuje ešte
-    // po udalosti afterprint. Neskoršie Ctrl+P potom vytlačí samotnú appku, nie starú správu.
+    // po udalosti afterprint. Neskoršie Ctrl+P tak nevytlačí starú správu.
     const events = ['pointerdown', 'keydown'];
     const restoreTitle = () => { if (document.title === own) document.title = title; };
     cleanup = () => {
@@ -4651,12 +4783,11 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     };
     const done = () => cleanup?.();
     window.addEventListener('afterprint', restoreTitle);
-    window.print();
     for (const name of events) window.addEventListener(name, done, true);
   }
 
   // Ostatné funkcie sú pre testy.
-  BF.exports = { png, csv, compareCsv, print, toCsv, csvRows, compareRows, fileName };
+  BF.exports = { png, csv, compareCsv, prepare, print, toCsv, csvRows, compareRows, fileName };
 })();
 ;
 // BF.createSession: stav appky (U-7). API: docs/SPEC.md, časť 6. DOM sa nedotýka.
@@ -5138,6 +5269,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
 //   BF.view.next(prev, state)                čo má návrh po zmene stavu ukázať
 //   BF.view.focus(...anchors)                fokus na prvú viditeľnú kotvu
 //   BF.view.keepFocus(...anchors)            to isté, ale len keď prvok s fokusom zmizol
+//   BF.view.isRepeat(event)                  je to druhý klik dvojkliku?
 (function () {
   'use strict';
   const BF = globalThis.BF;
@@ -5208,7 +5340,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       item('critical', 'details.critical', fmt.num(chi2.critical, 3)),
       number('p', 'details.p', fmt.p(chi2.p) + note, chi2.p),
       number('mad', 'details.mad', fmt.num(mad.value, 5), mad.value),
-      item('level', 'details.level', BF.msg('mad', { code: mad.level }), { anchor: `level-${testId}`, code: mad.level }),
+      item('level', 'details.level', BF.madText(dataset.tests[testId]), { anchor: `level-${testId}`, code: mad.level }),
       item('thresholds', 'details.thresholds', mad.thresholds.map((x) => fmt.num(x, testId === 'first2' ? 4 : 3)).join(' | ')),
       number('mad-chance', 'details.madChance', fmt.num(mad.expectedByChance, 5), mad.expectedByChance),
     ];
@@ -5265,7 +5397,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       const { fmt } = BF;
       return BF.el('tr', { 'data-testid': `compare-row-${i + 1}` },
         BF.el('th', { scope: 'row' }, d.name),
-        [fmt.int(n), fmt.num(mad.value, 5), fmt.num(mad.expectedByChance, 5), BF.msg('mad', { code: mad.level }),
+        [fmt.int(n), fmt.num(mad.value, 5), fmt.num(mad.expectedByChance, 5), BF.madText(d.tests[testId]),
           fmt.num(chi2.value, 3), fmt.p(chi2.p), BF.t(`verdictShort.${verdict}`)].map((text) => BF.el('td', {}, text)));
     }));
 
@@ -5298,6 +5430,16 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     return focus(...anchors);
   }
 
+  // Druhý klik dvojkliku. Po prvom sa mohlo na to isté miesto posunúť iné tlačidlo, napríklad na odstránenie
+  // ďalšieho súboru. Klávesnica a čítačka majú detail 0; dotyk počet klikov nehlási všade, preto aj čas.
+  const DOUBLE_TAP = 400;
+  let lastTap = -Infinity;
+  function isRepeat(event) {
+    const quick = event.pointerType === 'touch' && event.timeStamp - lastTap < DOUBLE_TAP;
+    if (event.pointerType === 'touch') lastTap = event.timeStamp;
+    return event.detail > 1 || quick;
+  }
+
   function datasetControls(dataset, s, { onSelect = () => {} } = {}) {
     const { name } = dataset;
     const button = (key, onclick, label, text) => BF.el('button',
@@ -5305,7 +5447,8 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     return {
       select: button('select', async () => { await s.setActive(dataset.id); onSelect(); }, BF.t('dataset.select', { name }), name),
       reopen: button('reopen', () => s.reopen(dataset.id), BF.t('dataset.reopenNamed', { name }), BF.t('dataset.reopen')),
-      remove: button('remove', async () => {
+      remove: button('remove', async (event) => {
+        if (isRepeat(event)) return;
         await s.remove(dataset.id);
         // Tlačidlo zmizlo aj s fokusom; bez neho by čítačka a klávesnica začínali od začiatku stránky.
         keepFocus('dataset-select', 'file-input', 'nav-data');
@@ -5328,7 +5471,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
 
   BF.view = {
     value, columnName, sample, counts, warnings, excluded, flags, stats, method,
-    digitsTable, compareTable, sizesDiffer, datasetControls, next, focus, keepFocus, cut, example,
+    digitsTable, compareTable, sizesDiffer, datasetControls, next, focus, keepFocus, isRepeat, cut, example,
   };
 })();
 ;
@@ -5347,6 +5490,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
   const DELIMITERS = [';', ',', '\t', '|', 'space', 'none'];
   const FORMATS = ['comma', 'dot'];
   const TEST_IDS = ['first', 'second', 'first2'];
+  const PREVIEW_COLUMNS = 30;            // toľko ďalších stĺpcov ukáže import okrem vybraného
 
   function find(root, name) {
     const node = root.querySelector(`[data-testid="${name}"]`);
@@ -5417,31 +5561,60 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       if (inside(event)) s.addFiles(event.dataTransfer.files);
     });
     const text = find(root, 'paste-input');
-    on(find(root, 'paste-submit'), 'click', () => s.addText(text.value));
+    let adding = null;                 // text, ktorý sa práve pridáva
+    on(find(root, 'paste-submit'), 'click', async (event) => {
+      const { value } = text;
+      if (BF.view.isRepeat(event) || value === adding) return;
+      adding = value;
+      try { await s.addText(value); } finally { adding = null; }
+    });
+    // Odchod zo stránky dáta stratí. Ukážka sa dá otvoriť znova, na tú sa prehliadač nepýta.
+    on(window, 'beforeunload', (event) => {
+      if (!s.state.pending.length && s.state.datasets.every((d) => d.sampleId)) return;
+      event.preventDefault();
+      event.returnValue = true;        // starší Chrome a Safari
+    });
     return { update() {} };
   }
 
   // ---- import ----
 
   // Tabuľka prvých riadkov; vybraný stĺpec má data-selected, posledný stĺpec je prečítané číslo.
+  // Pri mnohých stĺpcoch ukáže vybraný a prvých 30 ďalších a povie, koľko ich chýba.
   function previewTable({ columns, preview, selection }) {
     const chosen = (i) => (columns[i].index === selection.column ? '' : null);
-    return BF.el('table', {},
+    let others = 0;
+    const visible = [...columns.keys()].filter((i) => chosen(i) === '' || others++ < PREVIEW_COLUMNS);
+    const hidden = columns.length - visible.length;
+    return [hidden ? BF.el('p', {}, BF.t('import.columnsHidden', { n: hidden })) : null, BF.el('table', {},
       BF.el('caption', {}, BF.t('import.preview')),
       BF.el('thead', {}, BF.el('tr', {},
         BF.el('th', { scope: 'col' }, BF.t('import.row')),
-        columns.map((c, i) => BF.el('th', { scope: 'col', 'data-selected': chosen(i) }, c.letter)),
+        visible.map((i) => BF.el('th', { scope: 'col', 'data-selected': chosen(i) }, columns[i].letter)),
         BF.el('th', { scope: 'col' }, BF.t('import.value')))),
       BF.el('tbody', {}, preview.map((line) => BF.el('tr', {},
         BF.el('th', { scope: 'row' }, String(line.row)),
-        line.cells.map((cell, i) => BF.el('td', { 'data-selected': chosen(i) }, BF.fmt.cell(cell))),
-        BF.el('td', {}, line.reason ? BF.msg('reason', { code: line.reason }) : line.value === null ? '' : BF.fmt.num(line.value))))));
+        visible.map((i) => BF.el('td', { 'data-selected': chosen(i) }, BF.fmt.cell(line.cells[i]))),
+        BF.el('td', {}, line.reason ? BF.msg('reason', { code: line.reason }) : line.value === null ? '' : BF.fmt.num(line.value))))))];
   }
 
   // Stĺpce s rovnakým názvom rozlíši písmeno, ktoré majú aj v Exceli a v hlavičke ukážky.
-  function columnLabel({ index, label, letter }, columns) {
-    if (label && columns.some((c) => c.index !== index && c.label === label)) return BF.t('import.columnRepeated', { name: label, letter });
-    return BF.view.columnName({ columnLabel: label, columnLetter: letter });
+  function columnOptions(columns) {
+    const times = new Map();
+    for (const { label } of columns) times.set(label, (times.get(label) || 0) + 1);
+    return columns.map(({ index, label, letter, numericCount }) => [String(index), BF.t('import.columnOption', {
+      label: label && times.get(label) > 1 ? BF.t('import.columnRepeated', { name: label, letter })
+        : BF.view.columnName({ columnLabel: label, columnLetter: letter }),
+      n: numericCount,
+    })]);
+  }
+
+  // Nadpis importu; návrh mu nemusí nič pridávať, stačí data-i18n="import.title".
+  function importHeading(panel) {
+    const heading = part(panel, 'import-heading') || panel.querySelector('[data-i18n="import.title"]');
+    if (!heading) throw new Error('V import-panel chýba nadpis s data-i18n="import.title"');
+    if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+    return heading;
   }
 
   function importPanel(root, s) {
@@ -5449,13 +5622,15 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     const at = anchors(root, 'import', ['name', 'progress', 'sheet', 'column', 'header', 'delimiter', 'format',
       'preview', 'count', 'warning', 'error', 'confirm', 'cancel']);
     const field = (node) => node.closest('[data-field]') || node;
+    const heading = importHeading(panel);
     on(at.sheet, 'change', () => s.updatePending({ sheet: Number(at.sheet.value) }));
     on(at.column, 'change', () => s.updatePending({ column: Number(at.column.value) }));
     on(at.header, 'change', () => s.updatePending({ header: at.header.checked }));
     on(at.delimiter, 'change', () => s.updatePending({ delimiter: at.delimiter.value }));
     on(at.format, 'change', () => s.updatePending({ numberFormat: at.format.value }));
-    on(at.confirm, 'click', async () => { await s.confirmPending(); BF.view.keepFocus('verdict', 'nav-result'); });
-    on(at.cancel, 'click', async () => { await s.cancelPending(); BF.view.keepFocus('file-input', 'nav-data'); });
+    // Dvojklik by potvrdil alebo zrušil aj ďalší súbor, ktorý sa medzitým ukázal.
+    on(at.confirm, 'click', async (event) => { if (BF.view.isRepeat(event)) return; await s.confirmPending(); BF.view.keepFocus('verdict', 'nav-result'); });
+    on(at.cancel, 'click', async (event) => { if (BF.view.isRepeat(event)) return; await s.cancelPending(); BF.view.keepFocus('file-input', 'nav-data'); });
 
     let shown = null;          // {source, lang}
     return {
@@ -5468,15 +5643,23 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
         // Kým sa zmena prepočítava, ovládače držia to, čo používateľ zvolil; starý stav by mu voľbu vrátil.
         const waiting = Boolean(state.busy) && shown !== null && shown.source.id === source.id;
         const { sheet, column, header, delimiter, numberFormat } = source.selection;
-        const pick = (select, list, value) => options(select, list, waiting ? select.value : String(value));
-        pick(at.sheet, source.sheets.map((x, i) => [String(i), x.hidden ? BF.t('import.sheetHidden', { name: x.name }) : x.name]), sheet);
-        pick(at.column, source.columns.map((c) => [String(c.index),
-          BF.t('import.columnOption', { label: columnLabel(c, source.columns), n: c.numericCount })]), column ?? '');
-        pick(at.delimiter, DELIMITERS.map((x) => [x, BF.t(`delimiter.${x}`)]), delimiter ?? '');
-        pick(at.format, FORMATS.map((x) => [x, BF.t(`format.${x}`)]), numberFormat);
+        const changed = !shown || shown.source !== source || shown.lang !== state.lang;
+        const arrived = !shown || shown.source.id !== source.id;
+        // Zoznam sa skladá len po zmene zdroja alebo jazyka (stĺpcov môžu byť tisíce), hodnota sa vracia vždy.
+        const pick = (select, list, value) => {
+          const wanted = waiting ? select.value : String(value);
+          if (changed) options(select, list(), wanted);
+          else if (select.value !== wanted) select.value = wanted;
+        };
+        pick(at.sheet, () => source.sheets.map((x, i) => [String(i), x.hidden ? BF.t('import.sheetHidden', { name: x.name }) : x.name]), sheet);
+        pick(at.column, () => columnOptions(source.columns), column ?? '');
+        pick(at.delimiter, () => DELIMITERS.map((x) => [x, BF.t(`delimiter.${x}`)]), delimiter ?? '');
+        pick(at.format, () => FORMATS.map((x) => [x, BF.t(`format.${x}`)]), numberFormat);
         if (!waiting) at.header.checked = header;
 
-        if (shown && shown.source === source && shown.lang === state.lang) return;
+        // Až po vykreslení: pohľad s importom ukáže návrh, ktorý beží po tejto funkcii.
+        if (arrived) queueMicrotask(() => heading.focus({ preventScroll: true }));
+        if (!changed) return;
         shown = { source, lang: state.lang };
         BF.fill(at.name, source.name);
         field(at.sheet).hidden = source.sheets.length < 2;
@@ -5622,7 +5805,9 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
 
   // ---- export ----
 
-  function exportButtons(root, s) {
+  // ownPrint: návrh má vlastné štýly @media print a Ctrl+P má tlačiť jeho stránku, nie správu.
+  function exportButtons(root, s, { ownPrint = false } = {}) {
+    if (!ownPrint) on(window, 'beforeprint', () => { if (active()) BF.exports.prepare([active()]); });
     const at = anchors(root, 'export', ['png', 'csv', 'report']);
     const active = () => s.state.datasets.find((d) => d.id === s.state.activeId);
     on(at.png, 'click', () => BF.exports.png({ kind: 'digits', dataset: active(), testId: s.state.testId })
@@ -5726,8 +5911,8 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       'ui.size': 'Aká veľká je odchýlka?',
       'ui.chance': 'Môže to byť náhoda?',
       'ui.scale': 'Stupnica MAD s hranicami pásiem {limits}. Namerané {value}.',
-      'ui.offScale': 'Hodnota je mimo stupnice.',
-      'ui.byChance': 'len náhodou by pri tomto počte čísel vyšlo {value}',
+      'ui.offScale': 'Namerané MAD je mimo stupnice.',
+      'ui.byChance': 'aj dáta podľa zákona by pri tomto počte čísel mali v priemere asi {value}',
       'ui.noValue': 'Pre tento test nie je v dátach žiadne číslo.',
       'ui.chart': 'Graf podielov číslic',
       'ui.pick': 'Vyberte číslicu v grafe, tabuľke alebo matici. Šípky výber posúvajú.',
@@ -5741,7 +5926,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       'ui.less': 'menej',
       'ui.more': 'viac, než sa čaká',
       'ui.notable': 'nápadná',
-      'ui.levels': 'Stupne farby: z-skóre od 1, 2 a 3.',
+      'ui.levels': 'Sýtejšia farba je väčší rozdiel (z-skóre od 1, 2 a 3). Viac políčok sa zafarbí aj náhodou, nápadné sú len tie so šípkou.',
       'ui.matrixFew': 'Na dvojice je málo čísel ({n}, treba {min}), ich farby sú len orientačné.',
       'ui.measure': 'Hodnota',
       'ui.toData': 'Pridať dáta',
@@ -5755,8 +5940,8 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       'ui.size': 'How large is the deviation?',
       'ui.chance': 'Could it be chance?',
       'ui.scale': 'MAD scale with category limits {limits}. Measured {value}.',
-      'ui.offScale': 'The value is off the scale.',
-      'ui.byChance': 'chance alone would give {value} at this sample size',
+      'ui.offScale': 'The measured MAD is off the scale.',
+      'ui.byChance': 'even data that follow the law would average about {value} at this sample size',
       'ui.noValue': 'The data have no numbers for this test.',
       'ui.chart': 'Chart of digit shares',
       'ui.pick': 'Select a digit in the chart, table or matrix. Arrow keys move the selection.',
@@ -5770,7 +5955,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       'ui.less': 'fewer',
       'ui.more': 'more than expected',
       'ui.notable': 'notable',
-      'ui.levels': 'Colour steps: z-score from 1, 2 and 3.',
+      'ui.levels': 'A stronger colour means a larger difference (z-score from 1, 2 and 3). Several cells are coloured by chance alone; only those with an arrow are notable.',
       'ui.matrixFew': 'There are too few numbers for pairs ({n}, {min} needed), so their colours are only a rough guide.',
       'ui.measure': 'Measure',
       'ui.toData': 'Add data',
@@ -5931,26 +6116,45 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       : el('p', {}, BF.t('excluded.none')));
   }
 
-  // Stupnica MAD v skutočnej mierke: hranice pásiem, nameraná hodnota a hodnota, ktorú by dala náhoda.
+  // Popis začína pri svojej hranici. Ak by zasiahol do ďalšej, ide o riadok nižšie než jej popis,
+  // takže čiarky k nižším riadkom cez žiadny text neprechádzajú.
+  // Počíta sa s najužšou stupnicou (280 px) a znakom širokým 7 px, na širšej je miesta len viac.
+  const SCALE_WIDTH = 280;
+  function tickRows(marks) {
+    const rows = [];
+    for (let i = marks.length - 1; i >= 0; i--) {
+      const { share, text } = marks[i];
+      const next = marks[i + 1];
+      const fits = !next || share * SCALE_WIDTH + text.length * 7 + 6 <= next.share * SCALE_WIDTH;
+      rows[i] = fits ? 0 : rows[i + 1] + 1;
+    }
+    return rows;
+  }
+
+  // Stupnica MAD v skutočnej mierke: hranice pásiem, nameraná hodnota a priemer dát podľa zákona.
   function renderGauge(dataset, testId) {
     const { mad, chi2 } = dataset.tests[testId];
     const { fmt } = BF;
     const digits = testId === 'first2' ? 4 : 3;
-    const max = mad.thresholds[2] * 1.6;
+    const max = Math.max(mad.thresholds[2] * 1.6, mad.expectedByChance * 1.1);
     const at = (x) => `${Math.min(100, (x / max) * 100)}%`;
     const empty = mad.value === null;
     const edges = [0, ...mad.thresholds, max];
+    const marks = mad.thresholds.map((x) => ({ share: x / max, text: fmt.num(x, digits) }));
+    const rows = tickRows(marks);
     fill(part('gauge'),
       el('p', { class: 'gauge-test muted' }, BF.t(`test.${testId}`)),
       el('div', {},
         el('h2', {}, BF.t('ui.size')),
         empty ? el('p', {}, BF.t('ui.noValue')) : [
           el('p', { class: 'gauge-value' },
-            el('span', { class: 'mono' }, fmt.num(mad.value, 5)), el('span', {}, BF.msg('mad', { code: mad.level }))),
-          el('div', { class: 'scale', role: 'img', 'aria-label': BF.t('ui.scale', {
+            el('span', { class: 'mono' }, fmt.num(mad.value, 5)), el('span', {}, BF.madText(dataset.tests[testId]))),
+          el('div', { class: 'scale', 'data-rows': String(Math.max(...rows) + 1), role: 'img', 'aria-label': BF.t('ui.scale', {
             limits: mad.thresholds.map((x) => fmt.num(x, digits)).join('; '), value: fmt.num(mad.value, 5) }) },
           edges.slice(1).map((edge, i) => el('span', { class: 'band', style: { left: at(edges[i]), width: `${(edge - edges[i]) / max * 100}%` } })),
-          mad.thresholds.map((x) => el('span', { class: 'tick mono', style: { left: at(x) } }, fmt.num(x, digits))),
+          marks.map(({ share, text }, i) => [
+            el('span', { class: 'tick', 'data-row': String(rows[i]), style: { left: `${share * 100}%` } }),
+            el('span', { class: 'tick-label mono', 'data-row': String(rows[i]), style: { left: `${share * 100}%` } }, text)]),
           el('span', { class: 'chance', style: { left: at(mad.expectedByChance) } }),
           el('span', { class: 'needle', 'data-off': mad.value > max ? '' : null, style: { left: at(mad.value) } })),
           el('p', { class: 'chance-note' }, el('span', { class: 'chance-key', 'aria-hidden': 'true' }),

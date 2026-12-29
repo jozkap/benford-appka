@@ -7,9 +7,10 @@
 //
 // Šablóna index.html má každú z týchto značiek práve raz a v tomto poradí:
 //   <!-- build:csp -->  <!-- build:css -->  <!-- build:js -->
+// Licencie z fonts/ (LICENSE*, OFL*) sa vložia ako komentár do HTML; bez nich sa písmo nesmie šíriť ďalej.
 // Súbory v style.css, napr. url(fonts/pismo.woff2), sa hľadajú v priečinku návrhu a vložia ako data:.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -90,6 +91,20 @@ function readStyle(root, dir) {
   });
 }
 
+/** Znenie licencií písiem ako HTML komentáre. OFL 1.1, bod 2: musia byť pri každej kópii písma. */
+function readLicences(root, dir) {
+  const fonts = `${dir}/fonts`;
+  if (!existsSync(path.join(root, fonts))) return '';
+  const names = readdirSync(path.join(root, fonts)).sort();
+  const licences = names.filter((name) => /^(?:LICEN[CS]E|OFL)/i.test(name));
+  if (!licences.length && names.some((name) => MIME[path.posix.extname(name).toLowerCase()]?.startsWith('font/'))) {
+    throw new BuildError(`${fonts}: chýba licencia písma (súbor LICENSE* alebo OFL*)`);
+  }
+  // Dvojica pomlčiek by komentár mohla ukončiť; v licencii je to len čiara medzi odsekmi.
+  return licences.map((name) => `<!--\nLicencia písma, ${name}\n\n${
+    readText(root, `${fonts}/${name}`).replace(/-{2,}/g, (line) => '='.repeat(line.length))}\n-->\n`).join('');
+}
+
 function readTemplate(root, dir) {
   const file = `${dir}/index.html`;
   const html = readText(root, file);
@@ -166,7 +181,7 @@ export function compose(root, { src, out }) {
   const parts = {
     csp: `<!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je ${src}/ a src/core/. -->\n` +
       `<meta http-equiv="Content-Security-Policy" content="${csp}">`,
-    css: `<style>\n${css}\n</style>`,
+    css: `${readLicences(root, src)}<style>\n${css}\n</style>`,
     js: js.join('\n'),
   };
   // Náhrada funkciou: $& a podobné v kóde ostanú nedotknuté a vložený obsah sa už neprehľadáva.

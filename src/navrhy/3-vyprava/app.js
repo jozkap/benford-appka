@@ -64,6 +64,8 @@
     let values = LAW.map(() => 0);
     let shown = [...values];               // čo je práve nakreslené; dobieha values
     let phase = 'draw';                    // draw | reveal | done
+    let scaled = false;                    // stĺpce sú po dorovnaní, nie priamo nakreslené
+    let stuck = false;                     // posledné dorovnanie sa nepodarilo
     let started = 0;
     let frame = 0;
     let size = null;
@@ -266,6 +268,7 @@
       fill(part('guess-sum'), empty ? '' : t(off ? 'ui.sumWant' : 'ui.sum', { sum: pct(Math.round(sum)) }));
       part('guess-sum').parentElement.hidden = known;
       part('guess-balance').hidden = empty || !off || known;
+      fill(part('guess-stuck'), stuck && !known ? t('ui.balanceFull') : '');
       part('guess-lead').hidden = open && innerWidth >= 900;   // na mobile by graf odskočil
       part('guess-keys').hidden = known;
       part('legend').hidden = !known;
@@ -281,8 +284,8 @@
       fill(answer,
         el('p', { class: 'answer-main', tabindex: '-1', 'data-part': 'answer-main' }, t('ui.answerMain', { one: pct(LAW[0]), nine: pct(LAW[8]) })),
         el('p', {}, miss[worst] <= 3 ? t('ui.answerNear')
-          : t('ui.answerFar', { digit: String(worst + 1), guess: pct(values[worst]), law: pct(LAW[worst]) })),
-        Math.abs(sum - 100) >= 15 ? el('p', {}, t('ui.answerSum', { sum: pct(Math.round(sum)) })) : null,
+          : t(scaled ? 'ui.answerFarScaled' : 'ui.answerFar', { digit: String(worst + 1), guess: pct(values[worst]), law: pct(LAW[worst]) })),
+        Math.abs(sum - 100) >= 5 ? el('p', {}, t('ui.answerSum', { sum: pct(Math.round(sum)) })) : null,
         el('p', { class: 'small' }, t('ui.answerScope')));
     }
 
@@ -290,26 +293,28 @@
       const next = clamp(Math.round(value * 2) / 2, 0, MAX);
       if (next === values[i]) return;
       values[i] = next;
+      scaled = false;
+      stuck = false;
       labels();
       request();
     }
 
-    // Súčet presne 100 % pri strope 40 %; čo sa pod strop nezmestí, rozdelí sa medzi ostatné.
+    // Násobí všetky stĺpce rovnako, aby sa tvar odhadu nezmenil. Ak by niektorý presiahol 40 %, nedorovná nič.
+    // Zaokrúhľuje na desatiny nadol a zvyšok dostanú stĺpce s najväčším zlomkom, preto je súčet presne 100 %.
     function balance() {
-      let free = values.map((_, i) => i);
-      let rest = 100;
-      const next = values.map(() => 0);
-      for (;;) {
-        const sum = free.reduce((a, i) => a + values[i], 0);
-        const share = (i) => (sum ? (values[i] / sum) * rest : rest / free.length);
-        const full = free.filter((i) => share(i) > MAX);
-        if (!full.length) { free.forEach((i) => { next[i] = Math.round(share(i) * 10) / 10; }); break; }
-        full.forEach((i) => { next[i] = MAX; rest -= MAX; });
-        free = free.filter((i) => !full.includes(i));
+      const sum = total();
+      const exact = values.map((x) => (x / sum) * 1000);
+      if (Math.max(...exact) > MAX * 10 + 1e-6) {
+        stuck = true;
+        labels();
+        return;
       }
-      const top = free.reduce((a, i) => (next[i] > next[a] ? i : a), free[0]);
-      next[top] = Math.round((next[top] + 100 - next.reduce((a, b) => a + b, 0)) * 10) / 10;
-      values = next;
+      const tenths = exact.map((x) => Math.floor(x + 1e-6));
+      const missing = 1000 - tenths.reduce((a, b) => a + b, 0);
+      const byRest = exact.map((x, i) => i).sort((a, b) => (exact[b] - tenths[b]) - (exact[a] - tenths[a]) || a - b);
+      for (const i of byRest.slice(0, missing)) tenths[i]++;
+      values = tenths.map((x) => x / 10);
+      scaled = true;
       labels();
       request();
       bars[0].node.focus({ preventScroll: true });
@@ -363,19 +368,23 @@
       if (innerWidth < 900) part('guess-why').scrollIntoView({ block: 'nearest' });
     }
 
-    get('guess-reveal').addEventListener('click', () => {
-      if (phase !== 'draw') return;
+    get('guess-reveal').addEventListener('click', (event) => {
+      if (view.isRepeat(event) || phase !== 'draw') return;
       plot.scrollIntoView({ block: 'nearest' });
       if (calm.matches) { finish(); return; }
       phase = 'reveal';
       started = performance.now();
       labels();
+      // Tlačidlo zmizlo; kým sa zákon kreslí, fokus drží nadpis a po dokreslení prejde na odpoveď.
+      part('guess-heading').focus({ preventScroll: true });
       request();
     });
     part('guess-balance').addEventListener('click', balance);
     part('guess-again').addEventListener('click', () => {
       phase = 'draw';
       values = values.map(() => 0);
+      scaled = false;
+      stuck = false;
       labels();
       request();
       part('guess-heading').focus({ preventScroll: true });
@@ -463,8 +472,9 @@
   }
 
   buttons.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.stop))));
-  get('step-prev').addEventListener('click', () => walk(-1));
-  get('step-next').addEventListener('click', () => walk(1));
+  // Druhý klik dvojkliku by inak preskočil zastávku.
+  get('step-prev').addEventListener('click', (event) => { if (!view.isRepeat(event)) walk(-1); });
+  get('step-next').addEventListener('click', (event) => { if (!view.isRepeat(event)) walk(1); });
   for (const name of ['more-data', 'to-data']) part(name).addEventListener('click', () => { go(2); get('file-input').focus({ preventScroll: true }); });
 
   // Prvá zastávka má dve otázky: odhad a prečo.
@@ -477,7 +487,8 @@
     part(`${name}-heading`).focus({ preventScroll: true });
   }
   get('guess-skip').addEventListener('click', () => page('why'));
-  part('guess-why').addEventListener('click', () => page('why'));
+  // Tlačidlo sa objaví tam, kde bolo Odkryť zákon; dvojklik by preskočil odpoveď.
+  part('guess-why').addEventListener('click', (event) => { if (!view.isRepeat(event)) page('why'); });
   part('guess-back').addEventListener('click', () => page('guess'));
 
   // ---- výsledok ----

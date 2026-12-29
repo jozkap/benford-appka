@@ -18,12 +18,12 @@
   </div>
   <nav class="contents" data-i18n-attr="aria-label:ui.contents">
     <button type="button" data-testid="nav-data" data-goto="view-data"><span class="no"></span><span data-i18n="ui.nav.data"></span></button>
-    <button type="button" data-testid="nav-result" data-goto="view-result"><span class="no"></span><span data-i18n="ui.nav.abstract"></span></button>
+    <button type="button" data-testid="nav-result" data-goto="view-result"><span class="no"></span><span data-i18n="ui.nav.abstract"></span><span class="gloss" data-i18n="ui.gloss.abstract"></span></button>
     <button type="button" class="wide" data-goto="methods"><span class="no">1</span><span data-i18n="ui.nav.methods"></span></button>
     <button type="button" class="wide" data-goto="results"><span class="no">2</span><span data-i18n="ui.nav.results"></span></button>
     <button type="button" class="wide" data-goto="discussion"><span class="no">3</span><span data-i18n="ui.nav.discussion"></span></button>
     <button type="button" data-testid="nav-compare" data-goto="view-compare"><span class="no">4</span><span data-i18n="ui.nav.compare"></span></button>
-    <button type="button" data-testid="nav-explain" data-goto="view-explain"><span class="no">A</span><span data-i18n="ui.nav.appendix"></span></button>
+    <button type="button" data-testid="nav-explain" data-goto="view-explain"><span class="no">A</span><span data-i18n="ui.nav.appendix"></span><span class="gloss" data-i18n="ui.gloss.appendix"></span></button>
   </nav>
   <p class="status" data-testid="status" role="status" aria-live="polite"></p>
 </header>
@@ -76,11 +76,11 @@
       <div class="caution" data-testid="import-warning"></div>
       <div class="fault" data-testid="import-error"></div>
     </div>
-    <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div data-testid="import-preview"></div></div>
     <p class="actions">
       <button type="button" class="button primary" data-testid="import-confirm" data-i18n="import.confirm"></button>
       <button type="button" class="button" data-testid="import-cancel" data-i18n="import.cancel"></button>
     </p>
+    <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div data-testid="import-preview"></div></div>
   </section>
 </section>
 
@@ -98,6 +98,7 @@
   <section class="abstract noted">
     <div>
       <h2 tabindex="-1" data-i18n="ui.nav.abstract"></h2>
+      <p class="gloss" data-i18n="ui.abstract.gloss"></p>
       <div class="verdict" data-testid="verdict" tabindex="-1"></div>
     </div>
     <aside class="note" data-i18n-attr="aria-label:ui.abstract.note">

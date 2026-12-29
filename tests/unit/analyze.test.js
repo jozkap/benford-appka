@@ -64,6 +64,7 @@ test('hraničné vstupy z referencie', () => {
     assert.equal(got.tests.second.skipped, want.counts.tooShort, want.name);
     assert.equal(got.verdict.code, want.state);
     assert.deepEqual(codes(got).sort(), [...want.warnings].sort(), want.name);
+    assert.deepEqual(got.warnings.find((w) => w.code === 'low_expected')?.params.tests ?? [], want.lowExpectedTests, want.name);
     assert.doesNotMatch(JSON.stringify(got, (_, v) => (Number.isNaN(v) ? 'NaN' : v)), /NaN/);
   }
 });

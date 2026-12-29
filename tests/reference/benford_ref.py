@@ -317,7 +317,7 @@ def full(vals, bad=0):
     c = counts(vals)
     res = {t: analyse(t, c[t]) for t in LABELS}
     h = heuristics(vals, bad)
-    low = [t for t in LABELS if 0 < res[t]["n"] < MIN_N[t]]
+    low = [t for t in LABELS if vals and res[t]["n"] < MIN_N[t]]
     if low:
         h["warnings"].append("low_expected")
     h["lowExpectedTests"] = low

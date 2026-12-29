@@ -252,7 +252,8 @@
     const warnings = dataWarnings(values, summary.spread90).map((code) => ({ code, params: {} }));
     const unsuitable = warnings.some((w) => UNSUITABLE.has(w.code));
     if (n > 0 && n < BF.stats.TESTS.first.recommendedN) warnings.push({ code: 'small_sample', params: {} });
-    const low = TEST_IDS.filter((id) => tests[id].n > 0 && tests[id].n < BF.stats.TESTS[id].minN);
+    // Aj test s n = 0, ak nejaké číslo v dátach je: z „1e-7“ sa druhá číslica zistiť nedá.
+    const low = n > 0 ? TEST_IDS.filter((id) => tests[id].n < BF.stats.TESTS[id].minN) : [];
     if (low.length) warnings.push({ code: 'low_expected', params: { tests: low } });
     const empty = byReason.has('empty') ? byReason.get('empty').count : 0;
     const bad = total - n - empty;

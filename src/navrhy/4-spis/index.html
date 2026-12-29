@@ -37,23 +37,25 @@
     <h2 data-i18n="import.title" tabindex="-1" data-part="import-heading"></h2>
     <p class="import-file"><strong data-testid="import-name"></strong> <span class="muted" data-testid="import-progress"></span></p>
     <div class="import-grid">
-      <div class="fields">
-        <p data-field><label><span data-i18n="import.sheet"></span> <select data-testid="import-sheet"></select></label></p>
-        <p data-field><label><span data-i18n="import.column"></span> <select data-testid="import-column"></select></label></p>
-        <p data-field><label><span data-i18n="import.delimiter"></span> <select data-testid="import-delimiter"></select></label></p>
-        <p data-field><label><span data-i18n="import.format"></span> <select data-testid="import-format"></select></label></p>
-        <p data-field><label class="check"><input type="checkbox" data-testid="import-header"> <span data-i18n="import.header"></span></label></p>
+      <div class="import-set">
+        <div class="fields">
+          <p data-field><label><span data-i18n="import.sheet"></span> <select data-testid="import-sheet"></select></label></p>
+          <p data-field><label><span data-i18n="import.column"></span> <select data-testid="import-column"></select></label></p>
+          <p data-field><label><span data-i18n="import.delimiter"></span> <select data-testid="import-delimiter"></select></label></p>
+          <p data-field><label><span data-i18n="import.format"></span> <select data-testid="import-format"></select></label></p>
+          <p data-field><label class="check"><input type="checkbox" data-testid="import-header"> <span data-i18n="import.header"></span></label></p>
+        </div>
+        <div aria-live="polite" class="import-state">
+          <p data-testid="import-count"></p>
+          <div class="memo" data-testid="import-warning"></div>
+          <div class="memo memo-bad" data-testid="import-error"></div>
+        </div>
+        <div class="buttons">
+          <button type="button" class="btn btn-main" data-testid="import-confirm" data-i18n="import.confirm"></button>
+          <button type="button" class="btn" data-testid="import-cancel" data-i18n="import.cancel"></button>
+        </div>
       </div>
       <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div data-testid="import-preview"></div></div>
-    </div>
-    <div aria-live="polite" class="import-state">
-      <p data-testid="import-count"></p>
-      <div class="memo" data-testid="import-warning"></div>
-      <div class="memo memo-bad" data-testid="import-error"></div>
-    </div>
-    <div class="buttons">
-      <button type="button" class="btn btn-main" data-testid="import-confirm" data-i18n="import.confirm"></button>
-      <button type="button" class="btn" data-testid="import-cancel" data-i18n="import.cancel"></button>
     </div>
   </section>
 
@@ -123,8 +125,8 @@
             <p class="muted" data-part="warnings-note"></p>
           </section>
           <section data-part="top-box">
-            <h3 data-i18n="ui.topTitle"></h3>
-            <p data-i18n="ui.topHint"></p>
+            <h3 data-part="top-title"></h3>
+            <p data-part="top-hint"></p>
             <div class="top" data-part="top"></div>
             <div class="buttons">
               <button type="button" class="btn btn-main" data-part="all-traces" data-i18n="ui.allTraces"></button>

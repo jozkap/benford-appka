@@ -11,6 +11,7 @@
 
   const MAX_ENTRY_BYTES = 300 * 1024 * 1024;
   const MAX_CELLS = 5000000;          // vrátane prázdnych miest pred poslednou vyplnenou bunkou riadka
+  const MAX_SHEETS = 1000;
   const MAX_ROWS = 1048576;           // rozmery hárka v Exceli
   const MAX_COLUMNS = 16384;
   const MAX_TOKEN = 1 << 20;          // bunka má najviac 32 767 znakov; dlhší kus XML nevytvorí žiadna tabuľka
@@ -354,6 +355,7 @@
         if (name === 'workbookPr') book.date1904 = isTrue(attrs().date1904);
         else if (name === 'sheets') inSheets = true;
         else if (name === 'sheet' && inSheets) {
+          if (book.sheets.length === MAX_SHEETS) throw tooLarge();   // každý hárok je položka výberu v importe
           const { name: title = '', state, id } = attrs();
           book.sheets.push({ name: title, hidden: state === 'hidden' || state === 'veryHidden', id });
         }

@@ -47,6 +47,22 @@ test('podrobnosti: všetky kotvy testu, pri n = 0 prázdna hodnota a pomlčka', 
   assert.equal(empty.skipped.value, 2);
 });
 
+test('pásmo MAD je v podrobnostiach aj v porovnaní pri málo číslach s výhradou', () => {
+  const level = (n, id) => view.stats(dataset(powers(n)), id).find((x) => x.key === 'level');
+  for (const [n, id, few] of [[60, 'first', true], [200, 'first', false], [200, 'first2', true]]) {
+    const { text, code } = level(n, id);
+    const plain = BF.msg('mad', { code });
+    assert.equal(text, few ? BF.t('mad.approx', { level: plain }) : plain, `${id}, n = ${n}`);
+  }
+});
+
+test('druhý klik dvojkliku sa spozná, klávesnica a pomalšie kliky prejdú', () => {
+  const click = (pointerType, detail, timeStamp) => view.isRepeat({ pointerType, detail, timeStamp });
+  assert.deepEqual([click('mouse', 1, 1000), click('mouse', 2, 1100), click('mouse', 1, 1700)], [false, true, false]);
+  assert.deepEqual([click('', 0, 2000), click('', 0, 2010)], [false, false]);
+  assert.deepEqual([click('touch', 1, 3000), click('touch', 1, 3200), click('touch', 1, 3700)], [false, true, false]);
+});
+
 test('rozdielne n: až od dvojnásobku, počíta sa n zvoleného testu', () => {
   const sizes = (...n) => n.map((x) => ({ tests: { first: { n: x } } }));
   assert.equal(view.sizesDiffer(sizes(100, 199), 'first'), false);

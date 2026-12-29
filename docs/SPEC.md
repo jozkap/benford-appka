@@ -41,7 +41,7 @@ Používatelia:
 | Web Worker z Blob URL | 100 000 riadkov nezamrazí stránku; bez Workera beží ten istý engine v hlavnom vlákne |
 | Vlastný čítač XLSX cez `DecompressionStream('deflate-raw')` | potrebujeme len čítať hodnoty; odpadá veľká knižnica a jej zraniteľnosti |
 | SVG grafy generované jadrom | ostrá tlač, prevod na PNG cez canvas |
-| Fonty OFL vložené ako `data:` woff2 | rovnaký vzhľad na každom počítači; za behu sa nič nesťahuje |
+| Fonty OFL vložené ako `data:` woff2 | rovnaký vzhľad na každom počítači; za behu sa nič nesťahuje. Celé znenie licencií z `fonts/` vkladá build do HTML ako komentár (OFL 1.1, bod 2), písmo bez licencie build zastaví |
 | `node:test`, Playwright | jadro bez závislostí; Playwright je globálne v prostredí |
 
 Overené spikom v Chromiu na `file://`: Worker z Blobu, `deflate-raw`, dekódovanie windows-1250, SVG do PNG a CSP z časti 9. Podľa MDN a web.dev treba približne Chrome/Edge 103, Firefox 113, Safari 16.4. V prostredí je len Chromium, Firefox a Safari sa automaticky netestujú.
@@ -74,7 +74,7 @@ Ak nie je uvedené inak, platia pre každý z piatich návrhov.
 ### Vstup
 - **AK-5** Po výbere alebo pretiahnutí súboru CSV, TXT či XLSX sa zobrazí import: názov, hárok (ak ich je viac), stĺpec, prepínač hlavičky, ukážka prvých riadkov a počet čísel. Predvybraný je prvý viditeľný hárok a stĺpec s najviac číslami, ktorý nevyzerá ako poradové čísla alebo letopočty (časť 6). Po potvrdení sa bez ďalšieho kliknutia zobrazí záver.
 - **AK-6** Pri viacerých súboroch naraz sa importy ponúknu postupne s poradím („1 z 3“). Zrušenie jedného neovplyvní ostatné. Chybný súbor sa ohlási podľa názvu a ostatné pokračujú.
-- **AK-7** Text vložený zo schránky, aj stĺpce skopírované z Excelu oddelené tabulátorom, prejde tým istým importom. Prázdne pole ukáže výzvu, nie chybu výpočtu.
+- **AK-7** Text vložený zo schránky, aj stĺpce skopírované z Excelu oddelené tabulátorom, prejde tým istým importom. Prázdne pole ukáže výzvu, nie chybu výpočtu. Dvojklik pridá text raz.
 - **AK-8** CSV s oddeľovačom `;`, `,`, tabulátorom alebo `|`, s úvodzovkami aj zalomením v bunke sa správne rozdelí. Oddeľovač sa dá v importe zmeniť a ukážka sa obnoví.
 - **AK-9** Názvy stĺpcov s diakritikou sú správne z UTF-8 s BOM aj bez neho, UTF-16 s BOM a windows-1250.
 - **AK-10** `1 234,56`, `1.234,56` a `1,234.56` sa prečítajú podľa rozpoznaného formátu. Pri nejednoznačnom stĺpci (napr. samé `1,234`) appka upozorní, výpočet však neblokuje. Používateľ môže prepnúť desatinnú čiarku/bodku a ukážka sa zmení.
@@ -97,12 +97,12 @@ Ak nie je uvedené inak, platia pre každý z piatich návrhov.
 ### Porovnanie
 - **AK-24** Pri dvoch a viac súboroch vidí tabuľku (n, MAD, MAD čakané náhodou, pásmo, chí-kvadrát, p, záver) a spoločný graf podielov s očakávaným rozdelením. Pri veľmi rozdielnych n dostane upozornenie podľa MATH.md, časť 9. Vyberá, ktoré súbory porovná; graf zobrazí najviac 4 naraz a pri ďalšom to povie. Rady sa líšia aj čiarou alebo značkou.
 - **AK-25** Pri menej než dvoch súboroch porovnanie vysvetlí, čo treba pridať.
-- **AK-26** Súbor sa dá odstrániť. Po odstránení posledného sa vráti prázdny stav. Rovnaké názvy sa rozlíšia poradím.
+- **AK-26** Súbor sa dá odstrániť. Po odstránení posledného sa vráti prázdny stav. Rovnaké názvy sa rozlíšia poradím. Dvojklik odstráni jeden súbor. Pred zatvorením alebo obnovením stránky sa prehliadač spýta, ak by sa stratili vlastné dáta alebo rozpracovaný import; pri samotných ukážkach nie.
 
 ### Export
 - **AK-27** PNG obsahuje práve zobrazený graf s názvom dát, typom testu, legendou a n, šírka aspoň 1600 px.
 - **AK-28** CSV sa otvorí v Exceli so správnou diakritikou a stĺpcami: v SK `;` a desatinná čiarka, v EN `,` a bodka. Text začínajúci `=`, `+`, `-`, `@`, tabulátorom alebo CR sa nespustí ako vzorec.
-- **AK-29** Tlač správy obsahuje názov dát, dátum, záver, upozornenia, všetky tri testy s grafmi a tabuľkami, vyradené hodnoty a metodiku. Neobsahuje ovládacie prvky a grafy ani riadky tabuliek sa na A4 nerozrežú.
+- **AK-29** Tlač správy obsahuje názov dát, dátum, záver, upozornenia, všetky tri testy s grafmi a tabuľkami, vyradené hodnoty a metodiku. Neobsahuje ovládacie prvky a grafy ani riadky tabuliek sa na A4 nerozrežú. Ak je zvolený dataset, vytlačí tú istú správu aj tlač z ponuky prehliadača (Ctrl+P); Rukopis má namiesto nej vlastnú tlač článku.
 
 ### Vysvetlenie, ukážky, bezpečnosť, prístupnosť
 - **AK-30** Vysvetlenie je dostupné aj bez dát. Používateľ mení posuvníkom tempo rastu a hneď vidí, ako sa menia podiely prvých číslic voči zákonu; text povie, prečo je jednotka najčastejšia a kedy zákon neplatí.
@@ -248,7 +248,7 @@ Riadky majú rôznu dĺžku; chýbajúca bunka na konci riadka je prázdna.
 **Pravidlá XLSX**
 - Formát sa určuje podľa obsahu, nie prípony. ZIP musí mať `xl/workbook.xml` (alebo `workbook2.xml` a podobne); bez neho ide o `.docx`, `.ods`, `.xlsb` či iný archív: `type_unsupported`. Podpis `D0 CF 11 E0` je šifrovaný súbor (`password_protected`, má prúd `EncryptedPackage`) alebo `.xls` (`xls_unsupported`).
 - ZIP sa číta cez centrálny adresár, metódy 0 a 8. Zip64, iné metódy, nesediaca veľkosť alebo kontrolný súčet a neplatné XML sú `xlsx_corrupt`, položka šifrovaná v ZIP je `password_protected`.
-- `sheet_too_large`: rozbalená položka nad 300 MB, hárok nad 5 000 000 buniek (aj prázdne miesta pred poslednou vyplnenou bunkou riadka) alebo nad 5 000 000 zdieľaných textov. Kontroluje sa počas čítania.
+- `sheet_too_large`: rozbalená položka nad 300 MB, hárok nad 5 000 000 buniek (aj prázdne miesta pred poslednou vyplnenou bunkou riadka) alebo nad 5 000 000 zdieľaných textov, zošit nad 1000 hárkov. Kontroluje sa počas čítania.
 - Hárky s grafom sa v zozname vynechajú; zošit len s nimi je `no_numbers`.
 - Vo Workeri ani v Node nie je `DOMParser`, preto vlastný jednoduchý prechod XML: entity, CDATA, predpona menného priestoru, formátovaný text z viacerých `<r>`, vynechané `<rPh>`, `inlineStr`, `t="str"`, chýbajúce atribúty `r`. Cesty hárkov cez `workbook.xml.rels`.
 - Dátum je bunka typu `d` alebo číselná bunka, ktorej štýl má dátumový `numFmt`: vstavaný (14–22, 27–36, 45–47, 50–58, 71–81) alebo vlastný so značkou `y`, `m`, `d`, `h` či `s`. Text v úvodzovkách, znak po `\`, `_`, `*` a obsah hranatých zátvoriek sa nerátajú, okrem uplynutého času `[h]`, `[mm]`, `[ss]`. Zohľadňuje sa aj systém dátumov 1904.
@@ -315,9 +315,11 @@ s.state = {
 | `BF.chart.mount(container, {kind:'explain', shares, observedLabel}, opts)` | graf vysvetlenia; `observedLabel` je popis stĺpcov v legende, vo vysvetlení `BF.t('chart.sequence')` („v rastúcej postupnosti“). Bez neho by legenda tvrdila „pozorované v dátach“, hoci o dáta používateľa nejde |
 | `BF.chart.seriesSlots(datasets)` | pre každý dataset index 0–3 farby `--bf-chart-series-<index + 1>` a značky (kruh, štvorec, trojuholník, kosoštvorec); farba zostáva súboru aj po odškrtnutí iného |
 | `BF.verdictText(dataset)` | `{before: [string], main: string, after: [string]}`: celý záver v poradí podľa MATH.md, časť 7; návrh vety neskladá sám |
+| `BF.madText(testResult)` | pásmo MAD; pri závere `too_few` s výhradou `mad.approx` („nezhoda (orientačne, málo dát)“), pri `n = 0` pomlčka. Pásmo sa vypisuje vždy cez ňu, nie cez `BF.msg('mad', …)` |
 | `BF.exports.png(model, opts)` | stiahne graf; `model` ako pri `mount`. `opts`: `background` (`'#ffffff'`, iná farba alebo `'theme'` = pozadie návrhu), `width` 720, `height`, `scale` 3, `theme`, `element` (odkiaľ sa berú CSS premenné, predvolene `body`). Vráti Promise `{name, width, height}`, pri zlyhaní ho odmietne s `BF.Err('internal')` |
 | `BF.exports.csv(dataset)`, `.compareCsv(datasets, testId)` | stiahne súbor |
 | `BF.exports.print(datasets)` | naplní `#bf-report` (chýbajúci vytvorí) a zavolá `window.print()`; volať priamo z kliknutia |
+| `BF.exports.prepare(datasets)` | len naplní `#bf-report`, ak v ňom už správa nie je; volá ju `BF.bind.exports` pri `beforeprint` |
 | `BF.explain.growth({ratePct, steps})` | `{counts, shares, mad, orders, note}` prvých číslic postupnosti od 1; predvolene 500 členov. `note` je `null`, `'slow'` alebo `'repeating'` a k výsledku patrí text `explain.<note>`: MAD > 0,012 a rozsah pod 5 rádov je `slow`, od 5 rádov `repeating` |
 | `BF.samples` | `[{id, name:{sk,en}, about:{sk,en}, source, generated}]` |
 | `BF.sampleFile(id)`, `BF.loadSamples(block)` | len pre reláciu a testy: `{file, bytes, sheet, column}` ukážky; načítanie bloku, v stránke prebehne samo |
@@ -371,7 +373,8 @@ Rozmery sú číslo, `px`, `rem` alebo `%`. Triedy v SVG (`bf-bar`, `bf-expected
 | `.digitsTable(dataset, testId, {selectedDigit, linked, onDigit})` | celá tabuľka `digits-<test>`. Riadok má `data-flag` a `data-state` (`exact`, `linked`); s `linked: true` má tlačidlo súvisiacej číslice `data-linked="true"` |
 | `.compareTable(datasets, testId)` | celá tabuľka `compare-table` |
 | `.sizesDiffer(datasets, testId)` | či treba `compare-size-warning` (MATH.md, časť 9) |
-| `.datasetControls(dataset, s, {onSelect})` | `{select, reopen, remove}`: tlačidlá do `dataset-<n>`; `onSelect` sa zavolá aj pri už aktívnom |
+| `.datasetControls(dataset, s, {onSelect})` | `{select, reopen, remove}`: tlačidlá do `dataset-<n>`; `onSelect` sa zavolá aj pri už aktívnom. Druhý klik dvojkliku na odstránenie sa ignoruje |
+| `.isRepeat(event)` | či je klik druhým klikom dvojkliku (`detail > 1`, pri dotyku do 400 ms); klávesnica nikdy |
 | `.next(prev, state)` | kam používateľa priviesť po zmene stavu: `'import'`, `'result'`, `'rows'`, `'empty'` alebo `null` = zostať. Volá sa pri **každom** `onChange` s predošlým stavom |
 | `.focus(...kotvy)`, `.keepFocus(...kotvy)` | fokus na prvú viditeľnú kotvu; `keepFocus` len vtedy, keď prvok s fokusom zmizol |
 
@@ -380,13 +383,13 @@ Funkcie `BF.bind` sa volajú raz, nájdu si kotvy v `root` a vrátia `{update(st
 | `BF.bind` | Čo obslúži |
 |---|---|
 | `.lang(root, s)` | `lang-*`, `aria-pressed`, `BF.applyI18n(document)` |
-| `.input(root, s, {dropTarget})` | `file-input`, `drop-zone`, `paste-*`. `dropTarget` je predvolene `drop-zone`, môže byť `document.body`; počas ťahania má `data-dragging`. Súbor pustený mimo neho stránku nenahradí |
-| `.import(root, s)` | všetky `import-*` vrátane fokusu po potvrdení a zrušení. Obal poľa s popisom má `data-field` a skrýva sa celý |
+| `.input(root, s, {dropTarget})` | `file-input`, `drop-zone`, `paste-*`. `dropTarget` je predvolene `drop-zone`, môže byť `document.body`; počas ťahania má `data-dragging`. Súbor pustený mimo neho stránku nenahradí. Obslúži aj otázku pri odchode zo stránky |
+| `.import(root, s)` | všetky `import-*` vrátane fokusu po potvrdení a zrušení. Obal poľa s popisom má `data-field` a skrýva sa celý. Keď príde nový import, fokus prejde na jeho nadpis (`[data-part="import-heading"]`, inak prvok s `data-i18n="import.title"`; jeden z nich v `import-panel` musí byť). Ukážka má vybraný stĺpec a najviac 30 ďalších, nad tabuľkou je potom odsek s počtom nezobrazených |
 | `.status(root, s)` | `status`: práca, vyhodnotené, odstránené |
 | `.notices(root, s)` | `notice` a `notice-dismiss` do `[data-part="notices"]`, ktorý má v HTML `role="alert"` |
 | `.details(root, {open})` | `details-toggle` a skrytie `details-panel`; obsah panela plní návrh |
 | `.rows(root, s, {render})` | `rows-*`. Riadky idú do `[data-part="rows-list"]`, nepovinné sú `rows-title` (text `rows.title.<test>` povie, či ide o prvú číslicu, druhú alebo dvojicu) a `rows-range` (tiež `data-part`). `render(dataset, rows)` nahradí tabuľku vlastnou podobou |
-| `.exports(root, s)` | `export-png`, `export-csv`, `export-report` |
+| `.exports(root, s, {ownPrint})` | `export-png`, `export-csv`, `export-report` a správa pri Ctrl+P. `ownPrint: true` má návrh s vlastnými štýlmi `@media print` (Rukopis), Ctrl+P potom tlačí jeho stránku |
 | `.compare(root, s, {table, chart})` | `compare-*`; tabuľka ide do `[data-part="compare-table"]`, s `table: false` ju kreslí návrh. `[data-part="compare-content"]` sa pri menej než dvoch súboroch skryje. Vráti aj `toggle(dataset, n)`: zaškrtávacie pole `compare-toggle-<n>` |
 | `.explain(root, s, {chart})` | `explain-*`; rozsah a začiatok posuvníka určí HTML, `[data-part="explain-rate-value"]` je nepovinný |
 
@@ -427,9 +430,9 @@ Návrhy nemusia ukazovať všetko naraz, testy však potrebujú jednu spoločnú
 2. Každá kotva patrí jednej navigácii: Vstup, Import a Datasety k `nav-data`; Záver, Testy, Podrobnosti, Riadky a Export k `nav-result`; Porovnanie a `compare-export-csv` k `nav-compare`; Vysvetlenie k `nav-explain`.
 3. Po kliku na navigáciu je kotva viditeľná, alebo je viditeľný práve taký ovládač (záložka, zastávka, rozbaľovacie tlačidlo), ktorý ju ukáže jediným klikom. Ovládač má atribút `data-reveals` so zoznamom kotiev oddelených medzerou; `rows-*` znamená všetky s touto predponou, napr. `data-reveals="export-* details-*"`. Klik naň nikdy neskryje kotvy, ktoré už vidno.
 4. `chart-`, `digits-`, `digit-` a `bar-<test>` a hodnoty podrobností `<test>` smú navyše čakať na klik na `test-<test>`. Podrobnosti čakajú aj na `details-toggle`, ktorý má vždy `aria-expanded`. Iné kroky potrebné byť nesmú.
-5. Bez ďalšieho kliknutia sa ukáže: `import-panel` po výbere, pustení alebo vložení; `verdict` (v zábere obrazovky), `count-used` a všetky `warning-*` po potvrdení posledného importu alebo po ukážke; `rows-panel` (v zábere) po kliku na `digit-*` alebo `bar-*`.
+5. Bez ďalšieho kliknutia sa ukáže: `import-panel` po výbere, pustení alebo vložení; `verdict` (v zábere obrazovky), `count-used` a všetky `warning-*` po potvrdení posledného importu alebo po ukážke; `rows-panel` (v zábere) po kliku na `digit-*` alebo `bar-*`. Tlačidlo `import-confirm` je najviac jednu obrazovku pod začiatkom importu aj pri dlhých textoch, bunky ukážky preto majú jeden riadok a skracujú sa.
 6. Súbory sa čítajú aj vtedy, keď používateľ medzitým prejde inam. Pravidlo 5 platí pri zmene stavu, nie pri každom prekreslení: po prepnutí jazyka či stránkovaní sa pohľad nemení. Presné okamihy dá `BF.view.next`. Ukážka alebo dataset, ktorý už bol aktívny, stav nezmení, preto po kliknutí naň prejde na výsledok návrh sám.
-7. Fokus sa po akcii nesmie stratiť na `<body>`: ani po potvrdení a zrušení importu, výbere číslice, stránkovaní, zavretí riadkov a oznamu či odstránení súboru. `verdict` má preto `tabindex="-1"`.
+7. Fokus sa po akcii nesmie stratiť na `<body>`: ani po potvrdení a zrušení importu, výbere číslice, stránkovaní, zavretí riadkov a oznamu či odstránení súboru. `verdict` má preto `tabindex="-1"`. Po výbere súboru je fokus na nadpise importu.
 8. Skryté znamená `display: none`, `visibility: hidden`, `hidden` alebo mimo DOM. Posunutie mimo obrazovky alebo priehľadnosť nestačí, skrytý obsah by dostal fokus.
 
 ### Čo majú kotvy obsahovať

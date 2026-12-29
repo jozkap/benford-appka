@@ -159,6 +159,15 @@ test('strop 5 000 000 miest počíta aj prázdne miesta v riadku', async () => {
   await fails(readFirst(book(wide(306))), 'sheet_too_large');
 });
 
+test('strop 1000 hárkov: viac by zahltilo výber v importe', async () => {
+  const sheets = (count) => zipParts({ ...bookParts('<row r="1"><c r="A1"><v>5</v></c></row>'),
+    'xl/workbook.xml': `${HEAD}<workbook ${MAIN} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${
+      '<sheet name="H" sheetId="1" r:id="rId1"/>'.repeat(count)}</sheets></workbook>` });
+  assert.equal((await open(sheets(1000))).sheets.length, 1000);
+  await fails(open(sheets(1001)), 'sheet_too_large');
+  await fails(open(sheets(2_000_000)), 'sheet_too_large');
+});
+
 test('naformátované prázdne bunky nič nezaberú', async () => {
   const rows = Array.from({ length: 50000 }, (_, i) => `<row r="${i + 1}"><c r="XFD${i + 1}" s="0"/></row>`).join('');
   assert.deepEqual(await readFirst(book(rows)), []);

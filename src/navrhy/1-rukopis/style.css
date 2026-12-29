@@ -111,6 +111,9 @@ main > [data-testid="view-result"] { padding-right: 0; }
   cursor: pointer;
 }
 .contents .no { flex: 0 0 1rem; }
+.contents button:has(.gloss) { flex-wrap: wrap; row-gap: 0; }
+/* Odborný názov časti preloží laikovi drobný riadok pod ním. */
+.contents .gloss { flex: 0 0 100%; padding-left: 1.5rem; font-size: 0.875rem; font-weight: 400; font-style: italic; }
 .contents button:hover:not(:disabled) { color: var(--blue); text-decoration: underline; text-underline-offset: 0.2em; }
 .contents button[aria-current] { color: var(--ink); font-weight: 700; }
 .contents button:disabled { cursor: default; color: #8b929b; font-style: italic; }
@@ -135,6 +138,7 @@ h1 { font-weight: 400; font-size: 2.875rem; line-height: 1.12; letter-spacing: -
 .lead { margin-top: 1.25rem; font-size: 1.3125rem; line-height: 1.45; }
 
 h2 { font-weight: 700; font-size: 1.5rem; line-height: 1.25; margin-bottom: 1rem; }
+h2 + .gloss { margin: -0.9rem 0 1rem; font-style: italic; color: var(--muted); }
 h3 { font-weight: 400; font-style: italic; font-size: 1.3125rem; line-height: 1.3; margin: 2.5rem 0 0.75rem; }
 h4 { font-weight: 700; font-size: 1.0625rem; line-height: 1.35; margin: 1.75rem 0 0.4rem; }
 h2 .no, h3 .no { margin-right: 0.6em; }
@@ -223,7 +227,13 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; flex: none;
 .import { scroll-margin-top: calc(var(--head) + 0.9rem); }
 .import h3 { margin-top: 0; }
 [data-testid="import-preview"] [data-selected] { background: #dfe9f3; }
-[data-testid="import-preview"] :is(th, td) { padding-left: 0.5rem; }
+/* Jeden riadok dát je jeden riadok ukážky, inak by dlhý text odtlačil zvyšok stránky. */
+[data-testid="import-preview"] :is(th, td) { max-width: 10rem; padding-left: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-testid="import-preview"] tr > [data-selected] { max-width: 18rem; }
+[data-testid="import-preview"] tr > :is(:first-child, :last-child) { max-width: none; }
+/* Počet nezobrazených stĺpcov stojí na mieste, aj keď sa široká tabuľka posúva. */
+[data-testid="import-preview"] { width: max-content; min-width: 100%; }
+[data-testid="import-preview"] > p { position: sticky; left: 0; width: max-content; max-width: min(var(--text), 100vw - 2rem); margin-bottom: 0.6rem; font-size: 0.9375rem; font-style: italic; color: var(--muted); }
 .import-file { margin-bottom: 1.25rem; }
 .import-file span { color: var(--muted); margin-left: 0.4rem; }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
@@ -232,7 +242,7 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; flex: none;
 .import-count { margin: 1rem 0; font-weight: 700; }
 .caution, .fault { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--bf-chart-flag); }
 .fault { border-color: var(--red); color: var(--red); }
-.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
 /* ---- tabuľky: len vodorovné linky ---- */
 
@@ -251,6 +261,7 @@ th:last-child, td:last-child { padding-right: 0; }
 .data tbody > tr > * { padding-top: 0.6rem; padding-bottom: 0.6rem; overflow-wrap: anywhere; }
 .data th:first-child { width: 60%; }
 .data td:nth-child(2) { white-space: nowrap; }
+.data tbody > tr > td:last-child { overflow-wrap: normal; }
 .data [data-testid="dataset-select"] { font-size: 1.0625rem; }
 .data .active [data-testid="dataset-select"] { font-weight: 700; color: var(--ink); }
 .row-actions { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: 0.9375rem; }
@@ -405,7 +416,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
   }
   .contents { flex-direction: row; margin: 0; gap: 1.25rem; }
   .contents .wide, .contents .no { display: none; }
-  .contents button { min-width: 2.75rem; min-height: 3.5rem; align-items: center; justify-content: center; padding: 0; }
+  .contents button { min-width: 2.75rem; min-height: 3.5rem; flex-direction: column; flex-wrap: nowrap; gap: 0; align-items: center; padding: 0.9rem 0 0; }
+  .contents .gloss { flex: none; padding: 0; font-size: 0.8125rem; line-height: 1.15; }
   .status { order: 3; flex: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .langs { order: 4; margin: 0; }
   .langs button { min-width: 2.75rem; min-height: 2.75rem; }
@@ -443,7 +455,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
   .brand { order: 0; }
   .langs { order: 2; margin-right: -0.7rem; }
   .contents { order: 3; flex: 0 0 100%; gap: 0; justify-content: space-between; border-top: 1px solid var(--rule); }
-  .contents button { min-height: 2.75rem; }
+  .contents button { min-height: 2.75rem; padding-top: 0.4rem; }
+  [data-testid="import-preview"] tr > :not(:first-child, :last-child, [data-selected]) { max-width: 6rem; }
   h1 { font-size: 2.125rem; }
   .blank { width: 2.9em; }
   .lead { font-size: 1.1875rem; margin-top: 1rem; }

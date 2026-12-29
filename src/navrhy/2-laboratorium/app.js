@@ -150,26 +150,45 @@
       : el('p', {}, BF.t('excluded.none')));
   }
 
-  // Stupnica MAD v skutočnej mierke: hranice pásiem, nameraná hodnota a hodnota, ktorú by dala náhoda.
+  // Popis začína pri svojej hranici. Ak by zasiahol do ďalšej, ide o riadok nižšie než jej popis,
+  // takže čiarky k nižším riadkom cez žiadny text neprechádzajú.
+  // Počíta sa s najužšou stupnicou (280 px) a znakom širokým 7 px, na širšej je miesta len viac.
+  const SCALE_WIDTH = 280;
+  function tickRows(marks) {
+    const rows = [];
+    for (let i = marks.length - 1; i >= 0; i--) {
+      const { share, text } = marks[i];
+      const next = marks[i + 1];
+      const fits = !next || share * SCALE_WIDTH + text.length * 7 + 6 <= next.share * SCALE_WIDTH;
+      rows[i] = fits ? 0 : rows[i + 1] + 1;
+    }
+    return rows;
+  }
+
+  // Stupnica MAD v skutočnej mierke: hranice pásiem, nameraná hodnota a priemer dát podľa zákona.
   function renderGauge(dataset, testId) {
     const { mad, chi2 } = dataset.tests[testId];
     const { fmt } = BF;
     const digits = testId === 'first2' ? 4 : 3;
-    const max = mad.thresholds[2] * 1.6;
+    const max = Math.max(mad.thresholds[2] * 1.6, mad.expectedByChance * 1.1);
     const at = (x) => `${Math.min(100, (x / max) * 100)}%`;
     const empty = mad.value === null;
     const edges = [0, ...mad.thresholds, max];
+    const marks = mad.thresholds.map((x) => ({ share: x / max, text: fmt.num(x, digits) }));
+    const rows = tickRows(marks);
     fill(part('gauge'),
       el('p', { class: 'gauge-test muted' }, BF.t(`test.${testId}`)),
       el('div', {},
         el('h2', {}, BF.t('ui.size')),
         empty ? el('p', {}, BF.t('ui.noValue')) : [
           el('p', { class: 'gauge-value' },
-            el('span', { class: 'mono' }, fmt.num(mad.value, 5)), el('span', {}, BF.msg('mad', { code: mad.level }))),
-          el('div', { class: 'scale', role: 'img', 'aria-label': BF.t('ui.scale', {
+            el('span', { class: 'mono' }, fmt.num(mad.value, 5)), el('span', {}, BF.madText(dataset.tests[testId]))),
+          el('div', { class: 'scale', 'data-rows': String(Math.max(...rows) + 1), role: 'img', 'aria-label': BF.t('ui.scale', {
             limits: mad.thresholds.map((x) => fmt.num(x, digits)).join('; '), value: fmt.num(mad.value, 5) }) },
           edges.slice(1).map((edge, i) => el('span', { class: 'band', style: { left: at(edges[i]), width: `${(edge - edges[i]) / max * 100}%` } })),
-          mad.thresholds.map((x) => el('span', { class: 'tick mono', style: { left: at(x) } }, fmt.num(x, digits))),
+          marks.map(({ share, text }, i) => [
+            el('span', { class: 'tick', 'data-row': String(rows[i]), style: { left: `${share * 100}%` } }),
+            el('span', { class: 'tick-label mono', 'data-row': String(rows[i]), style: { left: `${share * 100}%` } }, text)]),
           el('span', { class: 'chance', style: { left: at(mad.expectedByChance) } }),
           el('span', { class: 'needle', 'data-off': mad.value > max ? '' : null, style: { left: at(mad.value) } })),
           el('p', { class: 'chance-note' }, el('span', { class: 'chance-key', 'aria-hidden': 'true' }),

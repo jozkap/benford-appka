@@ -77,6 +77,15 @@ test('test bez čísel má prázdne bunky, nie NaN', () => {
   assert.doesNotMatch(text, /NaN|null|undefined/);
 });
 
+test('CSV má pri málo číslach pásmo MAD s výhradou', () => {
+  const data = dataset(VALUES);                  // n = 200: dosť pre first, málo pre first2
+  const level = (id) => BF.msg('mad', { code: data.tests[id].mad.level });
+  const inResult = (id) => csvRows(data).find((r) => r[0] === BF.t(`test.${id}`) && r.length === 11)[8];
+  assert.equal(inResult('first'), level('first'));
+  assert.equal(inResult('first2'), `${level('first2')} (orientačne, málo dát)`);
+  assert.equal(compareRows([data], 'first2')[3][4], `${level('first2')} (orientačne, málo dát)`);
+});
+
 test('ukážka uvádza zdroj a či ide o vygenerované dáta', () => {
   BF.loadSamples({ files: {}, records: [{ id: 'u', name: { sk: 'U', en: 'U' }, about: { sk: '', en: '' }, source: 'World Bank, CC BY 4.0', generated: false }] });
   const rows = csvRows({ ...DATA, sampleId: 'u' });

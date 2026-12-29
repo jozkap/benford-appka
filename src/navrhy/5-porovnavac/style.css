@@ -160,6 +160,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .frame [data-selected] { background: var(--tint); }
 .frame thead [data-selected] { color: var(--act); font-weight: 700; }
 .import .frame { align-self: start; }
+[data-testid="import-preview"] > p { padding: 8px 12px 0; color: var(--muted); font-size: 13px; }
 [data-testid="import-preview"] td:last-child, [data-testid="import-preview"] th:last-child { text-align: right; border-left: 1px solid var(--line); }
 
 /* Porovnanie */
@@ -416,6 +417,11 @@ dt { color: var(--muted); font-size: 13px; line-height: 18px; }
   .explain-try { padding: 16px 12px; }
   .rate input { height: 44px; }
   .rate { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (max-width: 349px) {
+  .files thead { padding: 0 8px; }
+  .files thead th { font-size: 12px; }
+  .files thead button { gap: 1px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .button, .tool, .digits button { transition: border-color .12s, background-color .12s; }

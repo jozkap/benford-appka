@@ -18,6 +18,7 @@
 //   BF.view.next(prev, state)                čo má návrh po zmene stavu ukázať
 //   BF.view.focus(...anchors)                fokus na prvú viditeľnú kotvu
 //   BF.view.keepFocus(...anchors)            to isté, ale len keď prvok s fokusom zmizol
+//   BF.view.isRepeat(event)                  je to druhý klik dvojkliku?
 (function () {
   'use strict';
   const BF = globalThis.BF;
@@ -88,7 +89,7 @@
       item('critical', 'details.critical', fmt.num(chi2.critical, 3)),
       number('p', 'details.p', fmt.p(chi2.p) + note, chi2.p),
       number('mad', 'details.mad', fmt.num(mad.value, 5), mad.value),
-      item('level', 'details.level', BF.msg('mad', { code: mad.level }), { anchor: `level-${testId}`, code: mad.level }),
+      item('level', 'details.level', BF.madText(dataset.tests[testId]), { anchor: `level-${testId}`, code: mad.level }),
       item('thresholds', 'details.thresholds', mad.thresholds.map((x) => fmt.num(x, testId === 'first2' ? 4 : 3)).join(' | ')),
       number('mad-chance', 'details.madChance', fmt.num(mad.expectedByChance, 5), mad.expectedByChance),
     ];
@@ -145,7 +146,7 @@
       const { fmt } = BF;
       return BF.el('tr', { 'data-testid': `compare-row-${i + 1}` },
         BF.el('th', { scope: 'row' }, d.name),
-        [fmt.int(n), fmt.num(mad.value, 5), fmt.num(mad.expectedByChance, 5), BF.msg('mad', { code: mad.level }),
+        [fmt.int(n), fmt.num(mad.value, 5), fmt.num(mad.expectedByChance, 5), BF.madText(d.tests[testId]),
           fmt.num(chi2.value, 3), fmt.p(chi2.p), BF.t(`verdictShort.${verdict}`)].map((text) => BF.el('td', {}, text)));
     }));
 
@@ -178,6 +179,16 @@
     return focus(...anchors);
   }
 
+  // Druhý klik dvojkliku. Po prvom sa mohlo na to isté miesto posunúť iné tlačidlo, napríklad na odstránenie
+  // ďalšieho súboru. Klávesnica a čítačka majú detail 0; dotyk počet klikov nehlási všade, preto aj čas.
+  const DOUBLE_TAP = 400;
+  let lastTap = -Infinity;
+  function isRepeat(event) {
+    const quick = event.pointerType === 'touch' && event.timeStamp - lastTap < DOUBLE_TAP;
+    if (event.pointerType === 'touch') lastTap = event.timeStamp;
+    return event.detail > 1 || quick;
+  }
+
   function datasetControls(dataset, s, { onSelect = () => {} } = {}) {
     const { name } = dataset;
     const button = (key, onclick, label, text) => BF.el('button',
@@ -185,7 +196,8 @@
     return {
       select: button('select', async () => { await s.setActive(dataset.id); onSelect(); }, BF.t('dataset.select', { name }), name),
       reopen: button('reopen', () => s.reopen(dataset.id), BF.t('dataset.reopenNamed', { name }), BF.t('dataset.reopen')),
-      remove: button('remove', async () => {
+      remove: button('remove', async (event) => {
+        if (isRepeat(event)) return;
         await s.remove(dataset.id);
         // Tlačidlo zmizlo aj s fokusom; bez neho by čítačka a klávesnica začínali od začiatku stránky.
         keepFocus('dataset-select', 'file-input', 'nav-data');
@@ -208,6 +220,6 @@
 
   BF.view = {
     value, columnName, sample, counts, warnings, excluded, flags, stats, method,
-    digitsTable, compareTable, sizesDiffer, datasetControls, next, focus, keepFocus, cut, example,
+    digitsTable, compareTable, sizesDiffer, datasetControls, next, focus, keepFocus, isRepeat, cut, example,
   };
 })();

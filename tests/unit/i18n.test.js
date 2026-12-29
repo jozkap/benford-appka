@@ -120,16 +120,26 @@ test('zakázané formulácie sú len v stálej vete', () => {
 });
 
 test('slovenské tvary po číslovkách', () => {
-  const expected = { 0: 'hodnôt', 1: 'hodnota', 2: 'hodnoty', 4: 'hodnoty', 5: 'hodnôt', 21: 'hodnôt', 22: 'hodnôt', 101: 'hodnôt' };
-  for (const [n, word] of Object.entries(expected)) assert.equal(BF.t('count.values', { n: Number(n) }), `${n} ${word}`);
-  assert.equal(BF.t('count.values', { n: 1500 }), '1\u00a0500 hodnôt');
-  assert.equal(BF.t('count.basis', { n: 1 }), 'Záver vychádza z 1 čísla.');
-  assert.equal(BF.t('count.basis', { n: 3 }), 'Záver vychádza z 3 čísel.');
+  const expected = { 0: 'čísel', 1: 'číslo', 2: 'čísla', 4: 'čísla', 5: 'čísel', 21: 'čísel', 22: 'čísel', 101: 'čísel' };
+  for (const [n, word] of Object.entries(expected)) assert.equal(BF.t('count.numbers', { n: Number(n) }), `${n} ${word}`);
+  assert.equal(BF.t('count.numbers', { n: 1500 }), '1\u00a0500 čísel');
+  // Druhý pád: po „z“ je iný tvar už od dvojky.
+  assert.match(BF.t('import.count', { used: 1, total: 1 }), /z 1 hodnoty$/);
+  assert.match(BF.t('import.count', { used: 1, total: 3 }), /z 3 hodnôt$/);
   inLang('en', () => {
-    assert.equal(BF.t('count.values', { n: 1 }), '1 value');
-    assert.equal(BF.t('count.values', { n: 2 }), '2 values');
-    assert.equal(BF.t('count.values', { n: 0 }), '0 values');
+    assert.equal(BF.t('count.numbers', { n: 1 }), '1 number');
+    assert.equal(BF.t('count.numbers', { n: 2 }), '2 numbers');
+    assert.equal(BF.t('count.numbers', { n: 0 }), '0 numbers');
   });
+});
+
+test('pásmo MAD má pri málo číslach výhradu z MATH.md, pri n = 0 je pomlčka', () => {
+  const text = (verdict, level) => BF.madText({ verdict, mad: { level } });
+  assert.equal(text('too_few', 'nonconforming'), 'nezhoda (orientačne, málo dát)');
+  assert.equal(text('deviation', 'nonconforming'), 'nezhoda');
+  assert.equal(text('too_few', null), '–');
+  inLang('en', () => assert.equal(text('too_few', 'close'), `${BF.msg('mad', { code: 'close' })} (approximate, too few data)`));
+  for (const lang of ['sk', 'en']) assert.ok(MATH.includes(`„${BF.i18n.raw(lang, 'mad.approx')}“`), lang);
 });
 
 test('parameter sa vloží ako obyčajný text', () => {

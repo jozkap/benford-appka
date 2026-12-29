@@ -78,7 +78,6 @@
     // Import
     'import.title': ['Skontrolujte dáta', 'Check the data'],
     'import.progress': ['{index} z {total}', '{index} of {total}'],
-    'import.name': ['Súbor', 'File'],
     'import.sheet': ['Hárok', 'Sheet'],
     'import.sheetHidden': ['{name} (skrytý)', '{name} (hidden)'],
     'import.column': ['Stĺpec s číslami', 'Column with numbers'],
@@ -90,6 +89,8 @@
     'import.delimiter': ['Oddeľovač stĺpcov', 'Column separator'],
     'import.format': ['Desatinný znak', 'Decimal mark'],
     'import.preview': ['Ukážka prvých riadkov', 'Preview of the first rows'],
+    'import.columnsHidden': [
+      'Ukážka má len časť stĺpcov. Nezobrazené stĺpce: {n}.', 'The preview shows only some columns. Columns not shown: {n}.'],
     'import.row': ['Riadok', 'Row'],
     'import.value': ['Prečítané číslo', 'Number as read'],
     'import.count': [
@@ -116,17 +117,10 @@
     'dataset.reopenNamed': ['Pridať ďalší stĺpec zo súboru {name}', 'Add another column from {name}'],
     'dataset.remove': ['Odstrániť', 'Remove'],
     'dataset.removeNamed': ['Odstrániť {name}', 'Remove {name}'],
-    'dataset.empty': [
-      'Zatiaľ tu nie sú žiadne dáta. Nahrajte súbor, vložte čísla alebo skúste ukážku.',
-      'There are no data yet. Load a file, paste numbers or try a sample.'],
     'count.total': ['Všetky hodnoty', 'All values'],
     'count.used': ['Použité čísla', 'Numbers used'],
     'count.excluded': ['Vyradené hodnoty', 'Excluded values'],
-    'count.values': ['{n} {n|hodnota|hodnoty|hodnôt}', '{n} {n|value|values}'],
     'count.numbers': ['{n} {n|číslo|čísla|čísel}', '{n} {n|number|numbers}'],
-    'count.files': ['{n} {n|súbor|súbory|súborov}', '{n} {n|file|files}'],
-    'count.basis': [
-      'Záver vychádza z {n} {n|čísla|čísel|čísel}.', 'The result is based on {n} {n|number|numbers}.'],
     'excluded.title': ['Vyradené hodnoty', 'Excluded values'],
     'excluded.reason': ['Dôvod', 'Reason'],
     'excluded.count': ['Počet', 'Count'],
@@ -155,7 +149,7 @@
       'Prvé číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou.',
       "The first digits are consistent with Benford's law. The differences are small and can be explained by chance."],
     'verdict.small_deviation': [
-      'Prvé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa vysvetliť nedá ľahko.',
+      'Prvé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa dá vysvetliť len ťažko.',
       "The first digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance."],
     'verdict.inconclusive': [
       'Výsledok nie je jednoznačný. Rozdiely vyzerajú väčšie, ale pri tomto počte čísel môžu byť náhodné.',
@@ -167,7 +161,7 @@
       'Druhé číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou.',
       "The second digits are consistent with Benford's law. The differences are small and can be explained by chance."],
     'verdict.small_deviation.second': [
-      'Druhé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa vysvetliť nedá ľahko.',
+      'Druhé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa dá vysvetliť len ťažko.',
       "The second digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance."],
     'verdict.deviation.second': [
       'Druhé číslice sa od Benfordovho zákona výrazne odchyľujú. Oplatí sa pozrieť, prečo.',
@@ -176,7 +170,7 @@
       'Prvé dve číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou.',
       "The first two digits are consistent with Benford's law. The differences are small and can be explained by chance."],
     'verdict.small_deviation.first2': [
-      'Prvé dve číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa vysvetliť nedá ľahko.',
+      'Prvé dve číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa dá vysvetliť len ťažko.',
       "The first two digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance."],
     'verdict.deviation.first2': [
       'Prvé dve číslice sa od Benfordovho zákona výrazne odchyľujú. Oplatí sa pozrieť, prečo.',
@@ -211,6 +205,8 @@
     'mad.acceptable': ['prijateľná zhoda', 'acceptable conformity'],
     'mad.marginal': ['hraničná zhoda', 'marginal conformity'],
     'mad.nonconforming': ['nezhoda', 'nonconformity'],
+    // Pri závere too_few: {level} je text pásma. Skladá BF.madText.
+    'mad.approx': ['{level} (orientačne, málo dát)', '{level} (approximate, too few data)'],
 
     // MATH.md, časť 8, a upozornenia zdroja
     'warnings.title': ['Upozornenia', 'Warnings'],
@@ -334,12 +330,9 @@
     'details.thresholds': ['Hranice pásiem MAD', 'MAD category limits'],
     'details.verdict': ['Záver testu', 'Test result'],
     'details.skipped': ['Preskočené krátke čísla', 'Short numbers skipped'],
-    'details.minExpected': ['Najmenšia očakávaná početnosť', 'Smallest expected count'],
-    'details.range': ['Najmenšia a najväčšia veľkosť čísla', 'Smallest and largest magnitude'],
-    'details.spread': ['90\u00a0% čísel je v rozpätí (rády)', '90% of numbers span (orders of magnitude)'],
     'details.unreliable': ['orientačne, málo dát', 'approximate, too few data'],
     'details.significant': [
-      'Náhodou sa taký rozdiel ľahko vysvetliť nedá (p < 0,05).',
+      'Taký rozdiel sa dá náhodou vysvetliť len ťažko (p < 0,05).',
       'Chance does not easily explain a difference like this (p < 0.05).'],
     'details.notSignificant': [
       'Taký rozdiel môže byť náhodný (p ≥ 0,05).', 'A difference like this may be due to chance (p ≥ 0.05).'],
@@ -435,8 +428,8 @@
       'Naraz sa dajú porovnať najviac 4 súbory. Najprv jeden zrušte.',
       'You can compare up to 4 files at once. Deselect one first.'],
     'compare.size': [
-      'Súbory majú rôzny počet čísel. Menší súbor máva vyššie MAD aj náhodou.',
-      'The files differ in size. A smaller file tends to have a higher MAD by chance alone.'],
+      'Súbory majú rôzny počet čísel. Menší súbor máva vyššie MAD aj náhodou a χ² pri rovnakej odchýlke rastie s počtom čísel.',
+      'The files differ in size. A smaller file tends to have a higher MAD by chance alone, and for the same deviation χ² grows with the number of values.'],
     'compare.scope': [
       'Každý súbor sa porovnáva so zákonom. Či sa súbory líšia medzi sebou, appka netestuje.',
       'Each file is compared with the law. The app does not test whether the files differ from each other.'],
@@ -480,7 +473,6 @@
     'report.title': [
       'Správa o vyhodnotení podľa Benfordovho zákona', "Report on the Benford's law analysis"],
     'report.date': ['Dátum: {date}', 'Date: {date}'],
-    'report.data': ['Dáta', 'Data'],
 
     // Vysvetlenie zákona
     'explain.title': ['Prečo je jednotka najčastejšia', 'Why 1 is the most common first digit'],
@@ -582,6 +574,12 @@
     }
     const text = BF.t(key, values);
     return group === 'error' && values.name ? BF.t('error.named', { name: values.name, text }) : text;
+  };
+
+  // Pásmo MAD jedného testu. MATH.md, časť 6: pod minimom len s výhradou, pri n = 0 pomlčka.
+  BF.madText = function madText({ verdict, mad }) {
+    const level = BF.msg('mad', { code: mad.level });
+    return verdict === 'too_few' && mad.level ? BF.t('mad.approx', { level }) : level;
   };
 
   // MATH.md, časť 7: vhodnosť pred záverom, potom záver, spor testov, lokálna odchýlka a stála veta.

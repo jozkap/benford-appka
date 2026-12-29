@@ -115,6 +115,7 @@ test('font zo style.css sa vloží ako data:, komentár a data: ostanú', (t) =>
   const font = Buffer.from([0, 1, 2, 250]);
   const p = project(t, {
     [`${S}/fonts/a.woff2`]: font,
+    [`${S}/fonts/LICENSE`]: 'OFL',
     [`${S}/style.css`]: "/* OFL https://example.org url(x) */ @font-face { src: url('fonts/a.woff2') format('woff2') } " +
       'a { background: url("data:image/svg+xml,(%23)") }',
   });
@@ -123,6 +124,36 @@ test('font zo style.css sa vloží ako data:, komentár a data: ostanú', (t) =>
   assert.ok(html.includes(`url("data:font/woff2;base64,${font.toString('base64')}") format('woff2')`));
   assert.ok(html.includes('/* OFL https://example.org url(x) */'));
   assert.ok(html.includes('url("data:image/svg+xml,(%23)")'));
+});
+
+test('licencie písiem sú v HTML ako komentár, ktorý pomlčky v texte neukončia', (t) => {
+  const p = project(t, {
+    [`${S}/fonts/a.woff2`]: 'x',
+    [`${S}/fonts/OFL-B.txt`]: 'Copyright B\n-----------\nPERMISSION --> <b>x</b> --!> koniec -',
+    [`${S}/fonts/LICENSE`]: 'Copyright A\r\nSIL OFL 1.1',
+  });
+  assert.equal(p.run('--only=4-spis').code, 0);
+  const html = p.read(PAGE);
+  assert.ok(html.includes('<!--\nLicencia písma, LICENSE\n\nCopyright A\nSIL OFL 1.1\n-->'));
+  assert.ok(html.includes('Copyright B\n===========\nPERMISSION ==> <b>x</b> ==!> koniec -\n-->\n<style>'));
+  assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g, ''), /Copyright|PERMISSION|koniec/);
+});
+
+test('písmo bez licencie build zastaví', (t) => {
+  failsWith(t, { [`${S}/fonts/a.woff2`]: 'x' }, /chýba licencia písma/);
+});
+
+test('každý návrh s písmom má vo výsledku celé znenie licencie', () => {
+  for (const id of build.DESIGNS) {
+    const fonts = path.join(ROOT, 'src/navrhy', id, 'fonts');
+    if (!fs.existsSync(fonts)) continue;
+    const html = build.compose(ROOT, { src: `src/navrhy/${id}`, out: `navrhy/${id}.html` });
+    for (const name of fs.readdirSync(fonts).filter((x) => !x.endsWith('.woff2'))) {
+      const lines = fs.readFileSync(path.join(fonts, name), 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter((x) => x.trim() && !x.includes('--'));
+      assert.ok(lines.length > 20, name);
+      for (const line of lines) assert.ok(html.includes(line.trimEnd()), `${id}, ${name}: ${line}`);
+    }
+  }
 });
 
 test('ukážky: súbor sa vloží raz a text nemôže ukončiť skript', (t) => {

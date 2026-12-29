@@ -14,6 +14,8 @@
       'ui.nav.discussion': 'Diskusia',
       'ui.nav.compare': 'Porovnanie',
       'ui.nav.appendix': 'Dodatok',
+      'ui.gloss.abstract': 'výsledok',
+      'ui.gloss.appendix': 'vysvetlenie',
       'ui.heading.before': 'Riadia sa dáta ',
       'ui.heading.name': '„{name}“',
       'ui.heading.after': ' Benfordovým zákonom?',
@@ -34,6 +36,7 @@
       'ui.outline.results': 'Prvá číslica, druhá číslica a prvé dve číslice. Každá časť má graf, tabuľku a riadky z vašich dát.',
       'ui.outline.discussion': 'Čo z výsledku vyplýva a čo nie.',
 
+      'ui.abstract.gloss': 'Výsledok v skratke',
       'ui.abstract.note': 'Počty hodnôt a upozornenia',
 
       'ui.methods.data': 'Vyhodnotené dáta majú {total} {total|hodnotu|hodnoty|hodnôt}. Do výpočtu {used|vošlo|vošli|vošlo} {used} {used|číslo|čísla|čísel}.',
@@ -55,7 +58,7 @@
       'ui.note.first2': 'Dvojíc je 90, preto tento test potrebuje najviac čísel. Môže však ukázať aj odchýlku, ktorú prvá číslica skryje.',
       'ui.details.lead': 'Všetky testové hodnoty, vzorce, metodika a obmedzenia.',
 
-      'ui.discussion.range': 'Najmenšie a najväčšie číslo sú od seba {orders} rádu, prostredných 90\u00a0% čísel zaberá {spread} rádu. Zákon zvyčajne potrebuje rozsah cez viac rádov.',
+      'ui.discussion.range': 'Najmenšia a najväčšia veľkosť čísla (bez znamienka) sú od seba {orders} rádu, prostredných 90\u00a0% čísel zaberá {spread} rádu. Zákon zvyčajne potrebuje rozsah cez viac rádov.',
       'ui.discussion.flags': 'Nápadné číslice podľa testov: {list}.',
       'ui.discussion.flagsItem': '{test} – {digits}',
       'ui.discussion.none': 'žiadna',
@@ -80,6 +83,8 @@
       'ui.nav.discussion': 'Discussion',
       'ui.nav.compare': 'Comparison',
       'ui.nav.appendix': 'Appendix',
+      'ui.gloss.abstract': 'result',
+      'ui.gloss.appendix': 'explanation',
       'ui.heading.before': 'Do the data ',
       'ui.heading.name': '“{name}”',
       'ui.heading.after': ' follow Benford’s law?',
@@ -100,6 +105,7 @@
       'ui.outline.results': 'First digit, second digit and first two digits. Each part has a chart, a table and rows from your data.',
       'ui.outline.discussion': 'What follows from the result and what does not.',
 
+      'ui.abstract.gloss': 'The result in brief',
       'ui.abstract.note': 'Counts of values and warnings',
 
       'ui.methods.data': 'The analysed data have {total} {total|value|values}. The calculation uses {used} {used|number|numbers}.',
@@ -121,7 +127,7 @@
       'ui.note.first2': 'There are 90 pairs, so this test needs the most numbers. It can, however, show a deviation that the first digit hides.',
       'ui.details.lead': 'All test values, formulas, the method and its limitations.',
 
-      'ui.discussion.range': 'The smallest and the largest number are {orders} orders of magnitude apart; the middle 90% of the numbers span {spread} orders. The law usually needs a range over several orders of magnitude.',
+      'ui.discussion.range': 'The smallest and the largest magnitude (ignoring the sign) are {orders} orders of magnitude apart; the middle 90% of the numbers span {spread} orders. The law usually needs a range over several orders of magnitude.',
       'ui.discussion.flags': 'Notable digits by test: {list}.',
       'ui.discussion.flagsItem': '{test} – {digits}',
       'ui.discussion.none': 'none',

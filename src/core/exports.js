@@ -3,6 +3,7 @@
 //   await BF.exports.png(model, opts)        ten istý model ako BF.chart.mount
 //   BF.exports.csv(dataset)
 //   BF.exports.compareCsv(datasets, testId)
+//   BF.exports.prepare(datasets)             len naplní #bf-report, napríklad pred tlačou cez Ctrl+P
 //   BF.exports.print(datasets)               naplní #bf-report a otvorí tlač
 //
 // Čísla v CSV sú nezaokrúhlené a zapísané podľa jazyka appky.
@@ -162,7 +163,7 @@
         BF.t('details.critical'), BF.t('details.p'), BF.t('column.mad'), BF.t('column.level'),
         BF.t('details.madChance'), BF.t('details.skipped')],
       ...tests.map((t) => [BF.t(`test.${t.id}`), shortVerdict(t.verdict), t.n, t.chi2.value, t.chi2.df,
-        t.chi2.critical, t.chi2.p, t.mad.value, BF.msg('mad', { code: t.mad.level }), t.mad.expectedByChance, t.skipped]),
+        t.chi2.critical, t.chi2.p, t.mad.value, BF.madText(t), t.mad.expectedByChance, t.skipped]),
       [],
       [BF.t('test.label'), BF.t('table.digit'), BF.t('table.count'), percent('table.observed'),
         percent('table.expected'), pointsHeader(), BF.t('table.z'), BF.t('table.p'), BF.t('table.flag')],
@@ -188,7 +189,7 @@
         BF.t('column.chi2'), BF.t('details.df'), BF.t('column.p'), BF.t('column.verdict')],
       ...datasets.map((d) => {
         const { n, mad, chi2, verdict } = d.tests[testId];
-        return [d.name, n, mad.value, mad.expectedByChance, BF.msg('mad', { code: mad.level }), chi2.value, chi2.df,
+        return [d.name, n, mad.value, mad.expectedByChance, BF.madText(d.tests[testId]), chi2.value, chi2.df,
           chi2.p, shortVerdict(verdict)];
       }),
       [],
@@ -312,7 +313,7 @@
         facts([
           [BF.t('details.p'), `${fmt.p(chi2.p)}${unreliable}`],
           [BF.t('column.mad'), fmt.num(mad.value, 5)],
-          [BF.t('details.level'), BF.msg('mad', { code: mad.level })],
+          [BF.t('details.level'), BF.madText(test)],
           [BF.t('details.thresholds'), mad.thresholds.map((x) => fmt.num(x, id === 'first2' ? 4 : 3)).join(' | ')],
           [BF.t('details.madChance'), fmt.num(mad.expectedByChance, 5)]])),
       svg,
@@ -363,7 +364,17 @@
 
   let cleanup = null;
 
+  // Naplní správu. Hotovú (z tlačidla) nechá: prehliadač hlási beforeprint aj pri window.print().
+  function prepare(datasets) {
+    if (!cleanup) fillReport(datasets);
+  }
+
   function print(datasets) {
+    fillReport(datasets);
+    window.print();
+  }
+
+  function fillReport(datasets) {
     if (!Array.isArray(datasets) || !datasets.length) throw new TypeError('Správa potrebuje aspoň jeden dataset');
     cleanup?.();
     let report = document.getElementById('bf-report');
@@ -387,7 +398,7 @@
     document.title = `${BF.t('report.title')} – ${datasets.map((d) => d.name).join(', ')}`;
     const own = document.title;            // prehliadač medzery v názve upraví
     // Správa zostane, kým používateľ znova niečo neurobí v stránke: na mobile sa tlač pripravuje ešte
-    // po udalosti afterprint. Neskoršie Ctrl+P potom vytlačí samotnú appku, nie starú správu.
+    // po udalosti afterprint. Neskoršie Ctrl+P tak nevytlačí starú správu.
     const events = ['pointerdown', 'keydown'];
     const restoreTitle = () => { if (document.title === own) document.title = title; };
     cleanup = () => {
@@ -399,10 +410,9 @@
     };
     const done = () => cleanup?.();
     window.addEventListener('afterprint', restoreTitle);
-    window.print();
     for (const name of events) window.addEventListener(name, done, true);
   }
 
   // Ostatné funkcie sú pre testy.
-  BF.exports = { png, csv, compareCsv, print, toCsv, csvRows, compareRows, fileName };
+  BF.exports = { png, csv, compareCsv, prepare, print, toCsv, csvRows, compareRows, fileName };
 })();

@@ -13,6 +13,7 @@
   const DELIMITERS = [';', ',', '\t', '|', 'space', 'none'];
   const FORMATS = ['comma', 'dot'];
   const TEST_IDS = ['first', 'second', 'first2'];
+  const PREVIEW_COLUMNS = 30;            // toľko ďalších stĺpcov ukáže import okrem vybraného
 
   function find(root, name) {
     const node = root.querySelector(`[data-testid="${name}"]`);
@@ -83,31 +84,60 @@
       if (inside(event)) s.addFiles(event.dataTransfer.files);
     });
     const text = find(root, 'paste-input');
-    on(find(root, 'paste-submit'), 'click', () => s.addText(text.value));
+    let adding = null;                 // text, ktorý sa práve pridáva
+    on(find(root, 'paste-submit'), 'click', async (event) => {
+      const { value } = text;
+      if (BF.view.isRepeat(event) || value === adding) return;
+      adding = value;
+      try { await s.addText(value); } finally { adding = null; }
+    });
+    // Odchod zo stránky dáta stratí. Ukážka sa dá otvoriť znova, na tú sa prehliadač nepýta.
+    on(window, 'beforeunload', (event) => {
+      if (!s.state.pending.length && s.state.datasets.every((d) => d.sampleId)) return;
+      event.preventDefault();
+      event.returnValue = true;        // starší Chrome a Safari
+    });
     return { update() {} };
   }
 
   // ---- import ----
 
   // Tabuľka prvých riadkov; vybraný stĺpec má data-selected, posledný stĺpec je prečítané číslo.
+  // Pri mnohých stĺpcoch ukáže vybraný a prvých 30 ďalších a povie, koľko ich chýba.
   function previewTable({ columns, preview, selection }) {
     const chosen = (i) => (columns[i].index === selection.column ? '' : null);
-    return BF.el('table', {},
+    let others = 0;
+    const visible = [...columns.keys()].filter((i) => chosen(i) === '' || others++ < PREVIEW_COLUMNS);
+    const hidden = columns.length - visible.length;
+    return [hidden ? BF.el('p', {}, BF.t('import.columnsHidden', { n: hidden })) : null, BF.el('table', {},
       BF.el('caption', {}, BF.t('import.preview')),
       BF.el('thead', {}, BF.el('tr', {},
         BF.el('th', { scope: 'col' }, BF.t('import.row')),
-        columns.map((c, i) => BF.el('th', { scope: 'col', 'data-selected': chosen(i) }, c.letter)),
+        visible.map((i) => BF.el('th', { scope: 'col', 'data-selected': chosen(i) }, columns[i].letter)),
         BF.el('th', { scope: 'col' }, BF.t('import.value')))),
       BF.el('tbody', {}, preview.map((line) => BF.el('tr', {},
         BF.el('th', { scope: 'row' }, String(line.row)),
-        line.cells.map((cell, i) => BF.el('td', { 'data-selected': chosen(i) }, BF.fmt.cell(cell))),
-        BF.el('td', {}, line.reason ? BF.msg('reason', { code: line.reason }) : line.value === null ? '' : BF.fmt.num(line.value))))));
+        visible.map((i) => BF.el('td', { 'data-selected': chosen(i) }, BF.fmt.cell(line.cells[i]))),
+        BF.el('td', {}, line.reason ? BF.msg('reason', { code: line.reason }) : line.value === null ? '' : BF.fmt.num(line.value))))))];
   }
 
   // Stĺpce s rovnakým názvom rozlíši písmeno, ktoré majú aj v Exceli a v hlavičke ukážky.
-  function columnLabel({ index, label, letter }, columns) {
-    if (label && columns.some((c) => c.index !== index && c.label === label)) return BF.t('import.columnRepeated', { name: label, letter });
-    return BF.view.columnName({ columnLabel: label, columnLetter: letter });
+  function columnOptions(columns) {
+    const times = new Map();
+    for (const { label } of columns) times.set(label, (times.get(label) || 0) + 1);
+    return columns.map(({ index, label, letter, numericCount }) => [String(index), BF.t('import.columnOption', {
+      label: label && times.get(label) > 1 ? BF.t('import.columnRepeated', { name: label, letter })
+        : BF.view.columnName({ columnLabel: label, columnLetter: letter }),
+      n: numericCount,
+    })]);
+  }
+
+  // Nadpis importu; návrh mu nemusí nič pridávať, stačí data-i18n="import.title".
+  function importHeading(panel) {
+    const heading = part(panel, 'import-heading') || panel.querySelector('[data-i18n="import.title"]');
+    if (!heading) throw new Error('V import-panel chýba nadpis s data-i18n="import.title"');
+    if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+    return heading;
   }
 
   function importPanel(root, s) {
@@ -115,13 +145,15 @@
     const at = anchors(root, 'import', ['name', 'progress', 'sheet', 'column', 'header', 'delimiter', 'format',
       'preview', 'count', 'warning', 'error', 'confirm', 'cancel']);
     const field = (node) => node.closest('[data-field]') || node;
+    const heading = importHeading(panel);
     on(at.sheet, 'change', () => s.updatePending({ sheet: Number(at.sheet.value) }));
     on(at.column, 'change', () => s.updatePending({ column: Number(at.column.value) }));
     on(at.header, 'change', () => s.updatePending({ header: at.header.checked }));
     on(at.delimiter, 'change', () => s.updatePending({ delimiter: at.delimiter.value }));
     on(at.format, 'change', () => s.updatePending({ numberFormat: at.format.value }));
-    on(at.confirm, 'click', async () => { await s.confirmPending(); BF.view.keepFocus('verdict', 'nav-result'); });
-    on(at.cancel, 'click', async () => { await s.cancelPending(); BF.view.keepFocus('file-input', 'nav-data'); });
+    // Dvojklik by potvrdil alebo zrušil aj ďalší súbor, ktorý sa medzitým ukázal.
+    on(at.confirm, 'click', async (event) => { if (BF.view.isRepeat(event)) return; await s.confirmPending(); BF.view.keepFocus('verdict', 'nav-result'); });
+    on(at.cancel, 'click', async (event) => { if (BF.view.isRepeat(event)) return; await s.cancelPending(); BF.view.keepFocus('file-input', 'nav-data'); });
 
     let shown = null;          // {source, lang}
     return {
@@ -134,15 +166,23 @@
         // Kým sa zmena prepočítava, ovládače držia to, čo používateľ zvolil; starý stav by mu voľbu vrátil.
         const waiting = Boolean(state.busy) && shown !== null && shown.source.id === source.id;
         const { sheet, column, header, delimiter, numberFormat } = source.selection;
-        const pick = (select, list, value) => options(select, list, waiting ? select.value : String(value));
-        pick(at.sheet, source.sheets.map((x, i) => [String(i), x.hidden ? BF.t('import.sheetHidden', { name: x.name }) : x.name]), sheet);
-        pick(at.column, source.columns.map((c) => [String(c.index),
-          BF.t('import.columnOption', { label: columnLabel(c, source.columns), n: c.numericCount })]), column ?? '');
-        pick(at.delimiter, DELIMITERS.map((x) => [x, BF.t(`delimiter.${x}`)]), delimiter ?? '');
-        pick(at.format, FORMATS.map((x) => [x, BF.t(`format.${x}`)]), numberFormat);
+        const changed = !shown || shown.source !== source || shown.lang !== state.lang;
+        const arrived = !shown || shown.source.id !== source.id;
+        // Zoznam sa skladá len po zmene zdroja alebo jazyka (stĺpcov môžu byť tisíce), hodnota sa vracia vždy.
+        const pick = (select, list, value) => {
+          const wanted = waiting ? select.value : String(value);
+          if (changed) options(select, list(), wanted);
+          else if (select.value !== wanted) select.value = wanted;
+        };
+        pick(at.sheet, () => source.sheets.map((x, i) => [String(i), x.hidden ? BF.t('import.sheetHidden', { name: x.name }) : x.name]), sheet);
+        pick(at.column, () => columnOptions(source.columns), column ?? '');
+        pick(at.delimiter, () => DELIMITERS.map((x) => [x, BF.t(`delimiter.${x}`)]), delimiter ?? '');
+        pick(at.format, () => FORMATS.map((x) => [x, BF.t(`format.${x}`)]), numberFormat);
         if (!waiting) at.header.checked = header;
 
-        if (shown && shown.source === source && shown.lang === state.lang) return;
+        // Až po vykreslení: pohľad s importom ukáže návrh, ktorý beží po tejto funkcii.
+        if (arrived) queueMicrotask(() => heading.focus({ preventScroll: true }));
+        if (!changed) return;
         shown = { source, lang: state.lang };
         BF.fill(at.name, source.name);
         field(at.sheet).hidden = source.sheets.length < 2;
@@ -288,7 +328,9 @@
 
   // ---- export ----
 
-  function exportButtons(root, s) {
+  // ownPrint: návrh má vlastné štýly @media print a Ctrl+P má tlačiť jeho stránku, nie správu.
+  function exportButtons(root, s, { ownPrint = false } = {}) {
+    if (!ownPrint) on(window, 'beforeprint', () => { if (active()) BF.exports.prepare([active()]); });
     const at = anchors(root, 'export', ['png', 'csv', 'report']);
     const active = () => s.state.datasets.find((d) => d.id === s.state.activeId);
     on(at.png, 'click', () => BF.exports.png({ kind: 'digits', dataset: active(), testId: s.state.testId })

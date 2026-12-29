@@ -97,6 +97,7 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var
 .lang button:last-child { border-radius: 0 3px 3px 0; margin-left: -1px; }
 .lang [aria-pressed="true"] { background: var(--ink); }
 .notices { flex: 0 0 100%; max-height: 45vh; overflow: auto; }
+.notices button { flex: none; white-space: nowrap; }
 .notices > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 6px; padding: 8px 12px;
   background: #3A2220; border-left: 4px solid var(--flag); }
 
@@ -156,7 +157,10 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var
 .import-set { display: grid; gap: 12px; align-content: start; }
 .check { display: flex; align-items: center; gap: 10px; }
 .import-count { font-size: 17px; font-weight: 700; }
-.import .frame { margin: 10px 0 14px; }
+.import .actions { margin: 12px 0; }
+/* Počet nezobrazených stĺpcov stojí na mieste, aj keď sa široká tabuľka posúva. */
+[data-testid="import-preview"] { width: max-content; min-width: 100%; }
+[data-testid="import-preview"] > p { position: sticky; left: 0; width: max-content; max-width: min(480px, 100vw - 24px); padding: 8px 10px; font-size: 13px; color: var(--muted); }
 .import .actions button { min-height: 44px; padding: 8px 22px; }
 
 /* tabuľky */
@@ -165,6 +169,10 @@ th, td { padding: 5px 10px; text-align: left; vertical-align: top; overflow-wrap
 .frame > div > table th, .frame > div > table td, .frame > table tbody tr { border-bottom: 1px solid var(--line); }
 thead th { font-weight: 400; color: var(--muted); font-size: 13px; }
 .import table td, .import table tbody th, .rows td, .rows tbody th { font-family: var(--mono); font-weight: 400; font-size: 13px; max-width: 280px; overflow-wrap: break-word; }
+/* Jeden riadok dát je jeden riadok ukážky, inak by dlhý text odtlačil zvyšok stránky. */
+.import table :is(th, td) { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import table [data-selected][data-selected] { max-width: 260px; }
+.import table tr > :last-child, .import table tr > :first-child { max-width: none; }
 .import tbody th, .rows tbody th { color: var(--muted); }
 .import [data-selected] { background: #403721; color: var(--ink); }
 .import table td:last-child { color: var(--ink); font-weight: 700; white-space: nowrap; }
@@ -200,10 +208,15 @@ thead th { font-weight: 400; color: var(--muted); font-size: 13px; }
 .band:nth-child(2) { background: #32444F; }
 .band:nth-child(3) { background: #465C68; }
 .band:nth-child(4) { background: #5F7884; border: 0; }
-.tick { position: absolute; top: 39px; transform: translateX(-50%); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-/* Druhá a tretia hranica sú blízko seba, popisy sa preto rozostúpia. */
-.tick:nth-of-type(6) { transform: translateX(-70%); }
-.tick:nth-of-type(7) { transform: translateX(-26%); }
+/* Popisy hraníc: riadok určuje tickRows() v app.js, k nižšiemu vedie od hranice čiarka. */
+.scale[data-rows="2"] { height: 74px; }
+.scale[data-rows="3"] { height: 88px; }
+.tick { position: absolute; top: 36px; width: 1px; height: 14px; margin-left: -1.5px; background: var(--edge); }
+.tick[data-row="1"] { height: 28px; }
+.tick[data-row="2"] { height: 42px; }
+.tick-label { position: absolute; top: 39px; margin-left: 2px; font-size: 11.5px; line-height: 14px; color: var(--muted); white-space: nowrap; }
+.tick-label[data-row="1"] { top: 53px; }
+.tick-label[data-row="2"] { top: 67px; }
 .needle { position: absolute; top: 2px; height: 34px; width: 3px; margin-left: -1.5px; background: var(--observed); }
 .needle::before { content: ""; position: absolute; left: -5px; top: 0; border: 6.5px solid transparent; border-top: 9px solid var(--observed); border-bottom: 0; }
 .needle[data-off]::before { left: -9px; top: 16px; border: 7px solid transparent; border-left: 10px solid var(--observed); border-right: 0; }
@@ -237,6 +250,8 @@ thead th { font-weight: 400; color: var(--muted); font-size: 13px; }
 .chart-panel .screen, .compare-view .screen, .explain-view .screen { padding: 12px 12px 8px; }
 
 /* tabuľka číslic */
+/* Vizuálne skrytý stĺpec má zostať v ráme, inak na úzkej obrazovke rozšíri stránku. */
+.table-panel .frame { position: relative; }
 .table-panel table { font-size: 13.5px; height: 100%; }
 .table-panel tbody th, .table-panel td { vertical-align: middle; }
 .table-panel tr[data-flag] button::after { content: ""; display: inline-block; width: 8px; height: 7px; margin: 0 -11px 1px 3px; background: var(--flag); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
@@ -414,6 +429,9 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
   .nav button { flex: 1 1 auto; min-height: 46px; padding: 3px 4px 0; font-size: 13.5px; }
   .status { order: 2; flex: 0 0 100%; text-align: left; line-height: 24px; min-height: 24px; }
   .notices { order: 3; }
+  .notices > div { flex-wrap: wrap; justify-content: flex-end; gap: 6px 14px; }
+  .notices p { flex: 1 1 100%; }
+  .import table :is(th, td) { max-width: 100px; }
   .face { padding: 0 0 20px; }
   .panel { padding: 14px 12px; }
   button, select, .datasets .actions button, .switch select, .samples button, .datasets [data-testid="dataset-select"] { min-height: 44px; }
@@ -441,6 +459,11 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
   .flags button { padding-block: 9px; }
   .explain-set h2 { font-size: 21px; }
   input[type="range"] { height: 44px; }
+}
+
+@media (max-width: 360px) {
+  .brand h1 { white-space: nowrap; }
+  .brand span { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
