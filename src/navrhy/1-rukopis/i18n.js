@@ -19,25 +19,13 @@
       'ui.heading.before': 'Riadia sa dáta ',
       'ui.heading.name': '„{name}“',
       'ui.heading.after': ' Benfordovým zákonom?',
-      'ui.lead': 'Nahrajte stĺpec čísel a tento článok sa z neho dopíše: záver jednou vetou, postup, tri grafy s tabuľkami a diskusia.',
       'ui.byline': '{where}{sheet}, {n} {n|číslo|čísla|čísel}, {date}',
       'ui.where.label': 'Stĺpec „{label}“',
       'ui.where.letter': 'Stĺpec {letter}',
       'ui.where.sheet': ', hárok „{sheet}“',
 
       'ui.data.caption': 'Vyhodnotené dáta',
-      'ui.data.add': 'Pridať ďalšie dáta',
       'ui.data.shown': 'Opisuje ich tento článok',
-
-      'ui.outline.label': 'Čo sa dopíše z dát',
-      'ui.outline.lead': 'Tieto časti sa napíšu, keď vložíte dáta.',
-      'ui.outline.abstract': 'Zodpovedajú prvé číslice zákonu? Odpoveď jednou vetou a počet čísel, z ktorých vychádza.',
-      'ui.outline.methods': 'Ktoré hodnoty sa použili, ktoré vypadli a prečo, a podľa akých vzorcov sa počítalo.',
-      'ui.outline.results': 'Prvá číslica, druhá číslica a prvé dve číslice. Každá časť má graf, tabuľku a riadky z vašich dát.',
-      'ui.outline.discussion': 'Čo z výsledku vyplýva a čo nie.',
-
-      'ui.abstract.gloss': 'Výsledok v skratke',
-      'ui.abstract.note': 'Počty hodnôt a upozornenia',
 
       'ui.methods.data': 'Vyhodnotené dáta majú {total} {total|hodnotu|hodnoty|hodnôt}. Do výpočtu {used|vošlo|vošli|vošlo} {used} {used|číslo|čísla|čísel}.',
       'ui.methods.excluded': 'Vyradené hodnoty a dôvody uvádza tabuľka {tab}.',
@@ -53,10 +41,7 @@
       'ui.figure': 'Obrázok {n}.',
       'ui.table': 'Tabuľka {n}.',
       'ui.figure.digits': '{test}: stĺpce sú podiely pozorované v dátach, čiarky podiely očakávané podľa zákona.',
-      'ui.figure.compare': 'Podiely v zvolených súboroch. Plocha v pozadí je očakávané rozdelenie.',
-      'ui.figure.explain': 'Podiely prvých číslic v postupnosti, ktorá rastie zvoleným tempom.',
       'ui.note.first2': 'Dvojíc je 90, preto tento test potrebuje najviac čísel. Môže však ukázať aj odchýlku, ktorú prvá číslica skryje.',
-      'ui.details.lead': 'Všetky testové hodnoty, vzorce, metodika a obmedzenia.',
 
       'ui.discussion.range': 'Najmenšia a najväčšia veľkosť čísla (bez znamienka) sú od seba {orders} rádu, prostredných 90\u00a0% čísel zaberá {spread} rádu. Zákon zvyčajne potrebuje rozsah cez viac rádov.',
       'ui.discussion.flags': 'Nápadné číslice podľa testov: {list}.',
@@ -88,25 +73,13 @@
       'ui.heading.before': 'Do the data ',
       'ui.heading.name': '“{name}”',
       'ui.heading.after': ' follow Benford’s law?',
-      'ui.lead': 'Load a column of numbers and this article writes itself from it: a one-sentence result, the method, three charts with tables and a discussion.',
       'ui.byline': '{where}{sheet}, {n} {n|number|numbers}, {date}',
       'ui.where.label': 'Column “{label}”',
       'ui.where.letter': 'Column {letter}',
       'ui.where.sheet': ', sheet “{sheet}”',
 
       'ui.data.caption': 'Data analysed',
-      'ui.data.add': 'Add more data',
       'ui.data.shown': 'Described in this article',
-
-      'ui.outline.label': 'What will be written from the data',
-      'ui.outline.lead': 'These parts are written once you add data.',
-      'ui.outline.abstract': 'Do the first digits agree with the law? A one-sentence answer and how many numbers it is based on.',
-      'ui.outline.methods': 'Which values were used, which were left out and why, and the formulas behind the results.',
-      'ui.outline.results': 'First digit, second digit and first two digits. Each part has a chart, a table and rows from your data.',
-      'ui.outline.discussion': 'What follows from the result and what does not.',
-
-      'ui.abstract.gloss': 'The result in brief',
-      'ui.abstract.note': 'Counts of values and warnings',
 
       'ui.methods.data': 'The analysed data have {total} {total|value|values}. The calculation uses {used} {used|number|numbers}.',
       'ui.methods.excluded': 'The excluded values and the reasons are listed in Table {tab}.',
@@ -122,10 +95,7 @@
       'ui.figure': 'Figure {n}.',
       'ui.table': 'Table {n}.',
       'ui.figure.digits': '{test}: bars are the shares observed in the data, marks are the shares expected by the law.',
-      'ui.figure.compare': 'Shares in the selected files. The area in the background is the expected distribution.',
-      'ui.figure.explain': 'Shares of first digits in a sequence growing at the chosen rate.',
       'ui.note.first2': 'There are 90 pairs, so this test needs the most numbers. It can, however, show a deviation that the first digit hides.',
-      'ui.details.lead': 'All test values, formulas, the method and its limitations.',
 
       'ui.discussion.range': 'The smallest and the largest magnitude (ignoring the sign) are {orders} orders of magnitude apart; the middle 90% of the numbers span {spread} orders. The law usually needs a range over several orders of magnitude.',
       'ui.discussion.flags': 'Notable digits by test: {list}.',

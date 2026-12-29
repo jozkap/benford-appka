@@ -13,11 +13,13 @@
 
   const s = BF.createSession({ onChange: render });
   // Tabuľka súborov je zároveň tabuľkou porovnania, preto ju kreslí návrh.
-  const compare = bind.compare(document, s, { table: false, chart: { get height() { return phone.matches ? null : 214; } } });
+  const compare = bind.compare(document, s, { table: false, chart: { get height() { return phone.matches ? null : 260; } } });
+  const details = bind.details(document, s);
   const parts = [
+    bind.intro(document, s, { chart: { get height() { return phone.matches ? null : 220; } } }), bind.samples(document, s),
     bind.lang(document, s), bind.status(document, s), bind.notices(document, s),
     bind.input(document, s, { dropTarget: document.body }), bind.import(document, s), bind.rows(document, s),
-    bind.details(document), bind.exports(document, s), compare, bind.explain(document, s, { chart: { height: 280 } }),
+    details, bind.exports(document, s), compare, bind.explain(document, s, { chart: { height: 280 } }),
   ];
 
   let prev = s.state;
@@ -26,7 +28,7 @@
   let detail = false;         // je otvorený bočný panel?
   let batch = false;          // hromadné pridávanie nechá používateľa pri tabuľke
   let sort = null;            // {key, dir}
-  const open = { paste: false, samples: false };
+  let opener = null;          // kotva číslice, ktorá otvorila riadky; tam sa po zavretí vráti fokus
   let submitted = null;       // vložený text, ktorý čaká na potvrdenie importu
 
   const changed = (key, ...values) => {
@@ -93,14 +95,8 @@
   }
 
   for (const x of ['data', 'result', 'compare', 'explain']) get(`nav-${x}`).addEventListener('click', () => go(x));
-  for (const id of TESTS) {
-    get(`test-${id}`).addEventListener('click', () => {
-      s.setTest(id);
-      // Nadpis riadkov menuje len číslicu; pri inom teste by sa čítal nesprávne.
-      const chosen = s.state.selectedDigit;
-      if (chosen && chosen.testId !== id) s.selectDigit(chosen.testId, null);
-    });
-  }
+  for (const id of TESTS) get(`test-${id}`).addEventListener('click', () => s.setTest(id));
+  get('another-file').addEventListener('click', () => { go('data'); view.focus('file-input'); });
   part('close').addEventListener('click', closeDetail);
   get('view-result').addEventListener('keydown', (event) => { if (event.key === 'Escape') closeDetail(); });
   narrow.addEventListener('change', layout);
@@ -111,32 +107,13 @@
 
   // ---- vstup ----
 
-  // Kým nie sú dáta, je vidno všetko. Potom sa vloženie a ukážky otvárajú tlačidlami.
   function layoutInput(state) {
-    const empty = !state.datasets.length;
-    document.body.toggleAttribute('data-empty', empty);
-    part('input').hidden = state.pending.length > 0;
-    part('lead-text').hidden = !empty || state.pending.length > 0;
-    part('openers').hidden = empty;
-    part('scope').hidden = state.datasets.length < 2;
-    for (const [key, reveals] of [['paste', 'paste-*'], ['samples', 'sample-*']]) {
-      const button = part(`open-${key}`);
-      const shown = empty || open[key];
-      part(`${key}-box`).hidden = !shown;
-      button.setAttribute('aria-expanded', String(shown));
-      // Otvorené tlačidlo už nič neodkrýva, iba zatvára.
-      if (shown) button.removeAttribute('data-reveals'); else button.setAttribute('data-reveals', reveals);
-    }
-  }
-  for (const key of Object.keys(open)) {
-    part(`open-${key}`).addEventListener('click', () => { open[key] = !open[key]; layoutInput(s.state); });
+    const pending = state.pending.length > 0;
+    document.body.toggleAttribute('data-empty', !state.datasets.length);
+    for (const node of [get('intro-card'), part('input'), part('samples-box')]) node.hidden = pending;
+    part('list').hidden = !state.datasets.length;
   }
 
-  // Rozpísaný text zostane na očiach.
-  function closeInput() {
-    open.paste = get('paste-input').value.trim() !== '';
-    open.samples = false;
-  }
   get('paste-submit').addEventListener('click', () => { submitted = get('paste-input').value; });
 
   // Vložený text sa zmaže, až keď je z neho dataset; zatiaľ zmenený text ostáva.
@@ -152,13 +129,10 @@
   async function inBatch(work) {
     batch = true;
     try { await work(); } finally { batch = false; }
-    closeInput();
-    layoutInput(s.state);
     if (s.state.pending.length) return;
     go('data');
     const active = document.activeElement;
     const first = get('dataset-select');
-    // Bez posunu: začiatok stránky má súhrn všetkých súborov.
     if (first && (active === document.body || !active.getClientRects().length)) first.focus({ preventScroll: true });
   }
 
@@ -178,14 +152,13 @@
   function renderSamples() {
     fill(part('all-samples'), BF.t('ui.allSamples', { n: BF.samples.length }));
     fill(part('samples'), BF.samples.map(view.sample).map((x) => el('li', {},
-      el('button', { type: 'button', class: 'link', 'data-testid': `sample-${x.id}`, 'aria-describedby': `sample-${x.id}-kind sample-${x.id}-info`,
+      el('button', { type: 'button', class: 'link', 'data-testid': `sample-${x.id}`, 'aria-describedby': `sample-${x.id}-info`,
         onclick: async () => {
           await s.addSample(x.id);
           // Ukážka, ktorá už bola aktívna, stav nezmení.
           if (s.state.datasets.some((d) => d.sampleId === x.id)) { go('result'); view.keepFocus('verdict'); }
         } }, x.name),
-      el('span', { class: 'under', id: `sample-${x.id}-kind` }, x.kind),
-      el('div', { id: `sample-${x.id}-info` }, el('p', {}, x.about), el('p', { class: 'muted small' }, x.source)))));
+      el('p', { id: `sample-${x.id}-info` }, x.short, el('span', { class: 'under' }, x.kind)))));
   }
 
   function renderImport(state) {
@@ -215,21 +188,18 @@
   // Malý graf: stĺpce sú dáta, schodovitá čiara zákon. Mierka je vo všetkých riadkoch rovnaká;
   // stĺpec nad ňou je prerušený a má napísanú hodnotu.
   const MINI = { width: 162, plot: 36, height: 50 };
-  function mini(dataset, testId) {
-    const { digits, n } = dataset.tests[testId];
-    const { expected, labels } = BF.stats.TESTS[testId];
+  function mini(dataset) {
+    const { digits, n } = dataset.tests.first;
+    const { expected, labels } = BF.stats.TESTS.first;
     const slot = MINI.width / labels.length;
     const top = expected[0] * 1.45;
     const y = (share) => MINI.plot - (Math.min(share, top) / top) * MINI.plot;
-    const pairs = testId === 'first2';
-    const gap = pairs ? 0.3 : 2.5;
-    const test = BF.t(`test.${testId}`);
-    let label = BF.t('ui.miniEmpty', { test });
+    const gap = 2.5;
+    let label = BF.t('ui.miniEmpty');
     if (n) {
-      const by = [...digits].sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
-      const listed = pairs ? by.slice(0, 5) : digits;
-      const list = listed.map((d) => BF.t('flags.item', { digit: String(d.digit), observed: fmt.pct(d.observed), expected: fmt.pct(d.expected) })).join('; ');
-      label = BF.t('ui.mini', { test, list, digit: String(by[0].digit), diff: fmt.pp(by[0].diff) });
+      const most = digits.reduce((a, b) => (Math.abs(b.diff) > Math.abs(a.diff) ? b : a));
+      const list = digits.map((d) => BF.t('chart.barSimple', { digit: String(d.digit), n: d.count, observed: fmt.pct(d.observed), expected: fmt.pct(d.expected) }));
+      label = BF.t('ui.mini', { list: list.join('; '), digit: String(most.digit), diff: fmt.pp(most.diff) });
     }
     // Hodnota orezaného stĺpca stojí vedľa neho nad nižšími stĺpcami: vpravo, inak vľavo. Zaberie šírku dvoch.
     const low = (i) => !digits[i] || digits[i].observed < top * 0.7;
@@ -251,34 +221,40 @@
           svg('rect', { class: d.flag ? 'bar flag' : 'bar', x: x.toFixed(2), y: y(d.observed).toFixed(2), width: (slot - 2 * gap).toFixed(2),
             height: Math.max(0.8, MINI.plot - y(d.observed)).toFixed(2) }),
           cut && svg('path', { class: 'cut', d: `M${x - 1.5} 9.5L${x + slot - 2 * gap + 1.5} 5.5` }),
-          cut && !pairs && overValue(i),
+          cut && overValue(i),
         ];
       }),
       svg('path', { class: 'law', d: steps }),
       svg('path', { class: 'base', d: `M0 ${MINI.plot + 0.5}H${MINI.width}` }),
-      labels.map((digit, i) => (pairs && digit % 10 ? null
-        : svg('text', { class: !pairs && digits[i].flag ? 'digit flag' : 'digit', x: pairs ? i * slot : (i + 0.5) * slot, y: MINI.height - 1.5,
-          'text-anchor': pairs ? 'start' : 'middle' }, String(digit)))));
+      labels.map((digit, i) => svg('text', { class: digits[i].flag ? 'digit flag' : 'digit', x: (i + 0.5) * slot, y: MINI.height - 1.5,
+        'text-anchor': 'middle' }, String(digit))));
   }
 
+  // Tabuľka hovorí o prvej číslici; ostatné testy sú v podrobnom porovnaní. extra: stĺpce, ktoré zapne columns-toggle.
   const COLUMNS = [
     { key: 'pick', label: 'ui.colPick', quiet: true },
     { key: 'name', label: 'compare.name', of: (d) => d.name, sort: true },
-    { key: 'n', label: 'column.n', of: (d, t) => t.n, sort: true, number: true },
-    { key: 'verdict', label: 'column.verdict', of: (d, t) => RANK.indexOf(t.verdict), sort: true },
+    { key: 'n', label: 'compare.count', of: (d) => d.counts.used, sort: true },
+    { key: 'verdict', label: 'column.verdict', of: (d) => RANK.indexOf(d.verdict.code), sort: true },
     { key: 'chart', label: 'ui.colChart' },
-    { key: 'mad', label: 'column.mad', of: (d, t) => t.mad.value, sort: true, number: true },
-    { key: 'chi2', label: 'column.chi2', of: (d, t) => t.chi2.value, sort: true, number: true },
-    { key: 'excluded', label: 'ui.colExcluded', of: (d) => d.counts.excluded, sort: true, number: true },
+    { key: 'mad', label: 'column.mad', of: (d) => d.tests.first.mad.value, sort: true, extra: true },
+    { key: 'chi2', label: 'column.chi2', of: (d) => d.tests.first.chi2.value, sort: true, extra: true },
+    { key: 'excluded', label: 'ui.colExcluded', of: (d) => d.counts.excluded, sort: true, extra: true },
     { key: 'actions', label: 'ui.colActions', quiet: true },
   ];
+  const columns = bind.disclosure(get('columns-toggle'), part('columns-hint'), { reveals: 'sort-mad sort-chi2',
+    show: 'ui.columnsShow', hide: 'ui.columnsHide', onToggle: (open) => {
+      // Triedenie podľa skrytého stĺpca by nebolo z čoho spoznať.
+      if (!open && sort && COLUMNS.find((c) => c.key === sort.key).extra) sort = null;
+      renderTable(s.state);
+    } });
 
   // Poradie pridania drží číslo v kotve; triedenie mení len poradie riadkov. Chýbajúca hodnota je vždy dole.
-  function sorted(datasets, testId) {
+  function sorted(datasets) {
     const list = datasets.map((d, i) => ({ d, n: i + 1 }));
     if (!sort) return list;
     const { of } = COLUMNS.find((c) => c.key === sort.key);
-    const value = ({ d }) => of(d, d.tests[testId]);
+    const value = ({ d }) => of(d);
     const text = new Intl.Collator(BF.getLang(), { numeric: true });
     return list.sort((a, b) => {
       const [x, y] = [value(a), value(b)];
@@ -300,8 +276,9 @@
         svg('path', { d: 'M5 1L8.5 5H1.5z', class: dir > 0 ? 'on' : null }), svg('path', { d: 'M5 11L8.5 7H1.5z', class: dir < 0 ? 'on' : null }))));
   }
 
-  function row({ d, n }, { testId, state, slots }) {
-    const t = d.tests[testId];
+  function row({ d, n }, { state, slots }) {
+    const { mad, chi2 } = d.tests.first;
+    const { code, params } = d.verdict;
     const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: () => { go('result'); get('verdict').focus({ preventScroll: true }); } });
     select.className = 'link';
     for (const [button, path] of [[reopen, 'M8 3v10M3 8h10'], [remove, 'M4 4l8 8M12 4l-8 8']]) {
@@ -313,7 +290,7 @@
       const column = COLUMNS.find((c) => c.key === key);
       return el('td', { role: 'cell', class: `c-${key}`, 'data-label': column.quiet ? null : BF.t(column.label) }, ...children);
     };
-    const under = (text, rest) => el('span', { class: 'under', ...rest }, text);
+    const under = (text) => el('span', { class: 'under' }, text);
     const current = detail && d.id === state.activeId;
     return el('tbody', { role: 'rowgroup', 'data-testid': `dataset-${n}`, 'data-current': current ? '' : null },
       el('tr', { role: 'row', 'data-testid': state.datasets.length > 1 ? `compare-row-${n}` : null,
@@ -324,110 +301,132 @@
         } },
       cell('pick', el('label', {}, compare.toggle(d, n), seriesMark(slots.get(d.id)))),
       el('th', { scope: 'row', role: 'rowheader', class: 'c-name' }, select, under(view.columnName(d))),
-      cell('n', el('span', {}, fmt.int(t.n))),
-      cell('verdict', sign(t.verdict), el('span', { class: 'words' }, el('span', {}, BF.t(`verdictShort.${t.verdict}`)),
-        t.verdict !== 'too_few' && under(BF.madText(t)),
-        d.verdict.params.unsuitable ? under(BF.t('ui.unsuitable'), { class: 'under unsuitable' }) : null)),
-      cell('chart', mini(d, testId)),
-      cell('mad', el('span', {}, fmt.num(t.mad.value, 5)), under(BF.t('ui.byChance', { value: fmt.num(t.mad.expectedByChance, 5) }))),
-      cell('chi2', el('span', {}, fmt.num(t.chi2.value, 3)), under(fmt.pText(t.chi2.p))),
-      cell('excluded', el('span', {}, fmt.int(d.counts.excluded))),
+      cell('n', el('span', {}, fmt.int(d.counts.used))),
+      cell('verdict', sign(code), el('span', { class: 'words' }, el('span', {}, BF.t(`verdictShort.${code}`)),
+        params.unsuitable ? under(BF.t('ui.unsuitable')) : null)),
+      cell('chart', mini(d)),
+      columns.open && [
+        cell('mad', el('span', {}, fmt.num(mad.value, 5)), code !== 'too_few' && under(BF.madText(d.tests.first))),
+        cell('chi2', el('span', {}, fmt.num(chi2.value, 3)), under(fmt.pText(chi2.p))),
+        cell('excluded', el('span', {}, fmt.int(d.counts.excluded)))],
       cell('actions', reopen, remove)));
   }
 
   function renderTable(state) {
     const { datasets, compareIds, activeId, lang } = state;
     const many = datasets.length > 1;
-    // S jediným súborom nie je voľba testu vidieť, preto sa vráti na prvú číslicu.
-    if (!many && get('compare-test').value !== 'first') {
-      get('compare-test').value = 'first';
-      get('compare-test').dispatchEvent(new Event('change'));
-    }
-    const testId = get('compare-test').value || 'first';
-    if (!changed('table', datasets, compareIds, activeId, lang, detail, sort, testId)) return;
+    if (!changed('table', datasets, compareIds, activeId, lang, detail, sort, columns.open)) return;
     if (!datasets.length) {
       sort = null;
       fill(part('table'));
-      fill(part('tally'));
       return;
     }
     const picked = datasets.filter((d) => compareIds.includes(d.id));
     const colors = many ? BF.chart.seriesSlots(picked) : [];
     const slots = new Map(picked.map((d, i) => [d.id, colors[i]]));
-    fill(part('table'), el('table', { class: 'files', role: 'table', 'data-testid': many ? 'compare-table' : null },
-      el('caption', {}, el('span', {}, BF.t('dataset.list')), ' ', el('span', { class: 'muted' }, BF.t(`test.${testId}`))),
-      el('thead', { role: 'rowgroup' }, el('tr', { role: 'row' }, COLUMNS.map(head))),
-      sorted(datasets, testId).map((x) => row(x, { testId, state, slots }))));
-    fill(part('tally'), many && RANK.map((code) => [code, datasets.filter((d) => d.tests[testId].verdict === code).length])
-      .filter(([, count]) => count)
-      .map(([code, count]) => el('li', {}, sign(code), el('strong', {}, fmt.int(count)), ` ${BF.t(`verdictShort.${code}`)}`)));
+    fill(part('table'), el('table', { class: columns.open ? 'files wide' : 'files', role: 'table', 'data-testid': many ? 'compare-table' : null },
+      el('caption', { class: 'sr' }, BF.t('dataset.list')),
+      el('thead', { role: 'rowgroup' }, el('tr', { role: 'row' }, COLUMNS.filter((c) => columns.open || !c.extra).map(head))),
+      sorted(datasets).map((x) => row(x, { state, slots }))));
   }
-  // bind.compare počúva na tej istej voľbe a je pripojené skôr, takže graf je už prekreslený.
-  get('compare-test').addEventListener('change', () => { if (s.state.datasets.length > 1) renderTable(s.state); });
 
   // ---- detail ----
 
-  function renderDetails(dataset, testId) {
+  async function openRows(testId, digit, from) {
+    opener = `${from}-${testId}-${digit}`;
+    await s.selectDigit(testId, digit);
+    const chosen = s.state.selectedDigit;
+    // Aj keď bola číslica už vybraná a stav sa nezmenil.
+    if (!chosen || chosen.testId !== testId || chosen.digit !== digit) return;
+    get('rows-panel').focus({ preventScroll: true });
+    get('rows-panel').scrollIntoView();
+  }
+
+  // Kotva s jednou hodnotou, ktorá je v HTML napevno.
+  function put(name, item) {
+    const node = get(name);
+    node.hidden = !item;
+    fill(node, item && item.text);
+    if (item && item.value !== undefined) node.setAttribute('data-value', item.value);
+    if (item && item.code) node.setAttribute('data-code', item.code);
+  }
+
+  const paragraphs = (list) => list.map((x) => el('p', {}, x));
+
+  // Metodika nezávisí od dát, len od jazyka.
+  function renderMethod() {
     const texts = view.method();
-    fill(get('details-panel'),
-      el('h4', {}, BF.t(`test.${testId}`)),
-      el('dl', { class: 'values' }, view.stats(dataset, testId).map((x) => el('div', { class: x.key === 'verdict' ? 'whole' : null },
-        el('dt', {}, x.label), view.value(x, 'dd')))),
-      texts.meaning.map((x) => el('p', {}, x)),
-      el('h4', {}, BF.t('formula.title')),
+    fill(part('meaning'), paragraphs(texts.meaning));
+    fill(part('method'),
+      el('h3', {}, BF.t('formula.title')),
       el('dl', { class: 'formulas' }, texts.formulas.map((x) => el('div', {}, el('dt', {}, x.label), el('dd', {}, x.text)))),
       el('p', {}, texts.symbols),
-      el('h4', {}, BF.t('method.title')), texts.method.map((x) => el('p', {}, x)),
-      el('h4', {}, BF.t('limits.title')), texts.limits.map((x) => el('p', {}, x)));
+      el('h3', {}, BF.t('method.title')), paragraphs(texts.method),
+      el('h3', {}, BF.t('limits.title')), paragraphs(texts.limits));
   }
 
   function renderResult(state) {
     const dataset = activeOf(state);
     if (!dataset) {
-      for (const node of [part('result-name'), get('verdict'), part('warnings'), part('counts'), part('excluded'), get('flags'), get('details-panel')]) fill(node);
+      for (const node of [part('result-name'), get('verdict'), get('verdict-text'), part('warnings'), part('counts'), part('excluded'), get('flags'),
+        part('stats')]) fill(node);
+      for (const name of ['result-one', 'count-used', 'main-warning', 'result-note']) put(name, null);
       return;
     }
     const { testId, selectedDigit } = state;
-    const { before, main, after } = BF.verdictText(dataset);
+
+    // Základ
+    const { verdict, one, used, warning, note } = view.summary(dataset);
     fill(part('result-name'), dataset.name, el('span', { class: 'under' }, view.columnName(dataset)));
-    get('verdict').setAttribute('data-code', dataset.verdict.code);
-    fill(get('verdict'), before.map((x) => el('p', { class: 'before' }, x)),
-      el('p', { class: 'main' }, sign(dataset.verdict.code), el('span', {}, main)), after.map((x) => el('p', {}, x)));
+    get('verdict').setAttribute('data-code', verdict.code);
+    fill(get('verdict'), sign(verdict.code), el('h3', {}, verdict.short), el('p', {}, verdict.text));
+    put('result-one', one);
+    put('count-used', used);
+    put('main-warning', warning);
+    put('result-note', note);
+    BF.chart.mount(get('chart-first'), { kind: 'digits', dataset, testId: 'first', selectedDigit },
+      { simple: true, height: 320, onDigit: (digit) => openRows('first', digit, 'bar') });
+
+    // Podrobnosti
+    const { before, main, after } = BF.verdictText(dataset);
+    fill(get('verdict-text'), paragraphs(before), el('p', {}, el('strong', {}, main)), paragraphs(after));
     const warnings = view.warnings(dataset);
-    part('warnings').hidden = !warnings.length;
-    fill(part('warnings'), warnings.map((x) => view.value(x, 'li')));
-    fill(part('counts'), view.counts(dataset).map((x) => el('div', {}, el('dt', {}, x.label), view.value(x, 'dd'))));
-    fill(part('excluded'), dataset.excluded.length
-      ? el('ul', {}, view.excluded(dataset).map((x) => el('li', { 'data-testid': x.anchor, 'data-value': x.value },
-        el('span', { class: 'reason' }, x.label), ' ', el('span', { class: 'number' }, x.text), ' ',
-        el('span', { class: 'under' }, x.examples.join('; ')))))
-      : el('p', {}, BF.t('excluded.none')));
+    fill(part('warnings'), warnings.length ? warnings.map((x) => view.value(x, 'li')) : el('li', {}, BF.t('warnings.none')));
     for (const id of TESTS) {
       get(`test-${id}`).setAttribute('aria-pressed', String(id === testId));
       const section = document.querySelector(`section[data-test="${id}"]`);
       section.hidden = id !== testId;
       if (section.hidden) continue;
-      const onDigit = (digit) => s.selectDigit(id, digit);
-      BF.chart.mount(get(`chart-${id}`), { kind: 'digits', dataset, testId: id, selectedDigit }, { onDigit, height: 240 });
-      fill(section.lastElementChild, view.digitsTable(dataset, id, { selectedDigit, onDigit }));
+      if (id !== 'first') {
+        BF.chart.mount(get(`chart-${id}`), { kind: 'digits', dataset, testId: id, selectedDigit }, { onDigit: (digit) => openRows(id, digit, 'bar'), height: 240 });
+      }
+      fill(section.lastElementChild, view.digitsTable(dataset, id, { selectedDigit, onDigit: (digit) => openRows(id, digit, 'digit') }));
     }
     const { message, items } = view.flags(dataset, testId);
     fill(get('flags'), el('p', {}, message), items.length > 0 && el('ul', {}, items.map((x) => el('li', {}, x.text, el('span', { class: 'under' }, x.direction)))));
-    renderDetails(dataset, testId);
+    fill(part('stats'), view.stats(dataset, testId).map((x) => el('div', { class: x.key === 'verdict' ? 'whole' : null },
+      el('dt', {}, x.label), view.value(x, 'dd'))));
+    fill(part('counts'), view.counts(dataset).filter((x) => x.key !== 'used').map((x) => el('div', {}, el('dt', {}, x.label), view.value(x, 'dd'))));
+    fill(part('excluded'), dataset.excluded.length
+      ? el('ul', {}, view.excluded(dataset).map((x) => el('li', { 'data-testid': x.anchor, 'data-value': x.value },
+        el('span', { class: 'reason' }, x.label), ' ', el('span', { class: 'number' }, x.text), ' ',
+        el('span', { class: 'under' }, x.examples.join('; ')))))
+      : el('p', {}, BF.t('excluded.none')));
   }
 
   // ---- prekreslenie ----
 
   function render(state) {
     const target = view.next(prev, state);
+    const closed = prev.selectedDigit && !state.selectedDigit && prev.activeId === state.activeId;
     clearUsedPaste(prev, state);
     prev = state;
     parts.forEach((p) => p.update(state));
     layout();
-    if (target === 'result') closeInput();
     layoutInput(state);
     renderImport(state);
-    if (changed('samples', state.lang)) renderSamples();
+    columns.update();
+    if (changed('lang', state.lang)) { renderSamples(); renderMethod(); }
     renderTable(state);
     if (changed('result', state.lang, activeOf(state), state.testId, state.selectedDigit)) renderResult(state);
 
@@ -439,6 +438,7 @@
     if (target === 'empty') go('data');
     if (target === 'result' && !batch) { go('result'); view.keepFocus('verdict'); }
     if (target === 'rows') get('rows-panel').scrollIntoView();
+    if (closed) view.focus(opener, 'details-toggle');
   }
 
   render(s.state);

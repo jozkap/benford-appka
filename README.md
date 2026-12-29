@@ -22,10 +22,10 @@ Najrýchlejšie appku spoznáš cez ukážkové dáta: stačí na niektoré klik
 
 | Návrh | Ako funguje | Pre koho |
 |---|---|---|
-| **1 Rukopis**<br>`navrhy/1-rukopis.html` | Vedecký článok, ktorý sa napíše z tvojich dát: záver, metódy, výsledky, diskusia. | pre autora, ktorý výsledky vkladá do práce, a pre porotu |
-| **2 Laboratórium**<br>`navrhy/2-laboratorium.html` | Panel, na ktorom je všetko naraz. Vybraná číslica sa zvýrazní všade. | pre toho, kto s dátami pracuje opakovane |
-| **3 Výprava**<br>`navrhy/3-vyprava.html` | Sprievodca so šiestimi zastávkami. Najprv nakreslíš vlastný odhad, potom odkryješ zákon. | pre toho, kto o zákone počuje prvý raz, a na živú ukážku |
-| **4 Spis**<br>`navrhy/4-spis.html` | Číslice sú zoradené od najväčšej odchýlky a každá otvorí svoje riadky z dát. | pre toho, kto chce vidieť konkrétne záznamy, napríklad vo faktúrach |
+| **1 Rukopis**<br>`navrhy/1-rukopis.html` | Článok, ktorý sa napíše z tvojich dát. Najprv krátky abstrakt a graf, zvyšok po kliknutí. | pre autora, ktorý výsledky vkladá do práce, a pre porotu |
+| **2 Laboratórium**<br>`navrhy/2-laboratorium.html` | Tmavý panel s veľkým grafom. Po kliknutí sa zapnú všetky prístroje naraz. | pre toho, kto s dátami pracuje opakovane |
+| **3 Výprava**<br>`navrhy/3-vyprava.html` | Sprievodca so štyrmi zastávkami. Dá sa v ňom nakresliť aj vlastný odhad. | pre toho, kto o zákone počuje prvý raz, a na živú ukážku |
+| **4 Spis**<br>`navrhy/4-spis.html` | Spis s pečiatkou záveru. V podrobnostiach sú číslice zoradené od najväčšej odchýlky. | pre toho, kto chce vidieť konkrétne záznamy, napríklad vo faktúrach |
 | **5 Porovnávač**<br>`navrhy/5-porovnavac.html` | Tabuľka, v ktorej je každý súbor jeden riadok. | pre toho, kto má veľa súborov |
 
 | | |
@@ -37,12 +37,12 @@ Najrýchlejšie appku spoznáš cez ukážkové dáta: stačí na niektoré klik
 ## Ako nahrať vlastný súbor
 
 1. V časti s dátami vyber súbor alebo ho pretiahni do vyznačeného poľa. Funguje Excel (`.xlsx`, `.xlsm`), `.csv` a `.txt` do 50 MB. Čísla môžeš aj skopírovať z Excelu a vložiť. Starý `.xls` a súbory s heslom najprv ulož ako `.xlsx` bez hesla.
-2. Appka ukáže prvé riadky. **Skontroluj, či vybrala správny stĺpec** a či sedí voľba „Prvý riadok obsahuje názvy stĺpcov“.
+2. Appka ukáže, koľko čísel našla. **Skontroluj, či vybrala správny stĺpec.** Ak niečo nesedí, ukážku riadkov a ďalšie nastavenia nájdeš pod „Nesedí to? Upraviť“.
 3. Klikni na **Vyhodnotiť**.
 
 Súčtový riadok (napríklad „Spolu“) pred nahraním zmaž, inak sa započíta ako ďalšie číslo.
 
-Kliknutím na číslicu uvidíš riadky, z ktorých pochádza. Výsledok sa dá uložiť ako obrázok PNG, tabuľka CSV alebo cez tlač ako PDF. Viac súborov sa dá porovnať.
+Hneď uvidíš krátky záver a graf prvých číslic. Vzorce, tabuľky, druhá číslica a všetky výpočty sú pod tlačidlom **Podrobné výsledky a výpočty**. Kliknutím na stĺpec grafu uvidíš riadky, z ktorých číslica pochádza. Výsledok sa dá uložiť ako obrázok PNG, tabuľka CSV alebo cez tlač ako PDF. Viac súborov sa dá porovnať.
 
 ## Čo znamená výsledok
 

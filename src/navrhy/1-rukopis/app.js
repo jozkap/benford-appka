@@ -1,11 +1,12 @@
 // Rukopis: jeden súvislý článok, ktorý sa napíše z dát. Používa len API z docs/SPEC.md, časť 6.
-// Navigácia iba posúva stránku; riadky z dát sú poznámka na okraji pri tom teste, z ktorého pochádzajú.
+// Navigácia iba posúva stránku. Základ je Abstrakt s obrázkom 1, details-toggle rozvinie zvyšok článku;
+// riadky z dát sú poznámka na okraji pri obrázku 1.
 (function () {
   'use strict';
   const BF = globalThis.BF;
   const { el, fill, view, bind, t, fmt } = BF;
   const TESTS = ['first', 'second', 'first2'];
-  const FIGURE = { first: 1, second: 2, first2: 3, compare: 4, explain: 'A1' };
+  const FIGURE = { first: 1, second: 2, first2: 3 };
   const MANY = 12;         // od toľkých nápadných číslic diskusia uvedie len ich počet
 
   const get = (name) => document.querySelector(`[data-testid="${name}"]`);
@@ -14,19 +15,26 @@
 
   const s = BF.createSession({ onChange: render });
   const compare = bind.compare(document, s);
+  const details = bind.details(document, s, { onToggle: showParts });
   const parts = [
-    bind.lang(document, s), bind.status(document, s), bind.notices(document, s), bind.input(document, s),
-    bind.import(document, s), bind.rows(document, s, { render: rowsList }), bind.details(document),
-    bind.exports(document, s, { ownPrint: true }), compare, bind.explain(document, s),
+    bind.intro(document, s, { chart: { height: 190 } }), bind.samples(document, s), bind.lang(document, s), bind.status(document, s), bind.notices(document, s),
+    bind.input(document, s), bind.import(document, s), bind.rows(document, s, { render: rowsList }), details,
+    bind.exports(document, s), compare, bind.explain(document, s),
   ];
 
   let prev = s.state;
   let drawn = {};          // stav, z ktorého je článok práve napísaný
-  let adding = false;      // používateľ si v hotovom článku otvoril vkladanie dát
 
   // ---- pohyb v článku ----
 
   const entries = [...document.querySelectorAll('[data-goto]')];
+
+  // Metódy, Výsledky a Diskusia sú v obsahu, len keď sú rozvinuté.
+  function showParts(open) {
+    for (const entry of entries) if (entry.matches('.wide')) entry.hidden = !open;
+    if (open) get('details-toggle').scrollIntoView();      // rozvinutý text by inak začal až pod okrajom okna
+    markCurrent();
+  }
 
   function go(id) {
     const target = document.getElementById(id);
@@ -68,9 +76,8 @@
   for (const id of TESTS) {
     get(`test-${id}`).addEventListener('click', () => { s.setTest(id); section(id).scrollIntoView(); });
   }
-  part('add').addEventListener('click', () => {
-    adding = true;
-    renderInput(s.state);
+  get('another-file').addEventListener('click', () => {
+    part('input').scrollIntoView();
     view.focus('file-input');
   });
 
@@ -105,24 +112,15 @@
 
   // ---- Dáta ----
 
-  function renderInput(state) {
-    const has = state.datasets.length > 0;
-    const importing = state.pending.length > 0;
-    if (!has || importing) adding = false;
-    part('input').hidden = importing || (has && !adding);
-    part('add').hidden = !has || importing || adding;
-  }
-
   function renderSamples() {
     fill(part('samples'), BF.samples.map(view.sample).map((x) => el('li', {},
       el('button', { type: 'button', class: 'plain', 'data-testid': `sample-${x.id}`, 'aria-describedby': `sample-${x.id}-info`,
         onclick: async () => {
           await s.addSample(x.id);
           // Ukážka, ktorá už bola zobrazená, stav nezmení.
-          if (s.state.datasets.some((d) => d.sampleId === x.id)) finish();
+          if (s.state.datasets.some((d) => d.sampleId === x.id)) go('view-result');
         } }, x.name),
-      el('div', { id: `sample-${x.id}-info` },
-        el('p', {}, el('i', {}, x.kind), '. ', x.about), el('p', { class: 'small' }, x.source)))));
+      el('p', { id: `sample-${x.id}-info` }, x.short, ', ', el('i', {}, x.kind)))));
   }
 
   function renderDatasets({ datasets, activeId }) {
@@ -131,7 +129,7 @@
       el('caption', {}, t('ui.data.caption')),
       el('thead', {}, el('tr', {}, ['compare.name', 'column.n', 'column.verdict'].map((k) => el('th', { scope: 'col' }, t(k))))),
       el('tbody', {}, datasets.map((d, i) => {
-        const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: finish });
+        const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: () => go('view-result') });
         const active = d.id === activeId;
         for (const button of [select, reopen, remove]) button.classList.add('plain');
         if (active) select.setAttribute('aria-current', 'true');
@@ -152,8 +150,6 @@
       name ? t('ui.heading.name', { name: view.cut(name.name) }) : el('span', { class: 'blank', 'aria-hidden': 'true' }),
       t('ui.heading.after'));
     part('byline').hidden = !dataset;
-    part('lead').hidden = Boolean(dataset);
-    part('law').hidden = Boolean(dataset);
     fill(part('byline'), dataset ? t('ui.byline', {
       where: where(dataset), sheet: dataset.sheetName ? t('ui.where.sheet', { sheet: dataset.sheetName }) : '',
       n: dataset.counts.used, date: fmt.date(new Date()) }) : null);
@@ -162,14 +158,35 @@
 
   // ---- článok ----
 
+  // Kotva základu, ktorá je v HTML napevno.
+  function put(name, item) {
+    const node = get(name);
+    node.hidden = !item;
+    fill(node, item && item.text);
+    if (item && item.value !== undefined) node.setAttribute('data-value', item.value);
+    if (item && item.code) node.setAttribute('data-code', item.code);
+  }
+
   function renderAbstract(dataset) {
+    const { verdict, one, used, warning, note } = view.summary(dataset);
+    fill(part('result-name'), dataset.name);
+    get('verdict').setAttribute('data-code', verdict.code);
+    fill(get('verdict'), el('h3', {}, verdict.short), el('p', {}, verdict.text));
+    put('result-one', one);
+    put('count-used', used);
+    put('main-warning', warning);
+    put('result-note', note);
+    fill(part('figure-first'), t('ui.figure', { n: String(FIGURE.first) }));
+  }
+
+  function renderFull(dataset) {
     const { before, main, after } = BF.verdictText(dataset);
-    get('verdict').setAttribute('data-code', dataset.verdict.code);
-    fill(get('verdict'), before.map((x) => el('p', { class: 'reserve' }, x)), el('p', { class: 'main' }, main), after.map((x) => el('p', {}, x)));
-    fill(part('counts'), view.counts(dataset).map((x) => el('div', {}, el('dt', {}, x.label), view.value(x, 'dd'))));
+    fill(get('verdict-text'), [...before, main, ...after].map((x) => el('p', {}, x)));
     const warnings = view.warnings(dataset);
-    fill(part('warnings'), warnings.length ? [el('h3', {}, t('warnings.title')),
-      el('ul', {}, warnings.map((x) => view.value(x, 'li'))), el('p', { class: 'small' }, t('warnings.heuristic'))] : null);
+    fill(part('warnings'), warnings.length ? [el('ul', {}, warnings.map((x) => view.value(x, 'li'))), el('p', { class: 'small' }, t('warnings.heuristic'))]
+      : el('p', {}, t('warnings.none')));
+    fill(part('counts'), view.counts(dataset).filter((x) => x.key !== 'used')
+      .map((x) => el('div', {}, el('dt', {}, x.label), view.value(x, 'dd'))));
   }
 
   function renderMethods(dataset, tab) {
@@ -212,10 +229,14 @@
       n ? [solid(t('ui.results.stats', { chi2: items.chi2.text, df: items.df.text, mad: items.mad.text, level: items.level.text, n,
         p: chi2.reliable ? fmt.pText(chi2.p) : `${fmt.pText(chi2.p)} (${t('details.unreliable')})` })), ' '] : null,
       t('ui.results.refs', { fig: String(FIGURE[id]), tab: String(tab[id]) }));
-    caption(root.querySelector('figcaption'), FIGURE[id], t('ui.figure.digits', { test: t(`test.${id}`) }));
 
     const onDigit = (digit) => s.selectDigit(id, digit);
-    BF.chart.mount(get(`chart-${id}`), { kind: 'digits', dataset, testId: id, selectedDigit }, { onDigit });
+    if (id === 'first') {
+      BF.chart.mount(get('chart-first'), { kind: 'digits', dataset, testId: 'first', selectedDigit }, { simple: true, height: 330, onDigit });
+    } else {
+      caption(root.querySelector('figcaption'), FIGURE[id], t('ui.figure.digits', { test: t(`test.${id}`) }));
+      BF.chart.mount(get(`chart-${id}`), { kind: 'digits', dataset, testId: id, selectedDigit }, { onDigit });
+    }
     fill(part('table', root), view.digitsTable(dataset, id, { selectedDigit, onDigit }));
     numbered(part('table', root), tab[id]);
 
@@ -228,11 +249,11 @@
       flagged.length ? el('ul', {}, flagged.map((x) => el('li', { 'data-flag': x.flag }, x.text, el('span', {}, ` ${x.direction}`)))) : null);
   }
 
-  function renderDetails(dataset) {
+  function renderStats(dataset) {
     const columns = TESTS.map((id) => view.stats(dataset, id).filter((x) => x.key !== 'verdict'));
     const { method, meaning, formulas, symbols, limits } = view.method();
     const list = (texts) => el('ul', {}, texts.map((x) => el('li', {}, x)));
-    fill(get('details-panel'),
+    fill(part('stats'),
       el('div', { class: 'frame', tabindex: '0', role: 'region', 'aria-label': t('details.title') }, el('table', { class: 'stats' },
         el('thead', {}, el('tr', {}, el('td', {}), TESTS.map((id) => el('th', { scope: 'col' }, t(`test.${id}`))))),
         el('tbody', {}, columns[0].map((x, i) => el('tr', {}, el('th', { scope: 'row' }, x.label),
@@ -261,28 +282,23 @@
       el('p', {}, t('limits.chance')));
   }
 
-  // Tabuľky sa číslujú podľa toho, ktoré v článku naozaj sú.
+  // Číslujú sa len tabuľky v rozvinutej časti, a to podľa toho, ktoré v nej naozaj sú.
   function tableNumbers(dataset) {
-    let n = 1;
-    const tab = { data: 1 };
-    if (dataset && dataset.excluded.length) tab.excluded = ++n;
-    if (dataset) for (const key of ['overview', ...TESTS]) tab[key] = ++n;
-    tab.compare = ++n;
+    let n = 0;
+    const tab = {};
+    if (dataset.excluded.length) tab.excluded = ++n;
+    for (const key of ['overview', ...TESTS]) tab[key] = ++n;
     return tab;
   }
 
   function renderArticle(state, changed) {
     const dataset = state.datasets.find((d) => d.id === state.activeId);
-    const tab = tableNumbers(dataset);
     get('view-result').hidden = !dataset;
-    part('outline').hidden = Boolean(dataset);
-    for (const entry of entries) if (entry.dataset.goto !== 'view-data' && !/compare|explain/.test(entry.dataset.goto)) entry.disabled = !dataset;
-    if (state.datasets.length) numbered(part('listing'), tab.data);
-    numbered(part('compare-table'), tab.compare);
-    caption(part('compare-caption'), FIGURE.compare, t('ui.figure.compare'));
-    caption(part('explain-caption'), FIGURE.explain, t('ui.figure.explain'));
+    get('nav-result').disabled = !dataset;
     if (!dataset) {
-      for (const node of [get('verdict'), part('counts'), part('warnings'), part('methods'), part('excluded'), part('discussion'), get('details-panel')]) fill(node);
+      // Skrytý článok nesmie držať texty odstránených dát.
+      for (const node of [get('verdict'), get('verdict-text'), get('result-one'), get('count-used'), get('main-warning'),
+        ...['result-name', 'counts', 'warnings', 'methods', 'excluded', 'discussion', 'stats'].map((x) => part(x))]) fill(node);
       get('verdict').removeAttribute('data-code');
       for (const id of TESTS) {
         const root = section(id);
@@ -291,10 +307,12 @@
       }
       return;
     }
+    const tab = tableNumbers(dataset);
     if (changed('lang', 'activeId', 'datasets')) {
       renderAbstract(dataset);
+      renderFull(dataset);
       renderMethods(dataset, tab);
-      renderDetails(dataset);
+      renderStats(dataset);
       renderDiscussion(dataset);
     }
     renderOverview(dataset, state.testId, tab);
@@ -306,38 +324,13 @@
     }
   }
 
-  // Poznámka s riadkami patrí na okraj k testu, z ktorého je číslica.
-  function placeRows({ selectedDigit }) {
-    for (const id of TESTS) section(id).classList.toggle('annotated', Boolean(selectedDigit) && selectedDigit.testId === id);
-    if (!selectedDigit) return;
-    const margin = section(selectedDigit.testId).querySelector('.margin');
-    if (get('rows-panel').parentElement !== margin) margin.appendChild(get('rows-panel'));
-  }
-
-  // Koniec vyhodnotenia: vkladanie sa zloží do tabuľky dát a čítanie začne abstraktom.
-  function finish() {
-    adding = false;
-    renderInput(s.state);
-    go('view-result');
-  }
-
-  // Očakávané podiely ako malý obrázok na okraji prázdneho článku.
-  function renderLaw() {
-    fill(part('law-shares'), BF.stats.expected('first').map((share, i) => el('li', {},
-      el('span', {}, String(i + 1)), el('span', { class: 'share', style: { width: `${(share * 100 / 0.302).toFixed(1)}%` } }), el('span', {}, fmt.pct(share)))));
-  }
-
   function render(state) {
     const target = view.next(prev, state);
     prev = state;
     const changed = (...keys) => keys.some((k) => drawn[k] !== state[k]);
     parts.forEach((p) => p.update(state));
-    placeRows(state);
-    renderInput(state);
-    if (changed('lang')) {
-      renderSamples();
-      renderLaw();
-    }
+    get('intro-card').hidden = part('input').hidden = state.pending.length > 0;
+    if (changed('lang')) renderSamples();
     if (changed('lang', 'datasets', 'activeId')) renderDatasets(state);
     if (changed('lang', 'datasets', 'activeId', 'pending')) {
       const pending = state.datasets.length ? null : state.pending[0];
@@ -347,8 +340,8 @@
     drawn = state;
 
     if (target === 'import') get('import-panel').scrollIntoView();
-    if (target === 'empty') go('view-data');
-    if (target === 'result') finish();
+    if (target === 'empty') go('data');
+    if (target === 'result') go('view-result');
     if (target === 'rows') get('rows-panel').scrollIntoView({ block: 'nearest' });
     onScroll();
   }

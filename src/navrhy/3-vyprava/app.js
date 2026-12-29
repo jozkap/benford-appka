@@ -1,4 +1,4 @@
-// Výprava: sprievodca so šiestimi zastávkami. Prvá je kreslenie odhadu a odkrytie zákona (createGuess).
+// Výprava: sprievodca so štyrmi zastávkami. Nepovinný odhad na prvej z nich je v createGuess.
 (function () {
   'use strict';
   const BF = globalThis.BF;
@@ -47,7 +47,7 @@
     return canvas;
   }
 
-  // ---- prvá zastávka: odhad ----
+  // ---- odhad ----
 
   // Hodnoty sú v percentách; jeden štvorček na výšku sú 2 %, celý graf 40 %.
   function createGuess() {
@@ -274,8 +274,6 @@
       part('legend').hidden = !known;
       get('guess-reveal').hidden = known;
       get('guess-reveal').disabled = empty;
-      get('guess-skip').hidden = known;
-      part('guess-why').hidden = !open;
       part('guess-again').hidden = !open;
 
       if (!open) { fill(answer); return; }
@@ -365,7 +363,7 @@
       request();
       const main = part('answer-main');
       if (part('guess').contains(document.activeElement) || document.activeElement === document.body) main.focus({ preventScroll: true });
-      if (innerWidth < 900) part('guess-why').scrollIntoView({ block: 'nearest' });
+      if (innerWidth < 900) answer.scrollIntoView({ block: 'nearest' });
     }
 
     get('guess-reveal').addEventListener('click', (event) => {
@@ -397,47 +395,48 @@
   // ---- zastávky ----
 
   const s = BF.createSession({ onChange: render });
-  const compare = bind.compare(document, s);
+  const compare = bind.compare(document, s, { table: false });
   const parts = [
+    bind.intro(document, s, { chart: { height: innerWidth < 900 ? 150 : 270 } }), bind.samples(document, s),
     bind.lang(document, s), bind.status(document, s), bind.notices(document, s), bind.input(document, s),
-    bind.import(document, s), bind.rows(document, s), bind.details(document), bind.exports(document, s),
+    bind.import(document, s), bind.rows(document, s), bind.details(document, s), bind.exports(document, s),
     compare, bind.explain(document, s),
   ];
   const guess = createGuess();
+  const guessBox = bind.disclosure(get('guess-open'), part('guess'), {
+    reveals: 'guess-*', show: 'ui.guessOpen', hide: 'ui.guessClose',
+    onToggle: (open) => {
+      if (!open) return;
+      guess.update();
+      part('guess').scrollIntoView({ block: 'nearest' });
+    },
+  });
 
   const STOPS = [
-    { area: 'explain', name: 'nav.explain' }, { area: 'data', name: 'nav.data' }, { area: 'result', name: 'ui.stop3' },
-    { area: 'result', name: 'flags.title' }, { area: 'compare', name: 'nav.compare' }, { area: 'result', name: 'ui.stop6' },
+    { area: 'explain', name: 'nav.explain' }, { area: 'data', name: 'nav.data' },
+    { area: 'result', name: 'ui.stop3' }, { area: 'compare', name: 'nav.compare' },
   ];
+  const LAST = STOPS.length;
   const buttons = [...document.querySelectorAll('[data-stop]')];
-  const result = get('view-result');
   let stop = 1;
   let prev = s.state;
   let drawn = null;
-  let stay = false;            // výmena dát cez výber vo výsledku nemení zastávku
-  let excludedOpen = false;
+  let stay = false;            // výmena dát cez výber vo výsledku neposúva stránku
 
   const active = () => s.state.datasets.find((d) => d.id === s.state.activeId);
   const openStop = (n) => STOPS[n - 1].area !== 'result' || s.state.datasets.length > 0;
   function neighbour(step) {
-    if (step > 0) return stop < 6 && openStop(stop + 1) ? stop + 1 : null;
+    if (step > 0) return stop < LAST && openStop(stop + 1) ? stop + 1 : null;
     for (let n = stop - 1; n > 0; n--) if (openStop(n)) return n;
     return null;
   }
 
-  // Obsah zastávky; stránku neposúva.
-  function show(n) {
+  function go(n, scroll = true) {
     stop = n;
-    for (const { area } of STOPS) get(`view-${area}`).hidden = area !== STOPS[n - 1].area;
-    result.dataset.at = n;
-    for (const node of result.querySelectorAll('[data-in]')) node.hidden = !node.dataset.in.split(' ').includes(String(n));
+    STOPS.forEach(({ area }, i) => { get(`view-${area}`).hidden = i !== n - 1; });
     renderWalk();
-    if (STOPS[n - 1].area === 'result') renderCharts(s.state);
     if (n === 1) guess.update();
-  }
-  function go(n) {
-    show(n);
-    scrollTo(0, 0);
+    if (scroll) scrollTo(0, 0);
   }
   function walk(step) {
     const n = neighbour(step);
@@ -456,127 +455,124 @@
       }
       button.parentElement.classList.toggle('passed', n < stop);
     }
-    part('trail-done').style.clipPath = `inset(-10px ${100 - ((stop - 0.5) / 6) * 100}% -10px 0)`;
+    part('trail-done').style.clipPath = `inset(-10px ${100 - ((stop - 0.5) / LAST) * 100}% -10px 0)`;
     const set = (name, step, key) => {
       const n = neighbour(step);
-      const wanted = n || (step > 0 && stop < 6 ? stop + 1 : null);
+      const wanted = n || (step > 0 && stop < LAST ? stop + 1 : null);
       get(name).disabled = !n;
       get(name).hidden = !wanted;
       if (wanted) fill(get(name), t(key, { name: t(STOPS[wanted - 1].name) }));
     };
     set('step-prev', -1, 'ui.prev');
     set('step-next', 1, 'ui.next');
-    // Na prvej zastávke je hlavný krok odhad, nie odchod.
-    get('step-next').className = stop === 1 && !part('guess').hidden ? 'second' : 'main';
-    part('walk-hint').hidden = stop === 6 || Boolean(neighbour(1));
+    // Hlavné tlačidlo je na každej zastávke jedno; Ďalej ním je, len keď už sú dáta a treba ísť na výsledok.
+    get('step-next').className = stop === 2 && neighbour(1) ? 'main' : 'second';
+    part('walk-hint').hidden = stop === LAST || Boolean(neighbour(1)) || s.state.pending.length > 0;
   }
 
   buttons.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.stop))));
   // Druhý klik dvojkliku by inak preskočil zastávku.
   get('step-prev').addEventListener('click', (event) => { if (!view.isRepeat(event)) walk(-1); });
   get('step-next').addEventListener('click', (event) => { if (!view.isRepeat(event)) walk(1); });
-  for (const name of ['more-data', 'to-data']) part(name).addEventListener('click', () => { go(2); get('file-input').focus({ preventScroll: true }); });
-
-  // Prvá zastávka má dve otázky: odhad a prečo.
-  function page(name) {
-    part('guess').hidden = name !== 'guess';
-    part('why').hidden = name !== 'why';
-    scrollTo(0, 0);
-    guess.update();
-    renderWalk();
-    part(`${name}-heading`).focus({ preventScroll: true });
+  for (const node of [get('another-file'), part('to-data')]) {
+    node.addEventListener('click', () => { go(2); get('file-input').focus({ preventScroll: true }); });
   }
-  get('guess-skip').addEventListener('click', () => page('why'));
-  // Tlačidlo sa objaví tam, kde bolo Odkryť zákon; dvojklik by preskočil odpoveď.
-  part('guess-why').addEventListener('click', (event) => { if (!view.isRepeat(event)) page('why'); });
-  part('guess-back').addEventListener('click', () => page('guess'));
+  part('to-samples').addEventListener('click', () => {
+    go(2);
+    const [first] = part('samples').querySelectorAll('button');
+    if (!first) return;
+    first.focus({ preventScroll: true });
+    part('samples').parentElement.scrollIntoView({ block: 'nearest' });
+  });
 
   // ---- výsledok ----
 
   for (const id of TESTS) get(`test-${id}`).addEventListener('click', () => s.setTest(id));
 
   async function pick(testId, digit) {
-    s.setTest(testId);
-    if (stop !== 4) show(4);
     await s.selectDigit(testId, digit);
     showRows();
   }
   function showRows() {
-    const panel = get('rows-panel');
-    if (stop === 4 && !panel.hidden) panel.scrollIntoView({ block: 'nearest' });
+    if (stop === 3) get('rows-panel').scrollIntoView({ block: 'nearest' });
   }
 
-  part('excluded-open').addEventListener('click', () => { excludedOpen = !excludedOpen; renderExcluded(); });
-  function renderExcluded() {
-    const dataset = active();
-    const button = part('excluded-open');
-    button.hidden = !dataset || !dataset.excluded.length;
-    button.setAttribute('aria-expanded', String(excludedOpen));
-    // data-reveals sľubuje, že klik nič neskryje; po otvorení je z tlačidla prepínač.
-    if (excludedOpen) button.removeAttribute('data-reveals'); else button.setAttribute('data-reveals', 'excluded-*');
-    fill(button, t(excludedOpen ? 'ui.hideExcluded' : 'ui.showExcluded'));
-    part('excluded').hidden = !excludedOpen || button.hidden;
-    fill(part('excluded'), dataset ? el('ul', {}, view.excluded(dataset).map((x) => el('li', { 'data-testid': x.anchor, 'data-value': x.value },
-      el('strong', {}, `${x.text} × ${x.label}`), el('span', {}, x.examples.join('; '))))) : null);
+  // Kotva s jednou hodnotou, ktorá je v HTML napevno.
+  function put(name, item) {
+    const node = get(name);
+    node.hidden = !item;
+    fill(node, item ? item.text : null);
+    if (item && item.value !== undefined) node.setAttribute('data-value', item.value);
+    if (item && item.code !== undefined) node.setAttribute('data-code', item.code);
+  }
+  const paragraphs = (texts) => texts.map((x) => el('p', {}, x));
+  const pairs = (items) => items.map((x) => el('div', {}, el('dt', {}, x.label), view.value(x, 'dd')));
+
+  function renderBasics(dataset, { datasets, selectedDigit }) {
+    const { verdict, one, used, warning, note } = view.summary(dataset);
+    get('verdict').setAttribute('data-code', verdict.code);
+    fill(get('verdict'), el('h3', {}, verdict.short), el('p', {}, verdict.text));
+    put('result-one', one);
+    put('count-used', used);
+    put('main-warning', warning);
+    put('result-note', note);
+    BF.chart.mount(get('chart-first'), { kind: 'digits', dataset, testId: 'first', selectedDigit },
+      { simple: true, height: innerWidth < 900 ? 300 : clamp(innerHeight - 330, 300, 470), onDigit: (digit) => pick('first', digit) });
+    const many = datasets.length > 1;
+    part('which').hidden = !many;
+    part('which-one').hidden = many;
+    fill(part('which-one'), dataset.name);
+    fill(part('which'), datasets.map((d) => el('option', { value: d.id }, d.name)));
+    part('which').value = dataset.id;
   }
 
-  // Graf a tabuľka jedného testu; tretia zastávka ukazuje vždy prvú číslicu, o ktorej hovorí záver.
-  function renderCharts(state) {
-    const dataset = active();
-    if (!dataset) return;
-    const { testId, selectedDigit } = state;
-    const shown = stop === 3 ? 'first' : testId;
+  function renderDetails(dataset, { testId, selectedDigit }) {
+    const { before, main, after } = BF.verdictText(dataset);
+    fill(get('verdict-text'), paragraphs([...before, main, ...after]));
+    const warnings = view.warnings(dataset);
+    fill(part('warnings'), warnings.length ? warnings.map((x) => view.value(x, 'li')) : null);
+    part('warnings').parentElement.hidden = !warnings.length;
+
+    const onDigit = (digit) => pick(testId, digit);
     for (const id of TESTS) {
       get(`test-${id}`).setAttribute('aria-pressed', String(id === testId));
+      if (id === 'first') continue;          // graf prvej číslice je v základe
       const box = document.querySelector(`[data-chart="${id}"]`);
-      box.hidden = id !== shown;
+      box.hidden = id !== testId;
       if (!box.hidden) {
         BF.chart.mount(get(`chart-${id}`), { kind: 'digits', dataset, testId: id, selectedDigit },
-          { height: innerWidth < 900 ? 280 : 380, onDigit: (digit) => pick(id, digit) });
+          { height: innerWidth < 900 ? 280 : 360, onDigit });
       }
     }
-    fill(part('digits'), view.digitsTable(dataset, testId, { selectedDigit, onDigit: (digit) => pick(testId, digit) }));
+    fill(part('digits'), view.digitsTable(dataset, testId, { selectedDigit, onDigit }));
     const { message, items } = view.flags(dataset, testId);
     fill(get('flags'), el('p', {}, message), items.length ? el('ul', {}, items.map((x) => el('li', {},
       el('button', { type: 'button', 'data-flag': x.flag, onclick: () => pick(testId, x.digit) },
         el('span', {}, el('b', {}, String(x.digit)), x.text.slice(String(x.digit).length)), ' ', el('strong', {}, x.direction))))) : null);
-    fill(part('about-png'), t('ui.aboutPng', { test: t(`test.${testId}`) }));
-  }
+    fill(part('stats'), pairs(view.stats(dataset, testId)));
 
-  function renderDetails(dataset) {
+    fill(part('counts'), pairs(view.counts(dataset).filter((x) => x.key !== 'used')));
+    fill(part('excluded'), dataset.excluded.length
+      ? el('ul', {}, view.excluded(dataset).map((x) => el('li', { 'data-testid': x.anchor, 'data-value': x.value },
+        el('strong', {}, `${x.text} × ${x.label}`), el('span', {}, x.examples.join('; ')))))
+      : el('p', {}, t('excluded.none')));
+
     const texts = view.method();
-    fill(get('details-panel'),
-      el('div', { class: 'details-tests' }, TESTS.map((id) => el('section', {},
-        el('h3', {}, t(`test.${id}`)),
-        el('dl', {}, view.stats(dataset, id).map((x) => el('div', { class: x.key === 'verdict' ? 'wide' : null }, el('dt', {}, x.label), view.value(x, 'dd'))))))),
-      el('h3', {}, t('formula.title')),
-      el('dl', { class: 'formulas' }, texts.formulas.map((x) => el('div', {}, el('dt', {}, x.label), el('dd', {}, x.text)))),
-      el('p', {}, texts.symbols),
-      el('div', { class: 'details-text' },
-        el('section', {}, el('h3', {}, t('method.title')), [...texts.meaning, ...texts.method].map((x) => el('p', {}, x))),
-        el('section', {}, el('h3', {}, t('limits.title')), texts.limits.map((x) => el('p', {}, x)))));
+    fill(part('formulas'), el('dl', {}, texts.formulas.map((x) => el('div', {}, el('dt', {}, x.label), el('dd', {}, x.text)))), el('p', {}, texts.symbols));
+    fill(part('method'), paragraphs([...texts.meaning, ...texts.method]));
+    fill(part('limits'), paragraphs(texts.limits));
+    fill(part('about-png'), t('ui.aboutPng', { test: t(`test.${testId}`) }));
   }
 
   function renderResult(state) {
     const dataset = active();
-    if (!dataset) {
-      // Prázdne skryté prvky s kotvou by čítačka aj testy našli.
-      for (const node of [get('verdict'), part('counts'), part('warnings'), part('excluded'), get('flags'), get('details-panel'), part('digits')]) fill(node);
+    if (dataset) {
+      renderBasics(dataset, state);
+      renderDetails(dataset, state);
       return;
     }
-    const { before, main, after } = BF.verdictText(dataset);
-    get('verdict').setAttribute('data-code', dataset.verdict.code);
-    fill(get('verdict'), before.map((x) => el('p', { class: 'before' }, x)), el('p', { class: 'verdict-main' }, main), after.map((x) => el('p', {}, x)));
-    fill(part('counts'), view.counts(dataset).map((x) => el('div', { class: x.key }, el('dt', {}, x.label), view.value(x, 'dd'))));
-    fill(part('warnings'), view.warnings(dataset).map((x) => view.value(x, 'li')));
-    renderExcluded();
-    renderDetails(dataset);
-    const many = state.datasets.length > 1;
-    part('which').hidden = !many;
-    part('which-one').hidden = many;
-    fill(part('which-one'), dataset.name);
-    fill(part('which'), state.datasets.map((d) => el('option', { value: d.id }, d.name)));
-    part('which').value = dataset.id;
+    // Prázdne skryté prvky s kotvou by čítačka aj testy našli.
+    for (const node of [get('verdict'), get('verdict-text'), get('flags'), ...['warnings', 'digits', 'stats', 'counts', 'excluded'].map(part)]) fill(node);
   }
   part('which').addEventListener('change', async () => {
     stay = true;
@@ -595,8 +591,7 @@
           if (stop !== 3 && s.state.datasets.some((d) => d.sampleId === x.id)) go(3);
           view.keepFocus('verdict');
         } }, x.name),
-      el('div', { id: `ukazka-${x.id}` },
-        el('p', { class: x.generated ? 'kind' : 'kind real' }, x.kind), el('p', {}, x.about), el('p', { class: 'small' }, x.source)))));
+      el('p', { id: `ukazka-${x.id}` }, el('span', {}, x.short), ' ', el('span', { class: 'kind' }, x.kind)))));
   }
 
   function renderDatasets({ datasets }) {
@@ -606,19 +601,24 @@
       return el('li', { 'data-testid': `dataset-${i + 1}` }, select,
         el('span', {}, `${view.columnName(d)}, ${t('count.numbers', { n: d.counts.used })}`), reopen, remove);
     }));
-    fill(part('toggles'), datasets.map((d, i) => el('li', {}, el('label', {}, compare.toggle(d, i + 1), ' ', el('span', {}, d.name)))));
+    // Zaškrtnutie, čo je v grafe, patrí priamo k názvu v tabuľke; druhý zoznam súborov netreba.
+    const table = datasets.length > 1 ? view.compareTable(datasets) : null;
+    if (table) {
+      [...table.tBodies[0].rows].forEach((row, i) => fill(row.cells[0],
+        el('label', {}, compare.toggle(datasets[i], i + 1), ' ', el('span', {}, datasets[i].name))));
+    }
+    fill(part('compare-table'), table);
   }
 
   function render(state) {
     const target = view.next(prev, state);
     prev = state;
     parts.forEach((p) => p.update(state));
+    guessBox.update();
     const changed = (...keys) => !drawn || drawn.lang !== state.lang || keys.some((k) => drawn[k] !== state[k]);
     if (changed()) { renderSamples(); guess.update(); }
     if (changed('datasets')) renderDatasets(state);
-    if (drawn && drawn.activeId !== state.activeId) excludedOpen = false;
-    if (changed('datasets', 'activeId')) renderResult(state);
-    if (changed('datasets', 'activeId', 'testId', 'selectedDigit')) renderCharts(state);
+    if (changed('datasets', 'activeId', 'testId', 'selectedDigit')) renderResult(state);
     part('compare-add').hidden = state.datasets.length > 1;
     part('input').hidden = state.pending.length > 0;
     drawn = state;
@@ -630,7 +630,7 @@
   }
 
   render(s.state);
-  show(1);
+  go(1, false);
   // Písma sú vložené, ale prehliadač ich rozbalí až po prvom vykreslení; výška nadpisu posunie graf.
   document.fonts.ready.then(() => guess.update());
 })();

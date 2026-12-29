@@ -178,8 +178,8 @@ Nové AK-38 až AK-42, zmenené AK-2, 5, 16 až 18, 21, 24, 27, 29 až 31, nové
     - Rukopis stráca vlastnú tlač (`ownPrint`). So zatvorenými podrobnosťami by Ctrl+P vytlačilo len abstrakt, preto tlačí spoločnú správu.
     - PNG so zatvorenými podrobnosťami ukladá prvú číslicu, aj keď bol predtým zvolený iný test.
     - Na mobile sa celá úvodná karta do prvej obrazovky nezmestí. Meria sa jej nadpis a veta o 30 číslach zo 100.
-- [ ] **U-18 až U-22 Úprava návrhov 1 až 5** (paralelne), podľa SPEC, časti 7 a 8.
-- [ ] **U-23 Záver:** zmazať nepoužité texty z `i18n.js` (`app.intro`, `explain.law`, `explain.why`, `explain.when`, `explain.whenNot`, ak ich už nič nepoužíva), nové náhľady cez `tools/nahlady.cjs`, celý build a všetky testy.
+- [x] **U-18 až U-22 Úprava návrhov 1 až 5** (paralelne), podľa SPEC, časti 7 a 8.
+- [x] **U-23 Záver:** zmazať nepoužité texty z `i18n.js` (`app.intro`, `explain.law`, `explain.why`, `explain.when`, `explain.whenNot`, ak ich už nič nepoužíva), nové náhľady cez `tools/nahlady.cjs`, celý build a všetky testy.
 
 Po U-7 a znova po U-16 matematik nezávisle prepočíta výsledky (režim B).
 

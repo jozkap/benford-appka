@@ -107,8 +107,8 @@ for (const id of TESTS) {
     await app.open();
     await app.add(dataset('faktury'));
     await app.selectTest(id);
-    await expect(app.get(`chart-${id}`)).toBeVisible();
-    await expect(app.get(`digits-${id}`)).toBeVisible();
+    await expect(await app.show(`chart-${id}`)).toBeVisible();
+    await expect(await app.show(`digits-${id}`)).toBeVisible();
     const inOrder = await app.get(`digits-${id}`).locator(`[data-testid^="digit-${id}-"]`)
       .evaluateAll((nodes) => nodes.map((x) => [x.dataset.testid, x.dataset.count, x.dataset.flag || null]));
     const direction = (d, i) => (flaggedDigits.includes(d) ? (counts[id][i] / n > expected[i] ? 'high' : 'low') : null);

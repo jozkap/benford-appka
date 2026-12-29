@@ -27,14 +27,17 @@
 
 <main class="work">
 <section class="home" data-testid="view-data">
-  <div class="lead">
-    <h1 data-i18n="ui.heading"></h1>
-    <ul class="tally" data-part="tally"></ul>
-    <div class="lead-text" data-part="lead-text">
-      <p data-i18n="ui.intro"></p>
-      <p class="muted" data-i18n="app.privacy"></p>
+  <h1 data-i18n="ui.heading"></h1>
+
+  <section class="intro" data-testid="intro-card">
+    <h2 data-i18n="intro.title"></h2>
+    <div class="intro-text">
+      <p data-i18n="intro.look"></p>
+      <p class="intro-key" data-i18n="intro.surprise"></p>
+      <p data-i18n="intro.why"></p>
     </div>
-  </div>
+    <div class="intro-chart" data-part="intro-chart"></div>
+  </section>
 
   <section class="input" data-part="input" data-i18n-attr="aria-label:input.title">
     <div class="drop" data-testid="drop-zone">
@@ -42,67 +45,79 @@
         <input type="file" multiple data-testid="file-input" accept=".csv,.txt,.tsv,.xlsx,.xlsm"></label>
       <p class="drop-text"><span data-i18n="ui.dropAnywhere"></span> <span class="muted" data-i18n="input.formats"></span></p>
     </div>
-    <div class="openers" data-part="openers">
-      <button type="button" class="button" data-part="open-paste" aria-controls="paste-box" data-i18n="ui.paste"></button>
-      <button type="button" class="button" data-part="open-samples" aria-controls="samples-box" data-i18n="ui.samples"></button>
-    </div>
-    <div class="paste" id="paste-box" data-part="paste-box">
-      <label for="paste" data-i18n="ui.pasteLabel"></label>
+    <button type="button" class="button plain paste-open" data-testid="paste-open"></button>
+    <p class="muted small privacy" data-i18n="app.privacy"></p>
+    <div class="paste" data-part="paste-box">
+      <label for="paste" data-i18n="input.pasteLabel"></label>
       <textarea id="paste" data-testid="paste-input" rows="5" spellcheck="false" aria-describedby="paste-hint"></textarea>
       <p class="muted" id="paste-hint" data-i18n="input.pasteHint"></p>
       <button type="button" class="button" data-testid="paste-submit" data-i18n="input.pasteSubmit"></button>
     </div>
-    <div class="samples" id="samples-box" data-part="samples-box">
-      <div class="samples-head">
-        <h2 data-i18n="ui.samplesTitle"></h2>
-        <button type="button" class="button" data-part="all-samples"></button>
-      </div>
-      <ul data-part="samples"></ul>
-    </div>
   </section>
 
   <section class="import" data-testid="import-panel" hidden>
-    <div class="import-form">
-      <h2 data-i18n="import.title" tabindex="-1" data-part="import-heading"></h2>
-      <p class="import-name"><strong data-testid="import-name"></strong> <span class="muted" data-testid="import-progress"></span></p>
-      <div class="field" data-field><label for="im-sheet" data-i18n="import.sheet"></label><select id="im-sheet" data-testid="import-sheet"></select></div>
-      <div class="field" data-field><label for="im-column" data-i18n="import.column"></label><select id="im-column" data-testid="import-column"></select></div>
-      <div class="field" data-field><label for="im-format" data-i18n="import.format"></label><select id="im-format" data-testid="import-format"></select></div>
-      <div class="field" data-field><label for="im-delimiter" data-i18n="import.delimiter"></label><select id="im-delimiter" data-testid="import-delimiter"></select></div>
-      <label class="check" data-field><input type="checkbox" data-testid="import-header"> <span data-i18n="import.header"></span></label>
-      <div aria-live="polite">
-        <p class="import-count" data-testid="import-count"></p>
-        <div class="note" data-testid="import-warning"></div>
-        <div class="note bad" data-testid="import-error"></div>
-      </div>
-      <div class="actions">
-        <button type="button" class="button primary" data-testid="import-confirm" data-i18n="import.confirm"></button>
-        <button type="button" class="button" data-part="confirm-all" aria-describedby="confirm-all-hint" hidden></button>
-        <button type="button" class="button plain" data-testid="import-cancel" data-i18n="import.cancel"></button>
-      </div>
-      <p class="muted" id="confirm-all-hint" data-part="confirm-all-hint" data-i18n="ui.confirmAllHint" hidden></p>
+    <h2 data-i18n="import.title" tabindex="-1" data-part="import-heading"></h2>
+    <p class="import-name"><strong data-testid="import-name"></strong> <span class="muted" data-testid="import-progress"></span></p>
+    <div class="field" data-field><label for="im-column" data-i18n="import.column"></label><select id="im-column" data-testid="import-column"></select></div>
+    <div aria-live="polite">
+      <p class="import-count" data-testid="import-count"></p>
+      <div class="note" data-testid="import-warning"></div>
+      <div class="note bad" data-testid="import-error"></div>
     </div>
-    <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div class="grid" data-testid="import-preview"></div></div>
+    <div class="actions">
+      <button type="button" class="button primary" data-testid="import-confirm" data-i18n="import.confirm"></button>
+      <button type="button" class="button" data-part="confirm-all" aria-describedby="confirm-all-hint" hidden></button>
+      <button type="button" class="button plain" data-testid="import-cancel" data-i18n="import.cancel"></button>
+    </div>
+    <p class="muted" id="confirm-all-hint" data-part="confirm-all-hint" data-i18n="ui.confirmAllHint" hidden></p>
+    <button type="button" class="button plain more" data-testid="import-more"></button>
+    <div class="import-options" data-part="import-options">
+      <div class="import-fields">
+        <div class="field" data-field><label for="im-sheet" data-i18n="import.sheet"></label><select id="im-sheet" data-testid="import-sheet"></select></div>
+        <div class="field" data-field><label for="im-format" data-i18n="import.format"></label><select id="im-format" data-testid="import-format"></select></div>
+        <div class="field" data-field><label for="im-delimiter" data-i18n="import.delimiter"></label><select id="im-delimiter" data-testid="import-delimiter"></select></div>
+        <label class="check" data-field><input type="checkbox" data-testid="import-header"> <span data-i18n="import.header"></span></label>
+        <p class="muted small" data-part="import-total"></p>
+      </div>
+      <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div class="grid" data-testid="import-preview"></div></div>
+    </div>
   </section>
 
   <section class="compare" data-testid="view-compare" data-i18n-attr="aria-label:compare.title">
     <p class="muted" data-testid="compare-empty"></p>
     <div class="compare-body" data-part="compare-content">
-      <div class="compare-head">
-        <h2 data-i18n="ui.compareTitle"></h2>
+      <h2 data-i18n="ui.compareTitle"></h2>
+      <div data-testid="compare-chart"></div>
+      <button type="button" class="button plain more" data-testid="compare-more"></button>
+      <div class="compare-details" data-testid="compare-details">
         <div class="field-inline"><label for="cmp-test" data-i18n="compare.test"></label><select id="cmp-test" data-testid="compare-test"></select></div>
-      </div>
-      <div class="compare-chart" data-testid="compare-chart"></div>
-      <div class="compare-notes">
         <div class="note" data-testid="compare-size-warning"></div>
+        <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:compare.more"><div class="grid" data-part="compare-detail-table"></div></div>
+        <p class="muted small" data-i18n="compare.scope"></p>
         <button type="button" class="button" data-testid="compare-export-csv" data-i18n="export.compareCsv"></button>
       </div>
     </div>
   </section>
 
   <div class="note bad limit" data-testid="compare-limit" role="status"></div>
-  <div data-part="table"></div>
-  <p class="muted small scope" data-part="scope" data-i18n="compare.scope"></p>
+  <section class="list" data-part="list" aria-labelledby="list-title">
+    <div class="list-head">
+      <h2 id="list-title" data-i18n="dataset.list"></h2>
+      <button type="button" class="button plain more" data-testid="columns-toggle"></button>
+    </div>
+    <p class="muted small" data-part="columns-hint" data-i18n="ui.columnsHint"></p>
+    <div data-part="table"></div>
+  </section>
+
+  <section class="samples" data-part="samples-box">
+    <div class="samples-head">
+      <h2 data-i18n="sample.title"></h2>
+      <button type="button" class="button plain" data-part="all-samples"></button>
+    </div>
+    <ul data-part="samples"></ul>
+    <button type="button" class="button plain more" data-testid="samples-toggle"></button>
+    <div class="about" data-part="samples-about"></div>
+  </section>
 </section>
 
 <section class="detail" data-testid="view-result" data-i18n-attr="aria-label:ui.navDetail">
@@ -111,19 +126,13 @@
     <button type="button" class="button plain" data-part="close" data-i18n="ui.close"></button>
   </div>
   <div class="verdict" data-testid="verdict" tabindex="-1"></div>
-  <ul class="warnings" data-part="warnings"></ul>
-  <dl class="counts" data-part="counts"></dl>
-  <div class="tests" role="group" data-i18n-attr="aria-label:test.label">
-    <button type="button" data-testid="test-first" data-i18n="test.first"></button>
-    <button type="button" data-testid="test-second" data-i18n="test.second"></button>
-    <button type="button" data-testid="test-first2" data-i18n="test.first2"></button>
-  </div>
-  <section data-test="first"><div data-testid="chart-first"></div><div class="grid digits"></div></section>
-  <section data-test="second"><div data-testid="chart-second"></div><div class="grid digits"></div></section>
-  <section data-test="first2"><div data-testid="chart-first2"></div><div class="grid digits tall" tabindex="0" role="region" data-i18n-attr="aria-label:test.first2"></div></section>
-  <section class="rows" data-testid="rows-panel" hidden>
+  <p class="one" data-testid="result-one"></p>
+  <p class="muted"><span data-i18n="count.used"></span>: <span data-testid="count-used"></span></p>
+  <div class="chart" data-testid="chart-first"></div>
+  <p class="muted" data-i18n="rows.hintChart"></p>
+  <section class="rows" data-testid="rows-panel" tabindex="-1" aria-labelledby="rows-title" hidden>
     <div class="rows-head">
-      <h3 data-part="rows-title"></h3>
+      <h3 id="rows-title" data-part="rows-title"></h3>
       <button type="button" class="button plain" data-testid="rows-close" data-i18n="rows.close"></button>
     </div>
     <p class="muted"><span data-testid="rows-total"></span> <span class="rows-range" data-part="rows-range"></span></p>
@@ -134,24 +143,44 @@
       <button type="button" class="button" data-testid="rows-next" data-i18n="rows.next"></button>
     </div>
   </section>
-  <h3 data-i18n="flags.title"></h3>
-  <div class="flags" data-testid="flags"></div>
-  <h3 data-i18n="excluded.title"></h3>
-  <div class="excluded" data-part="excluded"></div>
-  <h3 data-i18n="export.title"></h3>
-  <div class="actions exports">
-    <button type="button" class="button" data-testid="export-png" data-i18n="export.png"></button>
-    <button type="button" class="button" data-testid="export-csv" data-i18n="export.csv"></button>
-    <button type="button" class="button" data-testid="export-report" data-i18n="export.report"></button>
+  <p class="note" data-testid="main-warning"></p>
+  <p class="muted small" data-testid="result-note"></p>
+  <div class="result-actions">
+    <button type="button" class="button primary" data-testid="details-toggle"></button>
+    <button type="button" class="button plain" data-testid="export-png" data-i18n="export.png"></button>
+    <button type="button" class="button plain" data-testid="export-report" data-i18n="export.report"></button>
+    <button type="button" class="button plain" data-testid="another-file" data-i18n="result.another"></button>
   </div>
-  <h3 data-i18n="details.title"></h3>
-  <button type="button" class="button" data-testid="details-toggle"></button>
-  <div class="details" data-testid="details-panel"></div>
+  <div class="details" data-testid="details-panel">
+    <p data-i18n="details.lead"></p>
+    <h3 data-i18n="verdict.title"></h3>
+    <div class="texts" data-testid="verdict-text"></div>
+    <h3 data-i18n="warnings.title"></h3>
+    <ul class="texts" data-part="warnings"></ul>
+    <h3 data-i18n="test.label"></h3>
+    <div class="tests" role="group" data-i18n-attr="aria-label:test.label">
+      <button type="button" data-testid="test-first" data-i18n="test.first"></button>
+      <button type="button" data-testid="test-second" data-i18n="test.second"></button>
+      <button type="button" data-testid="test-first2" data-i18n="test.first2"></button>
+    </div>
+    <section data-test="first"><div class="grid digits"></div></section>
+    <section data-test="second"><div data-testid="chart-second"></div><div class="grid digits"></div></section>
+    <section data-test="first2"><div data-testid="chart-first2"></div><div class="grid digits tall" tabindex="0" role="region" data-i18n-attr="aria-label:test.first2"></div></section>
+    <h3 data-i18n="flags.title"></h3>
+    <div class="flags" data-testid="flags"></div>
+    <h3 data-i18n="details.title"></h3>
+    <dl class="values" data-part="stats"></dl>
+    <div class="texts" data-part="meaning"></div>
+    <h3 data-i18n="excluded.title"></h3>
+    <dl class="counts" data-part="counts"></dl>
+    <div class="excluded" data-part="excluded"></div>
+    <div class="texts" data-part="method"></div>
+    <button type="button" class="button csv" data-testid="export-csv" data-i18n="export.csv"></button>
+  </div>
 </section>
 
 <section class="explain" data-testid="view-explain">
   <h2 data-i18n="explain.title"></h2>
-  <p class="explain-law" data-i18n="explain.law"></p>
   <div class="explain-try">
     <div class="rate">
       <label for="rate" data-i18n="explain.rate"></label>

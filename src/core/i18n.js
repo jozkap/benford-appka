@@ -30,9 +30,6 @@
   const TEXTS = {
     // Spoločné a navigácia
     'app.title': ['Benfordov zákon', "Benford's law"],
-    'app.intro': [
-      'Nahrajte stĺpec čísel a appka porovná ich číslice s Benfordovým zákonom.',
-      "Load a column of numbers and the app compares their digits with Benford's law."],
     'app.privacy': [
       'Súbory zostávajú vo vašom počítači, nikam sa neposielajú.',
       'Your files stay on your computer and are not sent anywhere.'],
@@ -551,12 +548,6 @@
 
     // Vysvetlenie zákona
     'explain.title': ['Prečo je jednotka najčastejšia', 'Why 1 is the most common first digit'],
-    'explain.law': [
-      'V mnohých súboroch čísel sa prvé číslice nevyskytujú rovnako často. Jednotkou začína asi 30\u00a0% čísel, deviatkou len necelých 5\u00a0%. Tomu hovoríme Benfordov zákon.',
-      "In many collections of numbers, first digits are not equally common. About 30% of the numbers start with 1 and fewer than 5% with 9. This is called Benford's law."],
-    'explain.why': [
-      'Predstavte si číslo, ktoré stále rastie rovnakým tempom. Aby sa z 1 dostalo na 2, musí sa zdvojnásobiť. Z 9 na 10 mu stačí narásť o devätinu. Preto začína jednotkou najdlhšie a deviatkou najkratšie.',
-      'Imagine a number that keeps growing at the same rate. To get from 1 to 2 it has to double. To get from 9 to 10 it only has to grow by a ninth. So it spends the longest time starting with 1 and the shortest starting with 9.'],
     'explain.rate': ['Tempo rastu na jeden krok', 'Growth rate per step'],
     'explain.rateValue': ['{rate} za krok', '{rate} per step'],
     'explain.live': [
@@ -572,13 +563,7 @@
     'explain.when1': ['počty obyvateľov miest a krajín', 'populations of cities and countries'],
     'explain.when2': ['sumy platieb a faktúr', 'amounts of payments and invoices'],
     'explain.when3': ['rozlohy krajín a jazier', 'areas of countries and lakes'],
-    'explain.when': [
-      'Pri číslach cez viac rádov, ktoré vznikli rastom, násobením alebo spojením rôznych zdrojov. Príkladom je počet obyvateľov alebo sumy platieb.',
-      'With numbers over several orders of magnitude that come from growth, multiplication or a mix of sources. Examples are populations and payment amounts.'],
     'explain.whenNotTitle': ['Kedy zvyčajne nesedí', 'When it usually does not fit'],
-    'explain.whenNot': [
-      'Pri pridelených číslach, ako sú telefóny, PSČ a poradové čísla. Ani pri dátach s úzkym rozsahom, ako je výška ľudí, alebo s umelým minimom či maximom.',
-      'With assigned numbers such as phone numbers, postcodes and serial numbers. Nor with data in a narrow range, such as human height, or with an artificial minimum or maximum.'],
     'explain.whenNot1': ['telefónne čísla, PSČ a poradové čísla', 'phone numbers, postcodes and serial numbers'],
     'explain.whenNot2': ['výška alebo vek ľudí', 'human height or age'],
     'explain.whenNot3': ['ceny typu 9,99', 'prices such as 9.99'],
