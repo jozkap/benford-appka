@@ -5,6 +5,7 @@
 //
 //   BF.view.columnName(dataset)              názov stĺpca, bez hlavičky „Stĺpec B“
 //   BF.view.summary(dataset)                 základ výsledku: {verdict, one, used, warning, note}
+//   BF.view.notable(dataset)                 najnápadnejšia prvá číslica pri odchýlke, inak null
 //   BF.view.sample(sample)                   {id, name, short, about, source, kind, generated} v jazyku appky
 //   BF.view.counts(dataset)                  Item[]: count-total, count-used, count-excluded
 //   BF.view.warnings(dataset)                Item[]: warning-<code>
@@ -13,7 +14,7 @@
 //   BF.view.stats(dataset, testId)           Item[]: hodnoty podrobností jedného testu
 //   BF.view.method()                         {method, meaning, formulas, symbols, limits}: texty metodiky
 //   BF.view.digitsTable(dataset, testId, o)  <table data-testid="digits-<test>">; o: selectedDigit, linked, onDigit
-//   BF.view.compareTable(datasets)           <table data-testid="compare-table">: súbor, počet čísel, záver
+//   BF.view.compareTable(datasets, name)     <table data-testid="compare-table">: súbor, počet čísel, záver; name(d, i): obsah bunky s názvom
 //   BF.view.compareDetails(datasets, testId) <table data-testid="compare-detail-table">: všetky hodnoty testu
 //   BF.view.sizesDiffer(datasets, testId)    treba upozornenie na rozdielne n?
 //   BF.view.datasetControls(dataset, s, o)   {select, reopen, remove}: tlačidlá; o: onSelect
@@ -42,10 +43,12 @@
 
   // ---- texty a hodnoty ----
 
-  function sample({ id, name, short, about, source, generated }) {
+  function sample({ id, name, short, about, source, generated, start }) {
     const lang = BF.getLang();
     return {
-      id, generated, name: name[lang], short: short[lang], about: about[lang],
+      id, generated, name: name[lang], about: about[lang],
+      // Komu je jedno, ktorou začať, tomu pomôže jedno odporúčanie.
+      short: start ? `${BF.t('sample.first')} ${short[lang]}` : short[lang],
       source: BF.t('sample.source', { source }), kind: BF.t(generated ? 'sample.generated' : 'sample.real'),
     };
   }
@@ -64,6 +67,7 @@
   // vyradených hodnôt a málo čísel. Presnejší dôvod má prednosť pred úzkym rozsahom, ktorý platí zvyčajne s ním.
   // Pri týchto záveroch o počte čísel hovorí už samotný záver.
   const BY_PRIORITY = ['years', 'sequential', 'leading_zeros', 'narrow_range', 'same_length', 'many_excluded'];
+  const UNSUITABLE = BY_PRIORITY.slice(0, 5);
   const SAYS_FEW = ['too_few', 'inconclusive'];
   function mainWarning({ warnings: list, verdict }) {
     const has = (code) => list.some((w) => w.code === code);
@@ -71,15 +75,29 @@
     return code && { key: 'main-warning', anchor: 'main-warning', text: BF.t(`mainWarning.${code}`), code };
   }
 
+  // Číslica, o ktorej hovorí veta pri výsledku a ktorú označí základný graf: spomedzi nápadných tá
+  // s najväčším rozdielom. Pri zhode a malom počte čísel by zvýraznenie tvrdilo viac, než záver.
+  const SAYS_DIFFERENT = ['small_deviation', 'inconclusive', 'deviation'];
+  function notable({ verdict, tests: { first } }) {
+    if (!SAYS_DIFFERENT.includes(verdict.code) || first.n < BF.stats.TESTS.first.minN) return null;
+    return first.digits.filter((d) => d.flag)
+      .reduce((most, d) => (most && Math.abs(most.diff) >= Math.abs(d.diff) ? most : d), null);
+  }
+
   // Všetko, čo má byť pri výsledku vidno pred otvorením podrobností, okrem grafu a tlačidiel.
   function summary(dataset) {
-    const { observed, expected } = dataset.tests.first.digits[0];
+    const digit = notable(dataset);
+    const { observed, expected } = digit || dataset.tests.first.digits[0];
+    // Rozdiel, ktorý by po zaokrúhlení na celé percentá zmizol, potrebuje desatinné miesto.
+    const places = digit && BF.fmt.pct(observed, 0) === BF.fmt.pct(expected, 0) ? 1 : 0;
+    const warning = mainWarning(dataset);
     return {
-      verdict: BF.verdictPlain(dataset),
-      one: { key: 'one', anchor: 'result-one', value: observed,
-        text: BF.t('result.one', { observed: BF.fmt.pct(observed, 0), expected: BF.fmt.pct(expected, 0) }) },
+      verdict: BF.verdictPlain(dataset, { warned: warning !== null && UNSUITABLE.includes(warning.code) }),
+      one: { key: 'one', anchor: 'result-one', value: observed, code: digit ? String(digit.digit) : '1',
+        text: BF.t(digit ? 'result.notable' : 'result.one', { ...(digit ? { digit: String(digit.digit) } : {}),
+          observed: BF.fmt.pct(observed, places), expected: BF.fmt.pct(expected, places) }) },
       used: counts(dataset).find((x) => x.key === 'used'),
-      warning: mainWarning(dataset),
+      warning,
       note: { key: 'note', anchor: 'result-note', text: BF.t('verdictNote.always') },
     };
   }
@@ -125,7 +143,7 @@
     const texts = (prefix, keys) => keys.map((key) => BF.t(`${prefix}.${key}`));
     return {
       method: texts('method', ['digits', 'skipped', 'chi2', 'mad', 'madSecond', 'flags', 'verdict', 'minimum']),
-      meaning: texts('details', ['pMeaning', 'madMeaning']),
+      meaning: texts('details', ['pMeaning', 'madMeaning', 'levelNote']),
       formulas: [
         ...TEST_IDS.map((id) => [`test.${id}`, id]),
         ['details.chi2', 'chi2'], ['details.df', 'df'], ['column.mad', 'mad'], ['details.madChance', 'madChance'], ['table.z', 'z'],
@@ -164,10 +182,10 @@
   }
 
   // Poradie riadkov je poradie pridania, preto compare-row-<n> patrí k dataset-<n>.
-  const compareTable = (datasets) => table({ 'data-testid': 'compare-table' }, BF.t('compare.title'),
+  const compareTable = (datasets, name = (d) => d.name) => table({ 'data-testid': 'compare-table' }, BF.t('compare.title'),
     ['compare.name', 'compare.count', 'column.verdict'].map((k) => BF.t(k)),
     datasets.map((d, i) => BF.el('tr', { 'data-testid': `compare-row-${i + 1}` },
-      BF.el('th', { scope: 'row' }, d.name),
+      BF.el('th', { scope: 'row' }, name(d, i)),
       BF.el('td', {}, BF.fmt.int(d.counts.used)),
       BF.el('td', { 'data-code': d.verdict.code }, BF.t(`verdictShort.${d.verdict.code}`)))));
 
@@ -252,7 +270,7 @@
   }
 
   BF.view = {
-    value, columnName, sample, summary, mainWarning, counts, warnings, excluded, flags, stats, method,
+    value, columnName, sample, summary, notable, mainWarning, counts, warnings, excluded, flags, stats, method,
     digitsTable, compareTable, compareDetails, sizesDiffer, datasetControls, next, focus, keepFocus, isRepeat, cut, example,
   };
 })();

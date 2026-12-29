@@ -220,8 +220,14 @@
       counts: { total: cells.length, used, excluded: cells.length - used },
       transposed: view.transposed,
       warnings,
-      error: used === 0 ? { code: 'no_numbers', params: {} } : null,
+      error: used === 0 ? { code: noNumbers(view.columns, source.book ? source.book.sheets.length : 1), params: {} } : null,
     };
+  }
+
+  // Iný stĺpec má zmysel odporučiť, len keď v niektorom čísla sú.
+  function noNumbers(columns, sheets) {
+    if (columns.some((c) => c.numericCount > 0)) return 'no_numbers';
+    return sheets > 1 ? 'no_numbers_sheet' : 'no_numbers_file';
   }
 
   BF.createEngine = function createEngine() {

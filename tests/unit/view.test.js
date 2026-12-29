@@ -27,11 +27,31 @@ test('AK-16 základ výsledku: krátky záver, veta o jednotke, počet a stála 
   const { verdict, one, used, warning, note } = view.summary(d);
   assert.deepEqual(verdict, { code: 'consistent', short: BF.t('verdictShort.consistent'), text: BF.t('verdictPlain.consistent') });
   assert.deepEqual([one.anchor, one.value, one.text],
-    ['result-one', d.tests.first.digits[0].observed, 'Jednotkou začína 30\u00a0% vašich čísel, zákon čaká asi 30\u00a0%.']);
+    ['result-one', d.tests.first.digits[0].observed, 'Jednotkou začína 30\u00a0% čísel, zákon čaká asi 30\u00a0%.']);
   assert.deepEqual([used.anchor, used.value], ['count-used', 1200]);
   assert.equal(warning, null);
   assert.deepEqual([note.anchor, note.text], ['result-note', BF.t('verdictNote.always')]);
   assert.equal(BF.verdictPlain(dataset(powers(20))).text, 'Čísel je málo, výsledok preto nie je spoľahlivý. Treba ich aspoň 110.');
+});
+
+test('AK-16 pri odchýlke hovorí veta o nápadnej číslici s najväčším rozdielom, pri zhode o jednotke', () => {
+  // Podiely podľa zákona, len štvoriek je dvakrát toľko.
+  const shares = [301, 176, 125, 194, 79, 67, 58, 51, 46];
+  const cells = shares.flatMap((n, i) => Array.from({ length: n }, (_, j) => String((i + 1) * 10 ** (j % 5) + (j % 5 ? j % 7 : 0))));
+  const d = dataset(cells);
+  assert.notEqual(d.verdict.code, 'consistent');
+  assert.equal(view.notable(d).digit, 4);
+  const { one } = view.summary(d);
+  assert.deepEqual([one.code, one.value], ['4', d.tests.first.digits[3].observed]);
+  assert.match(one.text, /^Nápadná je najmä číslica 4: začína ňou 18\u00a0% čísel, zákon čaká asi 10\u00a0%\.$/);
+  assert.equal(view.notable(dataset(powers(1200))), null);
+  assert.equal(view.notable(dataset(powers(20))), null);
+});
+
+test('AK-21 pri konkrétnom dôvode sa všeobecná veta o nevhodných dátach neopakuje', () => {
+  const years = view.summary(dataset(Array.from({ length: 200 }, (_, i) => String(1900 + (i * 7) % 100))));
+  assert.equal(years.warning.code, 'years');
+  assert.equal(years.verdict.text, BF.t('verdictPlain.deviation.warned'));
 });
 
 test('AK-21 najviac jedno upozornenie: nevhodné dáta, potom málo čísel, bez opakovania záveru', () => {

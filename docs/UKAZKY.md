@@ -72,6 +72,7 @@ Jeden záznam je jeden stĺpec. Ak má Excel tri zaujímavé stĺpce, pridaj tri
 | `about` | jedna až tri vety v oboch jazykoch; začiatok je určený nižšie. V appke sú pod tlačidlom „O ukážkach“ aj so zdrojom. |
 | `source` | odkiaľ dáta sú; pri skutočných aj licencia. Zobrazuje sa rovnako v oboch jazykoch. |
 | `generated` | `false` pre skutočné dáta, `true` pre vypočítané alebo simulované; bez úvodzoviek |
+| `start` | nepovinné; `true` má najviac jedna ukážka, appka pri nej napíše „Začnite tu:“. Hodí sa taká, ktorá má jasný záver |
 
 Popis musí hneď na začiatku priznať, čo sú to za dáta:
 

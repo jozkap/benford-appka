@@ -39,7 +39,7 @@ test('začiatočný stav', () => {
   const { s } = create();
   assert.deepEqual(s.state, {
     lang: 'sk', busy: null, pending: [], pendingTotal: 0, pendingIndex: 0, datasets: [], activeId: null, testId: 'first',
-    selectedDigit: null, rows: null, compareIds: [], notices: [],
+    selectedDigit: null, rows: null, compareIds: [], notices: [], removed: null,
   });
   assert.throws(() => { s.state.testId = 'second'; }, TypeError);
 });
@@ -124,9 +124,14 @@ test('viac súborov naraz, jeden chybný, jeden zrušený', async () => {
   assert.equal(where(), 'c.csv 3/3');
   await s.confirmPending();
   assert.deepEqual(names(s), ['a.csv', 'c.csv']);
+  assert.equal(s.state.notices.length, 1, 'počas dávky chyba ostáva');
+  await s.dismissNotice(s.state.notices[0].id);
+  assert.deepEqual(s.state.notices, []);
+  await s.addText(' ');
+  assert.equal(s.state.notices.length, 1);
   await s.addFiles([file('d.csv', '1')]);
   assert.equal(where(), 'd.csv 1/1');
-  await s.dismissNotice(s.state.notices[0].id);
+  // Nový pokus starú chybu zmaže.
   assert.deepEqual(s.state.notices, []);
 });
 
@@ -137,15 +142,41 @@ test('chyby vstupu nezmažú načítané dáta a rovnaká správa sa neopakuje',
   const first = s.state;
   await s.addText('  ');
   await s.addText('');
+  assert.deepEqual(s.state.notices.map((n) => n.code), ['empty_paste']);
   await s.addFiles([]);
+  assert.equal(s.state.notices.length, 1);
   await s.addFiles([
     { name: 'velky.csv', size: 50 * 1024 * 1024 + 1, arrayBuffer: () => assert.fail('nemá sa čítať') },
     { name: 'zmizol.csv', size: 5, arrayBuffer: () => Promise.reject(new Error('NotFoundError')) },
   ]);
   assert.deepEqual(s.state.notices.map((n) => [n.code, n.params.name]),
-    [['empty_paste', undefined], ['file_too_large', 'velky.csv'], ['read_failed', 'zmizol.csv']]);
+    [['file_too_large', 'velky.csv'], ['read_failed', 'zmizol.csv']]);
   assert.equal(s.state.datasets, first.datasets);
   assert.deepEqual([s.state.pendingTotal, s.state.busy], [0, null]);
+});
+
+test('odstránený dataset sa dá vrátiť na svoje miesto, kým nezačne nový pokus', async () => {
+  const { s } = create();
+  for (const name of ['a.csv', 'b.csv', 'c.csv']) { await s.addFiles([file(name, '12\n13\n290')]); await s.confirmPending(); }
+  const before = s.state;
+  const b = before.datasets[1];
+  await s.setActive(b.id);
+  await s.remove(b.id);
+  assert.deepEqual([names(s), s.state.removed], [['a.csv', 'c.csv'], { id: b.id, name: 'b.csv' }]);
+  await s.restore();
+  assert.deepEqual([names(s), s.state.activeId, s.state.compareIds, s.state.removed], [['a.csv', 'b.csv', 'c.csv'], b.id, before.compareIds, null]);
+  await s.selectDigit('first', 1);
+  assert.equal(s.state.rows.total, 2, 'riadky sa stále dajú čítať');
+  await s.reopen(b.id);
+  await s.cancelPending();
+  await s.remove(b.id);
+  await s.addFiles([file('d.csv', '1')]);
+  assert.equal(s.state.removed, null);
+  await s.restore();
+  assert.deepEqual(names(s), ['a.csv', 'c.csv']);
+  await s.remove(s.state.datasets[0].id);
+  await s.dismissRemoved();
+  assert.equal(s.state.removed, null);
 });
 
 test('súbežné volania sa vykonajú v poradí volania', async () => {

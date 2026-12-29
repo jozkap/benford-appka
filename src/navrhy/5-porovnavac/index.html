@@ -27,7 +27,7 @@
 
 <main class="work">
 <section class="home" data-testid="view-data">
-  <h1 data-i18n="ui.heading"></h1>
+  <h1 data-part="heading"></h1>
 
   <section class="intro" data-testid="intro-card">
     <h2 data-i18n="intro.title"></h2>
@@ -84,7 +84,10 @@
   </section>
 
   <section class="compare" data-testid="view-compare" data-i18n-attr="aria-label:compare.title">
-    <p class="muted" data-testid="compare-empty"></p>
+    <div class="compare-none" data-part="compare-none">
+      <p data-testid="compare-empty"></p>
+      <button type="button" class="button" data-part="compare-add" data-i18n="ui.addFile"></button>
+    </div>
     <div class="compare-body" data-part="compare-content">
       <h2 data-i18n="ui.compareTitle"></h2>
       <div data-testid="compare-chart"></div>
@@ -127,6 +130,7 @@
   </div>
   <div class="verdict" data-testid="verdict" tabindex="-1"></div>
   <p class="one" data-testid="result-one"></p>
+  <p class="note" data-testid="main-warning"></p>
   <p class="muted"><span data-i18n="count.used"></span>: <span data-testid="count-used"></span></p>
   <div class="chart" data-testid="chart-first"></div>
   <p class="muted" data-i18n="rows.hintChart"></p>
@@ -143,7 +147,6 @@
       <button type="button" class="button" data-testid="rows-next" data-i18n="rows.next"></button>
     </div>
   </section>
-  <p class="note" data-testid="main-warning"></p>
   <p class="muted small" data-testid="result-note"></p>
   <div class="result-actions">
     <button type="button" class="button primary" data-testid="details-toggle"></button>
@@ -181,6 +184,7 @@
 
 <section class="explain" data-testid="view-explain">
   <h2 data-i18n="explain.title"></h2>
+  <p data-i18n="explain.lead"></p>
   <div class="explain-try">
     <div class="rate">
       <label for="rate" data-i18n="explain.rate"></label>

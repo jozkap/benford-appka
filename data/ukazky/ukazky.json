@@ -57,7 +57,8 @@
       "en": "Simulated data: 3000 made-up amounts, not real payments. For each one the computer multiplied 100 by a random factor eight times in a row. Such multiplication gives numbers over several orders of magnitude that are consistent with the law."
     },
     "source": "mulberry32, seed 20250101, n = 3000 (tests/reference/datasets.py)",
-    "generated": true
+    "generated": true,
+    "start": true
   },
   {
     "id": "faktury",

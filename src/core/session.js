@@ -97,6 +97,8 @@
     }
   }
 
+  const insert = (list, at, item) => [...list.slice(0, at), item, ...list.slice(at)];
+
   const normalizeLabel = (text) => text.replace(/\s+/g, ' ').trim();
 
   function assertDigit(testId, digit) {
@@ -119,7 +121,9 @@
       rows: null,
       compareIds: [],
       notices: [],
+      removed: null,
     });
+    let undo = null;           // čo treba na vrátenie posledného odstránenia
     let lastId = 0;
     let handled = 0;           // potvrdené a zrušené importy z tejto dávky
     let reading = 0;           // súbory z dávky, ktoré ešte len čakajú na prečítanie
@@ -148,6 +152,25 @@
     function notify(code, params = {}) {
       const same = (n) => n.code === code && n.params.name === params.name;
       set({ notices: [...state.notices.filter((n) => !same(n)), { id: nextId('n'), code, params }] });
+    }
+
+    // Nový pokus: staré chyby aj ponuka vrátiť odstránené už neplatia. Volá sa hneď pri kliknutí, aby
+    // nezmizla chyba súboru, ktorý sa ešte len číta.
+    function freshStart() {
+      if (state.notices.length) set({ notices: [] });
+      forgetRemoved();
+    }
+
+    // Do tejto chvíle si engine súbor odstráneného datasetu drží.
+    function forgetRemoved() {
+      if (!undo) return;
+      const { id } = undo.dataset;
+      undo = null;
+      set({ removed: null });
+      enqueue(() => {
+        selections.delete(id);
+        return release(id);
+      });
     }
 
     // Očakávaná chyba je notice; neočakávaná tiež, ale stopa zostane v konzole.
@@ -304,6 +327,7 @@
 
       async addFiles(files) {
         const list = Array.from(files);    // FileList sa vyprázdni, keď stránka vynuluje <input>
+        if (list.length) freshStart();
         return enqueue(async () => {
           reading += list.length;
           for (const file of list) {
@@ -316,6 +340,7 @@
       async addText(text) {
         const value = String(text);
         const base = () => BF.t('input.pastedName');
+        freshStart();
         return enqueue(async () => {
           reading++;
           await addPending(base, undefined, async () => {
@@ -326,6 +351,7 @@
       },
 
       async addSample(id) {
+        freshStart();
         return enqueue(async () => {
           const existing = state.datasets.find((d) => d.sampleId === id);
           if (!existing) await createSample(id);
@@ -358,6 +384,7 @@
       },
 
       async reopen(datasetId) {
+        freshStart();
         return enqueue(async () => {
           const dataset = state.datasets.find((d) => d.id === datasetId);
           if (!dataset || state.pending.some((p) => p.id === dataset.sourceId)) return;
@@ -380,20 +407,45 @@
       },
 
       async remove(id) {
+        freshStart();
         return enqueue(async () => {
           const at = state.datasets.findIndex((d) => d.id === id);
           if (at === -1) return;
           const datasets = state.datasets.filter((d) => d.id !== id);
           const wasActive = id === state.activeId;
           const neighbour = datasets[Math.min(at, datasets.length - 1)];
+          undo = { dataset: state.datasets[at], at, wasActive, compared: state.compareIds.indexOf(id) };
           set({
             datasets,
+            removed: { id, name: undo.dataset.name },
             compareIds: state.compareIds.filter((c) => c !== id),
             ...(wasActive ? { activeId: neighbour ? neighbour.id : null, selectedDigit: null, rows: null } : {}),
           });
-          selections.delete(id);
-          await release(id);
         });
+      },
+
+      // Vráti posledný odstránený dataset na jeho miesto.
+      async restore() {
+        return enqueue(async () => {
+          if (!undo) return;
+          const { dataset, at, wasActive, compared } = undo;
+          undo = null;
+          const entry = naming.get(dataset.id);
+          const { name, order } = uniqueName(entry.base(), new Set(state.datasets.map((d) => d.name)), entry.order);
+          entry.order = order;
+          const compareIds = compared === -1 || state.compareIds.length >= MAX_COMPARE ? state.compareIds
+            : insert(state.compareIds, compared, dataset.id);
+          set({
+            removed: null,
+            datasets: insert(state.datasets, at, { ...dataset, name }),
+            compareIds,
+            ...(wasActive || !state.activeId ? { activeId: dataset.id, selectedDigit: null, rows: null } : {}),
+          });
+        });
+      },
+
+      async dismissRemoved() {
+        forgetRemoved();
       },
 
       async selectDigit(testId, digit) {
@@ -442,7 +494,8 @@
           datasets.push(name === dataset.name ? dataset : { ...dataset, name });
         }
         const pending = state.pending.map((p) => ({ ...p, name: naming.get(p.id).base() }));
-        set({ lang: BF.getLang(), datasets, pending });
+        const removed = undo && { id: undo.dataset.id, name: naming.get(undo.dataset.id).base() };
+        set({ lang: BF.getLang(), datasets, pending, removed });
       },
 
       // Chyba mimo relácie, napríklad nevydarený export; code je zo zoznamu „error“ v SPEC, časť 5.

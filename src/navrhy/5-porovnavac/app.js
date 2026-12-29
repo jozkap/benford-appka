@@ -14,7 +14,7 @@
   const s = BF.createSession({ onChange: render });
   // Tabuľka súborov je zároveň tabuľkou porovnania, preto ju kreslí návrh.
   const compare = bind.compare(document, s, { table: false, chart: { get height() { return phone.matches ? null : 260; } } });
-  const details = bind.details(document, s, { onToggle(open) { if (open) get('details-toggle').scrollIntoView(); } });
+  const details = bind.details(document, s, { closeClass: 'button', onToggle(open) { if (open) get('details-toggle').scrollIntoView(); } });
   const parts = [
     bind.intro(document, s, { chart: { get height() { return phone.matches ? null : 220; } } }), bind.samples(document, s),
     bind.lang(document, s), bind.status(document, s), bind.notices(document, s),
@@ -42,6 +42,10 @@
 
   function layout() {
     const empty = !s.state.datasets.length;
+    // Výzva na druhý súbor patrí len do Porovnania.
+    const ask = area === 'compare' && s.state.datasets.length < 2;
+    part('compare-none').hidden = !ask;
+    document.body.toggleAttribute('data-ask', ask);
     const wide = area !== 'explain';
     detail = detail && !empty;
     get('view-data').hidden = !wide || (detail && narrow.matches);
@@ -105,7 +109,9 @@
 
   for (const x of ['data', 'result', 'compare', 'explain']) get(`nav-${x}`).addEventListener('click', () => go(x));
   for (const id of TESTS) get(`test-${id}`).addEventListener('click', () => s.setTest(id));
-  get('another-file').addEventListener('click', () => { go('data'); view.focus('file-input'); });
+  for (const node of [get('another-file'), part('compare-add')]) {
+    node.addEventListener('click', () => { go('data'); view.focus('file-input'); });
+  }
   part('close').addEventListener('click', closeDetail);
   get('view-result').addEventListener('keydown', (event) => { if (event.key === 'Escape') closeDetail(); });
   narrow.addEventListener('change', layout);
@@ -121,6 +127,7 @@
     document.body.toggleAttribute('data-empty', !state.datasets.length);
     for (const node of [get('intro-card'), part('input'), part('samples-box')]) node.hidden = pending;
     part('list').hidden = !state.datasets.length;
+    fill(part('heading'), BF.t(state.datasets.length ? 'ui.heading' : 'ui.headingEmpty'));
   }
 
   get('paste-submit').addEventListener('click', () => { submitted = get('paste-input').value; });
@@ -285,15 +292,14 @@
         svg('path', { d: 'M5 1L8.5 5H1.5z', class: dir > 0 ? 'on' : null }), svg('path', { d: 'M5 11L8.5 7H1.5z', class: dir < 0 ? 'on' : null }))));
   }
 
-  function row({ d, n }, { state, slots }) {
+  function row({ d, n }, { state, slots, extra }) {
     const { mad, chi2 } = d.tests.first;
     const { code, params } = d.verdict;
     const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: () => { go('result'); get('verdict').focus({ preventScroll: true }); } });
     select.className = 'link';
     for (const [button, path] of [[reopen, 'M8 3v10M3 8h10'], [remove, 'M4 4l8 8M12 4l-8 8']]) {
       button.className = 'tool';
-      button.title = button.textContent;
-      fill(button, icon(path));
+      fill(button, icon(path), el('span', {}, button.textContent));
     }
     const cell = (key, ...children) => {
       const column = COLUMNS.find((c) => c.key === key);
@@ -314,7 +320,7 @@
       cell('verdict', sign(code), el('span', { class: 'words' }, el('span', {}, BF.t(`verdictShort.${code}`)),
         params.unsuitable ? under(BF.t('ui.unsuitable')) : null)),
       cell('chart', mini(d)),
-      columns.open && [
+      extra && [
         cell('mad', el('span', {}, fmt.num(mad.value, 5)), code !== 'too_few' && under(BF.madText(d.tests.first))),
         cell('chi2', el('span', {}, fmt.num(chi2.value, 3)), under(fmt.pText(chi2.p))),
         cell('excluded', el('span', {}, fmt.int(d.counts.excluded)))],
@@ -324,6 +330,10 @@
   function renderTable(state) {
     const { datasets, compareIds, activeId, lang } = state;
     const many = datasets.length > 1;
+    // Vedľa otvoreného detailu na ďalšie stĺpce nie je miesto, slová by sa v nich lámali.
+    const extra = columns.open && !detail;
+    get('columns-toggle').hidden = detail;
+    part('columns-hint').hidden = !extra;
     if (!changed('table', datasets, compareIds, activeId, lang, detail, sort, columns.open)) return;
     if (!datasets.length) {
       sort = null;
@@ -333,10 +343,10 @@
     const picked = datasets.filter((d) => compareIds.includes(d.id));
     const colors = many ? BF.chart.seriesSlots(picked) : [];
     const slots = new Map(picked.map((d, i) => [d.id, colors[i]]));
-    fill(part('table'), el('table', { class: columns.open ? 'files wide' : 'files', role: 'table', 'data-testid': many ? 'compare-table' : null },
+    fill(part('table'), el('table', { class: extra ? 'files wide' : 'files', role: 'table', 'data-testid': many ? 'compare-table' : null },
       el('caption', { class: 'sr' }, BF.t('dataset.list')),
-      el('thead', { role: 'rowgroup' }, el('tr', { role: 'row' }, COLUMNS.filter((c) => columns.open || !c.extra).map(head))),
-      sorted(datasets).map((x) => row(x, { state, slots }))));
+      el('thead', { role: 'rowgroup' }, el('tr', { role: 'row' }, COLUMNS.filter((c) => extra || !c.extra).map(head))),
+      sorted(datasets).map((x) => row(x, { state, slots, extra }))));
   }
 
   // ---- detail ----

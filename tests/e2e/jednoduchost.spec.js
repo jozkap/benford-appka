@@ -117,7 +117,9 @@ test('AK-40 jeden klik na details-toggle ukáže všetky podrobnosti', async ({ 
     'chi2-first', 'p-first', 'mad-first', 'mad-chance-first', 'level-first', 'export-csv', 'warning-small_sample'];
   for (const anchor of now) await expect(app.get(anchor), anchor).toBeVisible();
   const panel = app.get('details-panel');
-  for (const key of ['details.lead', 'formula.chi2', 'method.mad', 'limits.chance']) await expect(panel).toContainText(t(key));
+  const plain = (text) => flat(text).replace(/ᵢ/g, 'i');      // Rukopis sádže dolný index ako <sub>i</sub>
+  const text = plain(await panel.textContent());
+  for (const key of ['details.lead', 'formula.chi2', 'method.mad', 'limits.chance']) expect(text, key).toContain(plain(t(key)));
   // Pomenované časti, aby sa v podrobnostiach dalo vyznať.
   expect(await panel.getByRole('heading').filter({ visible: true }).count()).toBeGreaterThanOrEqual(5);
   // Ostatné testy sú najviac o jeden klik ďalej.

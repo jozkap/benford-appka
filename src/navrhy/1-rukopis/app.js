@@ -7,15 +7,16 @@
   const { el, fill, view, bind, t, fmt } = BF;
   const TESTS = ['first', 'second', 'first2'];
   const FIGURE = { first: 1, second: 2, first2: 3 };
-  const MANY = 12;         // od toľkých nápadných číslic diskusia uvedie len ich počet
+  const MANY = 12;         // dlhší zoznam nápadných číslic má vlastné posúvanie
+  const IN_METHODS = ['formula.first', 'formula.chi2', 'formula.mad'];      // sú už v Metódach ako rovnice 1 až 3
 
   const get = (name) => document.querySelector(`[data-testid="${name}"]`);
   const part = (name, root = document) => root.querySelector(`[data-part="${name}"]`);
   const section = (id) => document.querySelector(`[data-test="${id}"]`);
 
   const s = BF.createSession({ onChange: render });
-  const compare = bind.compare(document, s);
-  const details = bind.details(document, s, { onToggle: showParts });
+  const compare = bind.compare(document, s, { table: false });
+  const details = bind.details(document, s, { closeClass: 'button', onToggle: showParts });
   const parts = [
     bind.intro(document, s, { chart: { height: 190 } }), bind.samples(document, s), bind.lang(document, s), bind.status(document, s), bind.notices(document, s),
     bind.input(document, s), bind.import(document, s), bind.rows(document, s, { render: rowsList }), details,
@@ -31,6 +32,7 @@
 
   // Metódy, Výsledky a Diskusia sú v obsahu, len keď sú rozvinuté.
   function showParts(open) {
+    document.body.toggleAttribute('data-full', open);
     for (const entry of entries) if (entry.matches('.wide')) entry.hidden = !open;
     if (open) get('details-toggle').scrollIntoView();      // rozvinutý text by inak začal až pod okrajom okna
     markCurrent();
@@ -38,6 +40,7 @@
 
   function go(id) {
     const target = document.getElementById(id);
+    if (!target.getClientRects().length) document.body.removeAttribute('data-importing');
     target.scrollIntoView();
     markCurrent();
   }
@@ -66,15 +69,21 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
 
-  for (const entry of entries) {
-    entry.addEventListener('click', () => {
-      go(entry.dataset.goto);
+  for (const link of [...entries, ...document.querySelectorAll('[data-jump]')]) {
+    link.addEventListener('click', () => {
+      const id = link.dataset.goto || link.dataset.jump;
+      go(id);
       // Klávesnica a čítačka pokračujú od nadpisu časti, nie od ďalšej položky obsahu.
-      document.querySelector(`#${entry.dataset.goto} h2`).focus({ preventScroll: true });
+      document.querySelector(`#${id} h2`).focus({ preventScroll: true });
     });
   }
   for (const id of TESTS) {
     get(`test-${id}`).addEventListener('click', () => { s.setTest(id); section(id).scrollIntoView(); });
+  }
+  // Po vyhodnotení čítačka a klávesnica pokračujú od záveru, nie od ukážky, z ktorej sa prišlo.
+  function showResult() {
+    go('view-result');
+    get('verdict').focus({ preventScroll: true });
   }
   get('another-file').addEventListener('click', () => {
     part('input').scrollIntoView();
@@ -118,7 +127,7 @@
         onclick: async () => {
           await s.addSample(x.id);
           // Ukážka, ktorá už bola zobrazená, stav nezmení.
-          if (s.state.datasets.some((d) => d.sampleId === x.id)) go('view-result');
+          if (s.state.datasets.some((d) => d.sampleId === x.id)) showResult();
         } }, x.name),
       el('p', { id: `sample-${x.id}-info` }, x.short, ', ', el('i', {}, x.kind)))));
   }
@@ -129,7 +138,7 @@
       el('caption', {}, t('ui.data.caption')),
       el('thead', {}, el('tr', {}, ['compare.name', 'compare.count', 'column.verdict'].map((k) => el('th', { scope: 'col' }, t(k))))),
       el('tbody', {}, datasets.map((d, i) => {
-        const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: () => go('view-result') });
+        const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: showResult });
         const active = d.id === activeId;
         for (const button of [select, reopen, remove]) button.classList.add('plain');
         if (active) select.setAttribute('aria-current', 'true');
@@ -140,7 +149,7 @@
             el('p', { class: 'row-actions' }, reopen, ' ', remove)),
           el('td', {}, fmt.int(d.counts.used)), el('td', {}, t(`verdictShort.${d.verdict.code}`)));
       }))) : null);
-    fill(part('toggles'), datasets.map((d, i) => el('li', {}, el('label', {}, compare.toggle(d, i + 1), el('span', {}, d.name)))));
+    fill(part('compare-table'), datasets.length > 1 ? view.compareTable(datasets, (d, i) => el('label', {}, compare.toggle(d, i + 1), ' ', el('span', {}, d.name))) : null);
   }
 
   // Názov článku: bez dát má prázdne miesto, počas importu v ňom už stojí názov súboru.
@@ -260,7 +269,7 @@
           columns.map((c) => el('td', {}, view.value(c[i])))))))),
       meaning.map((x) => el('p', {}, x)),
       el('h4', {}, t('formula.title')),
-      el('dl', { class: 'formulas' }, formulas.map((x) => el('div', {}, el('dt', {}, x.label), el('dd', {}, x.text)))),
+      el('dl', { class: 'formulas' }, formulas.filter((x) => !IN_METHODS.some((key) => x.text === t(key))).map((x) => el('div', {}, el('dt', {}, x.label), el('dd', {}, x.text)))),
       el('p', {}, symbols),
       el('h4', {}, t('method.title')), list(method),
       el('h4', {}, t('limits.title')), list(limits));
@@ -268,17 +277,9 @@
 
   function renderDiscussion(dataset) {
     const { orders, spread90 } = dataset.summary;
-    const digits = (id) => {
-      const { n } = dataset.tests[id];
-      if (n < BF.stats.TESTS[id].minN) return t('ui.discussion.few');
-      const { items } = view.flags(dataset, id);
-      if (!items.length) return t('ui.discussion.none');
-      return items.length > MANY ? t('ui.discussion.many', { n: items.length }) : items.map((x) => x.digit).join(', ');
-    };
-    const list = TESTS.map((id) => t('ui.discussion.flagsItem', { test: t(`testInline.${id}`), digits: digits(id) })).join('; ');
     fill(part('discussion'),
       el('p', {}, t('ui.discussion.range', { orders: fmt.num(orders, 1), spread: fmt.num(spread90, 1) }), ' ', t('explain.askBounds')),
-      el('p', {}, t('ui.discussion.flags', { list }), ' ', t('ui.discussion.meaning')),
+      el('p', {}, t('ui.discussion.meaning')),
       el('p', {}, t('limits.chance')));
   }
 
@@ -330,6 +331,8 @@
     const changed = (...keys) => keys.some((k) => drawn[k] !== state[k]);
     parts.forEach((p) => p.update(state));
     get('intro-card').hidden = part('input').hidden = state.pending.length > 0;
+    // Rozpracovaný súbor má celú pozornosť; po prechode cez obsah sa časť ukáže.
+    if (changed('pending')) document.body.toggleAttribute('data-importing', state.pending.length > 0);
     if (changed('lang')) renderSamples();
     if (changed('lang', 'datasets', 'activeId')) renderDatasets(state);
     if (changed('lang', 'datasets', 'activeId', 'pending')) {

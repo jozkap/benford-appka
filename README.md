@@ -22,7 +22,7 @@ Najrýchlejšie appku spoznáš cez ukážkové dáta: stačí na niektoré klik
 
 | Návrh | Ako funguje | Pre koho |
 |---|---|---|
-| **1 Rukopis**<br>`navrhy/1-rukopis.html` | Článok, ktorý sa napíše z tvojich dát. Najprv krátky abstrakt a graf, zvyšok po kliknutí. | pre autora, ktorý výsledky vkladá do práce, a pre porotu |
+| **1 Rukopis**<br>`navrhy/1-rukopis.html` | Článok, ktorý sa napíše z tvojich dát. Najprv krátky záver a graf, zvyšok po kliknutí. | pre autora, ktorý výsledky vkladá do práce, a pre porotu |
 | **2 Laboratórium**<br>`navrhy/2-laboratorium.html` | Tmavý panel s veľkým grafom. Po kliknutí sa zapnú všetky prístroje naraz. | pre toho, kto s dátami pracuje opakovane |
 | **3 Výprava**<br>`navrhy/3-vyprava.html` | Sprievodca so štyrmi zastávkami. Dá sa v ňom nakresliť aj vlastný odhad. | pre toho, kto o zákone počuje prvý raz, a na živú ukážku |
 | **4 Spis**<br>`navrhy/4-spis.html` | Spis s pečiatkou záveru. V podrobnostiach sú číslice zoradené od najväčšej odchýlky. | pre toho, kto chce vidieť konkrétne záznamy, napríklad vo faktúrach |

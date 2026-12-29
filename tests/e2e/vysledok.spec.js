@@ -16,6 +16,18 @@ const MAIN_ORDER = ['years', 'sequential', 'leading_zeros', 'narrow_range', 'sam
 const flat = (text) => text.replace(/\s+/g, ' ').trim();
 
 // Celý záver, aký má podľa referencie vyjsť.
+// Nezávislý výpočet číslice, o ktorej má hovoriť veta pri výsledku: z-skóre s korekciou na spojitosť a Bonferroniho hranicou.
+function notableOf({ n, counts: { first }, verdict }) {
+  if (['consistent', 'too_few'].includes(verdict.state)) return null;
+  const list = first.map((count, i) => {
+    const p = Math.log10(1 + 1 / (i + 1));
+    const diff = Math.abs(count / n - p);
+    const c = 1 / (2 * n);
+    return { digit: i + 1, p, share: count / n, diff, z: (diff > c ? diff - c : diff) / Math.sqrt(p * (1 - p) / n) };
+  }).filter((x) => x.z > 2.7730);          // kvantil 1 − 0,05/18
+  return list.sort((a, b) => b.diff - a.diff)[0] || null;
+}
+
 function verdictOf(name) {
   const ref = reference.datasets[name];
   return BF.verdictText({ verdict: {
@@ -36,10 +48,15 @@ for (const name of ['platby', 'obyvatelstvo', 'faktury', 'nahodne', 'vysky']) {
     await expect(verdict).toBeVisible();
     await expect(verdict).toHaveAttribute('data-code', code);
     await expect(verdict).toContainText(t(`verdictShort.${code}`));
-    await expect(verdict).toContainText(t(`verdictPlain.${code}`, { min: 110 }));
-    const share = ref.counts.first[0] / ref.n;
+    const { suitabilityWarning } = ref.verdict;
+    await expect(verdict).toContainText(t(`verdictPlain.${code}${code === 'deviation' && suitabilityWarning ? '.warned' : ''}`, { min: 110 }));
+    const notable = notableOf(ref);
+    const { digit, share, p } = notable || { digit: 1, share: ref.counts.first[0] / ref.n, p: Math.log10(2) };
+    const places = notable && fmt.pct(share, 0) === fmt.pct(p, 0) ? 1 : 0;
     await expect(app.get('result-one')).toBeVisible();
-    await expect(app.get('result-one')).toHaveText(t('result.one', { observed: fmt.pct(share, 0), expected: '30\u00a0%' }));
+    await expect(app.get('result-one')).toHaveText(t(notable ? 'result.notable' : 'result.one', {
+      ...(notable && { digit: String(digit) }), observed: fmt.pct(share, places), expected: fmt.pct(p, places) }));
+    await expect(app.get('result-one')).toHaveAttribute('data-code', String(digit));
     await app.expectValue('result-one', share);
     await expect(app.get('count-used')).toBeVisible();
     await expect(app.get('count-used')).toHaveAttribute('data-value', String(ref.n));
@@ -192,8 +209,11 @@ test('AK-18 podrobnosti sa rozbalia a obsahujú vzorce, zdroj hraníc a obmedzen
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const panel = app.get('details-panel');
   await expect(panel).toBeVisible();
+  // Rukopis sádže dolný index ako <sub>i</sub>.
+  const plain = (text) => flat(text).replace(/ᵢ/g, 'i');
+  const text = plain(await panel.textContent());
   for (const key of ['formula.first', 'formula.chi2', 'formula.mad', 'formula.madChance', 'method.mad', 'limits.chance', 'limits.bounds']) {
-    await expect(panel).toContainText(t(key));
+    expect(text, key).toContain(plain(t(key)));
   }
   await app.closeDetails();
 });

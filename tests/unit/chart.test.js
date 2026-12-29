@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('../helpers/bf');
 
-const BF = load('stats', 'i18n', 'format', 'dom', 'chart');
+const BF = load('stats', 'i18n', 'format', 'dom', 'chart', 'view');
 const { scene, theme, onBackground, contrast, cssName, seriesSlots } = BF.chart;
 
 const base = theme();
@@ -98,13 +98,16 @@ test('AK-38 obrázok zákona: deväť stĺpcov v mierke, hodnoty len pri 1 a 9',
   }
 });
 
-test('AK-39 jednoduchý graf má bežné slová a neoznačuje nápadné číslice, hodnoty sú tie isté', () => {
-  const d = dataset('c', [100, 200, 120, 100, 80, 70, 60, 60, 210]);
+test('AK-39 jednoduchý graf má bežné slová a označí len číslicu z vety pri výsledku, hodnoty sú tie isté', () => {
+  const d = dataset('c', [100, 200, 120, 100, 80, 70, 60, 60, 210], 'first', { verdict: { code: 'deviation', params: {} } });
   assert.ok(d.tests.first.digits.some((x) => x.flag), 'skúška potrebuje nápadnú číslicu');
   const [full, simple] = [false, true].map((x) => scene(digits(d), { width: 600, theme: base, simple: x }));
   const list = texts(simple.svg);
-  assert.ok(list.includes('vaše čísla') && list.includes('podľa zákona'));
-  assert.doesNotMatch(JSON.stringify(simple), /pozorovan|očakávan|než sa čaká/i);
+  assert.ok(list.includes('v dátach') && list.includes('podľa zákona'));
+  assert.doesNotMatch(JSON.stringify(simple), /pozorovan|očakávan/i);
+  assert.ok(d.tests.first.digits.filter((x) => x.flag).length > 1, 'nápadných je viac, označená len jedna');
+  assert.deepEqual(simple.columns.filter((c) => c.flag).map((c) => c.digit), [BF.view.notable(d).digit]);
+  assert.deepEqual(scene(digits({ ...DATA, verdict: { code: 'consistent', params: {} } }), { width: 600, theme: base, simple: true }).columns.filter((c) => c.flag), [], 'pri zhode nič');
   assert.match(JSON.stringify(full), /než sa čaká/);
   // Podrobný graf má legendu na dva riadky, preto sa porovnáva výška stĺpcov, nie poloha.
   const shape = ({ svg }) => byClass(svg, 'bf-bar-fill').map(({ attrs: { d } }) =>

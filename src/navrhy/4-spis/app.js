@@ -16,7 +16,7 @@
   // Spisy položené vedľa seba sú zároveň tabuľkou porovnania, preto ich kreslí návrh.
   const compare = bind.compare(document, s, { table: false });
   // Druhá záložka je details-toggle: klik ju otvorí, zatvára ju Zhrnutie.
-  const details = bind.details(document, s, { keepOpen: true, hide: 'details.show', onToggle: syncTabs });
+  const details = bind.details(document, s, { closeClass: null, keepOpen: true, hide: 'details.show', onToggle: syncTabs });
   const parts = [
     bind.intro(document, s, { chart: { get height() { return phone.matches ? null : 230; } } }), bind.samples(document, s), bind.lang(document, s), bind.status(document, s), bind.notices(document, s),
     bind.input(document, s), bind.import(document, s), bind.rows(document, s, { render: ledger }), details,
@@ -121,7 +121,7 @@
     const notable = !few && list.some((d) => d.flag);
     fill(part('traces-title'), BF.t(notable ? 'ui.topTitle' : 'ui.topTitleCalm'));
     fill(part('traces-hint'), BF.t(few ? 'ui.topHintFew' : !notable ? 'ui.topHintCalm' : testId === 'first' ? 'ui.topHint' : 'ui.topHintTest'),
-      notable ? ` ${BF.t('ui.lookFor')}` : null);
+      notable ? ` ${BF.t('ui.lookFor')}` : null, ` ${BF.t('ui.ppNote')}`);
     fill(part('traces'), list.length
       ? list.slice(0, BIG_CARDS).map((d) => card(testId, d, most))
       : el('p', { class: 'memo' }, BF.t('ui.noTraces')));
@@ -288,6 +288,7 @@
     go('result');
     details.set(false);
     bringUp(part('case'));
+    view.keepFocus('verdict');
   }
 
   function render(state) {
@@ -300,6 +301,7 @@
     if (changed('lang', 'datasets')) renderDatasets(state);
     if (changed('lang', 'datasets', 'compareIds')) renderCompared(state);
     if (changed('lang', 'datasets', 'activeId', 'testId', 'selectedDigit')) renderResult(state);
+    document.body.toggleAttribute('data-loaded', state.datasets.length > 0);
     get('nav-result').disabled = !state.datasets.length;
     part('compare-none').hidden = state.datasets.length > 1;
     get('intro-card').hidden = part('input').hidden = state.pending.length > 0;

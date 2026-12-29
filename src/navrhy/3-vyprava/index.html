@@ -63,20 +63,6 @@
     </p>
     <p class="small" data-i18n="app.privacy"></p>
   </div>
-  <div class="why">
-    <div class="why-text">
-      <h2 data-i18n="ui.q1b"></h2>
-      <p class="lead" data-i18n="ui.whyLead"></p>
-      <div class="rate">
-        <label for="tempo" data-i18n="explain.rate"></label>
-        <output for="tempo" data-part="explain-rate-value"></output>
-        <input type="range" id="tempo" min="1" max="100" step="1" value="7" data-testid="explain-rate">
-        <p class="rate-ends" aria-hidden="true"><span data-i18n="ui.slow"></span><span data-i18n="ui.fast"></span></p>
-      </div>
-    </div>
-    <div class="sheet"><div data-testid="explain-chart"></div></div>
-    <div class="why-more" data-testid="explain-text"></div>
-  </div>
   <p class="actions"><button type="button" class="second" data-testid="guess-open"></button></p>
   <div class="guess" data-part="guess">
     <div class="guess-ask">
@@ -102,6 +88,20 @@
         <button type="button" class="second" data-part="guess-again" data-i18n="ui.again" hidden></button>
       </p>
     </div>
+  </div>
+  <div class="why">
+    <div class="why-text">
+      <h2 data-i18n="ui.q1b"></h2>
+      <p class="lead" data-i18n="ui.whyLead"></p>
+      <div class="rate">
+        <label for="tempo" data-i18n="explain.rate"></label>
+        <output for="tempo" data-part="explain-rate-value"></output>
+        <input type="range" id="tempo" min="1" max="100" step="1" value="7" data-testid="explain-rate">
+        <p class="rate-ends" aria-hidden="true"><span data-i18n="ui.slow"></span><span data-i18n="ui.fast"></span></p>
+      </div>
+    </div>
+    <div class="sheet"><div data-testid="explain-chart"></div></div>
+    <div class="why-more" data-testid="explain-text"></div>
   </div>
 </section>
 
@@ -170,6 +170,7 @@
   <div class="finding">
     <div data-testid="verdict" tabindex="-1"></div>
     <p class="result-one" data-testid="result-one"></p>
+    <p class="main-warning" data-testid="main-warning"></p>
     <p class="used"><span data-i18n="count.used"></span>: <strong data-testid="count-used"></strong></p>
   </div>
   <div class="charts">
@@ -190,7 +191,6 @@
     </div>
   </section>
   <div class="after">
-    <p class="main-warning" data-testid="main-warning"></p>
     <p class="small" data-testid="result-note"></p>
     <button type="button" class="main" data-testid="details-toggle"></button>
     <p class="actions">
@@ -260,8 +260,8 @@
   </div>
   <div class="compare-body" data-part="compare-content">
     <div class="compare-set">
-      <div class="frame sheet" tabindex="0" role="region" data-i18n-attr="aria-label:compare.title"><div data-part="compare-table"></div></div>
       <div class="error" data-testid="compare-limit" role="status"></div>
+      <div class="frame sheet" tabindex="0" role="region" data-i18n-attr="aria-label:compare.title"><div data-part="compare-table"></div></div>
     </div>
     <div class="sheet"><div data-testid="compare-chart"></div></div>
     <div class="compare-more">
@@ -279,7 +279,7 @@
 
 </main>
 
-<footer class="walk">
+<footer class="walk" data-part="walk">
   <button type="button" class="second" data-testid="step-prev"></button>
   <p class="walk-hint" data-part="walk-hint" data-i18n="ui.needData"></p>
   <button type="button" class="main" data-testid="step-next"></button>

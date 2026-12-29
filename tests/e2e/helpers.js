@@ -149,7 +149,7 @@ class App {
 
   // Koniec vyhodnotenia ohlási status; name je názov datasetu.
   async done(name) {
-    await expect(this.get('status')).toContainText(t('status.done', { name }), { timeout: 15000 });
+    await expect(this.get('status')).toContainText(t('status.done', { name, verdict: '' }).split(name)[0] + name, { timeout: 15000 });
   }
 
   async add(file, name = file.name) {

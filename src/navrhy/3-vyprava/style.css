@@ -101,12 +101,21 @@ input[type="checkbox"] { width: 24px; height: 24px; margin: 0; accent-color: var
 .lang [aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
 
 .status { min-height: 24px; font-size: 15px; line-height: 24px; color: var(--muted); }
+/* Oznam sa drží hore celú stránku, preto ho nesmie obmedziť výška obalu. */
+.notes { display: contents; }
+/* Na výsledku je záver veľkým písmom hneď pod ním; čítačka stav prečíta aj tak. */
+[data-at="result"] .status { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
 [data-part="notices"] { position: sticky; top: 100px; z-index: 4; }
 [data-testid="notice"] {
   display: flex; gap: 16px; align-items: center; justify-content: space-between; margin: 4px 0 8px; padding: 8px 16px;
   background: #fff; border: 2px solid var(--notable); border-radius: var(--hand);
 }
+[data-kind="info"] { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; justify-content: space-between; margin: 4px 0 8px; padding: 8px 16px; background: #fff; border: 2px solid var(--ink); border-radius: var(--hand); }
+.undo-buttons { display: flex; flex-wrap: wrap; gap: 0 20px; }
+[data-kind="info"] button { background: none; border: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 [data-testid="notice-dismiss"] { flex: none; background: none; border: 0; font-weight: 700; text-decoration: underline; }
+
+.actions:has(> [data-testid="guess-open"]) { margin-top: 20px; }
 
 /* 1: úvod */
 .intro {
@@ -334,6 +343,13 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
 [data-part="compare-table"] label { display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer; }
 [data-part="compare-table"] caption { display: none; }
 [data-part="compare-table"] th:first-child { min-width: 150px; }
+
+[data-testid="details-close"] { justify-self: start; }
+/* Tabuľka širšia než obrazovka: tieň na okraji ukazuje, že sa dá posunúť. */
+[data-testid="compare-details"] .frame {
+  background: linear-gradient(90deg, #fff 30%, transparent) left / 40px 100% no-repeat local, linear-gradient(-90deg, #fff 30%, transparent) right / 40px 100% no-repeat local,
+    linear-gradient(90deg, rgb(0 0 0 / .28), transparent) left / 12px 100% no-repeat, linear-gradient(-90deg, rgb(0 0 0 / .28), transparent) right / 12px 100% no-repeat, #fff;
+}
 
 /* chôdza */
 .walk { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; padding-top: 14px; border-top: 2px solid var(--ink); }

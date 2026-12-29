@@ -400,7 +400,7 @@
     bind.intro(document, s, { chart: { height: innerWidth < 900 ? 150 : 270 } }), bind.samples(document, s),
     bind.lang(document, s), bind.status(document, s), bind.notices(document, s), bind.input(document, s),
     bind.import(document, s), bind.rows(document, s),
-    bind.details(document, s, { onToggle(open) { get(open ? 'details-toggle' : 'verdict').scrollIntoView(); } }), bind.exports(document, s),
+    bind.details(document, s, { closeClass: 'second', onToggle(open) { get(open ? 'details-toggle' : 'verdict').scrollIntoView(); } }), bind.exports(document, s),
     compare, bind.explain(document, s),
   ];
   const guess = createGuess();
@@ -420,6 +420,7 @@
   const LAST = STOPS.length;
   const buttons = [...document.querySelectorAll('[data-stop]')];
   let stop = 1;
+  const visited = new Set();     // odškrtnuté sú len zastávky, na ktorých používateľ naozaj bol
   let prev = s.state;
   let drawn = null;
   let stay = false;            // výmena dát cez výber vo výsledku neposúva stránku
@@ -434,6 +435,8 @@
 
   function go(n, scroll = true) {
     stop = n;
+    visited.add(n);
+    document.body.dataset.at = STOPS[n - 1].area;
     STOPS.forEach(({ area }, i) => { get(`view-${area}`).hidden = i !== n - 1; });
     renderWalk();
     if (n === 1) guess.update();
@@ -456,7 +459,7 @@
       for (const node of [button, button.parentElement]) {
         if (n === stop) node.setAttribute('aria-current', 'step'); else node.removeAttribute('aria-current');
       }
-      button.parentElement.classList.toggle('passed', n < stop);
+      button.parentElement.classList.toggle('passed', n < stop && visited.has(n));
     }
     part('trail-done').style.clipPath = `inset(-10px ${100 - ((stop - 0.5) / LAST) * 100}% -10px 0)`;
     const set = (name, step, key) => {
@@ -471,6 +474,7 @@
     set('step-next', 1, 'ui.next');
     // Hlavné tlačidlo je na každej zastávke jedno; Ďalej ním je, len keď už sú dáta a treba ísť na výsledok.
     get('step-next').className = stop === 2 && neighbour(1) && !importing() ? 'main' : 'second';
+    part('walk').hidden = importing();
     part('walk-hint').hidden = stop === LAST || Boolean(neighbour(1)) || s.state.pending.length > 0;
   }
 
@@ -498,7 +502,10 @@
     showRows();
   }
   function showRows() {
-    if (stop === 3) get('rows-panel').scrollIntoView({ block: 'nearest' });
+    if (stop !== 3) return;
+    // Keď už začiatok riadkov vidno, stránka sa pod kurzorom nepohne.
+    const { top } = get('rows-panel').getBoundingClientRect();
+    if (top < 0 || innerHeight - top < 150) get('rows-panel').scrollIntoView({ block: 'nearest' });
   }
 
   // Kotva s jednou hodnotou, ktorá je v HTML napevno.
@@ -606,12 +613,7 @@
         el('span', {}, `${view.columnName(d)}, ${t('count.numbers', { n: d.counts.used })}`), reopen, remove);
     }));
     // Zaškrtnutie, čo je v grafe, patrí priamo k názvu v tabuľke; druhý zoznam súborov netreba.
-    const table = datasets.length > 1 ? view.compareTable(datasets) : null;
-    if (table) {
-      [...table.tBodies[0].rows].forEach((row, i) => fill(row.cells[0],
-        el('label', {}, compare.toggle(datasets[i], i + 1), ' ', el('span', {}, datasets[i].name))));
-    }
-    fill(part('compare-table'), table);
+    fill(part('compare-table'), datasets.length > 1 ? view.compareTable(datasets, (d, i) => el('label', {}, compare.toggle(d, i + 1), ' ', el('span', {}, d.name))) : null);
   }
 
   function render(state) {

@@ -14,7 +14,7 @@
   const wide = matchMedia('(min-width: 1024px)');
 
   const s = BF.createSession({ onChange: render });
-  const compare = bind.compare(document, s);
+  const compare = bind.compare(document, s, { table: false });
   const details = bind.details(document, s, { onToggle(open) { if (open) get('details-toggle').scrollIntoView(); } });
   const parts = [
     bind.intro(document, s, { chart: { height: 180 } }), bind.samples(document, s), bind.lang(document, s), bind.status(document, s),
@@ -40,6 +40,11 @@
       else get(`nav-${x}`).removeAttribute('aria-current');
     }
     scrollTo(0, 0);
+  }
+  // Fokus na záver: po výmene pohľadu by inak čítačka aj klávesnica začínali od začiatku stránky.
+  function showResult() {
+    show('result');
+    get('verdict').focus({ preventScroll: true });
   }
   for (const x of AREAS) get(`nav-${x}`).addEventListener('click', () => show(x));
   for (const button of [part('compare-add'), get('another-file')]) {
@@ -108,7 +113,7 @@
         onclick: async () => {
           await s.addSample(x.id);
           // Ukážka, ktorá už bola aktívna, stav nezmení.
-          if (activeOf(s.state)?.sampleId === x.id) show('result');
+          if (activeOf(s.state)?.sampleId === x.id) showResult();
         } }, x.name),
       el('p', { id: `sample-${x.id}-info` }, x.short, ' ',
         el('span', { class: 'kind', 'data-generated': x.generated }, x.kind)))));
@@ -117,7 +122,7 @@
   function renderDatasets({ datasets, activeId }) {
     part('loaded').hidden = !datasets.length;
     fill(part('datasets'), datasets.map((d, i) => {
-      const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: () => show('result') });
+      const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: showResult });
       return el('li', { 'data-testid': `dataset-${i + 1}`, 'data-active': d.id === activeId ? '' : null },
         select,
         el('p', {}, `${view.columnName(d)}, `, BF.t('count.numbers', { n: d.counts.used }), ', ',
@@ -192,7 +197,8 @@
         el('h2', {}, BF.t('ui.size')),
         empty ? el('p', {}, BF.t('ui.noValue')) : [
           el('p', { class: 'gauge-value' },
-            el('span', { class: 'mono' }, fmt.num(mad.value, 5)), el('span', {}, BF.madText(dataset.tests[testId]))),
+            el('span', { class: 'mono' }, fmt.num(mad.value, 5)), el('span', {}, `${BF.t('details.level')}: ${BF.madText(dataset.tests[testId])}`)),
+          el('p', { class: 'chance-note' }, BF.t('details.levelNote')),
           el('div', { class: 'scale', 'data-rows': String(Math.max(...rows) + 1), role: 'img', 'aria-label': BF.t('ui.scale', {
             limits: mad.thresholds.map((x) => fmt.num(x, digits)).join('; '), value: fmt.num(mad.value, 5) }) },
           edges.slice(1).map((edge, i) => el('span', { class: 'band', style: { left: at(edges[i]), width: `${(edge - edges[i]) / max * 100}%` } })),
@@ -368,7 +374,7 @@
         el('section', {}, el('h3', {}, BF.t('formula.title')),
           el('dl', {}, texts.formulas.map((x) => [el('dt', {}, x.label), el('dd', {}, x.text)])), el('p', { class: 'muted' }, texts.symbols)),
         el('section', {}, el('h3', {}, BF.t('method.title')), texts.method.map((x) => el('p', {}, x))),
-        el('section', {}, el('h3', {}, BF.t('ui.meaning')), texts.meaning.map((x) => el('p', {}, x)),
+        el('section', {}, el('h3', {}, BF.t('ui.meaning')), texts.meaning.filter((x) => x !== BF.t('details.levelNote')).map((x) => el('p', {}, x)),
           el('h3', {}, BF.t('limits.title')), texts.limits.map((x) => el('p', {}, x)))));
   }
 
@@ -377,9 +383,9 @@
   function renderToggles({ datasets, compareIds }) {
     const picked = datasets.filter((d) => compareIds.includes(d.id));
     const slots = new Map(BF.chart.seriesSlots(picked).map((slot, i) => [picked[i].id, slot]));
-    fill(part('toggles'), datasets.map((d, i) => el('li', {}, el('label', {}, compare.toggle(d, i + 1),
+    fill(part('compare-table'), datasets.length > 1 ? view.compareTable(datasets, (d, i) => el('label', {}, compare.toggle(d, i + 1),
       el('span', { class: 'slot', 'data-slot': slots.has(d.id) ? slots.get(d.id) + 1 : null, 'aria-hidden': 'true' }),
-      el('span', { class: 'name' }, d.name)))));
+      el('span', { class: 'name' }, d.name))) : null);
     part('compare-add').hidden = datasets.length > 1;
   }
 
@@ -405,6 +411,7 @@
     if (changed('lang')) { renderRateScale(); renderSamples(); }
     if (changed('lang', 'datasets', 'activeId')) renderDatasets(state);
     if (changed('lang', 'datasets', 'compareIds')) renderToggles(state);
+    document.body.toggleAttribute('data-loaded', state.datasets.length > 0);
     get('intro-card').hidden = part('input').hidden = state.pending.length > 0;
     get('nav-result').disabled = !dataset;
 

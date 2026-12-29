@@ -185,7 +185,9 @@ test('XLSX: hárky, typy buniek, vzorce bez hodnoty', async () => {
   s = await engine.select('s1', { sheet: 1 });
   assert.deepEqual([s.selection.sheet, s.selection.header, s.counts.used], [1, false, 1]);
   s = await engine.select('s1', { sheet: 2 });
-  assert.deepEqual([s.columns, s.selection.column, s.counts.total, s.error.code], [[], null, 0, 'no_numbers']);
+  assert.deepEqual([s.columns, s.selection.column, s.counts.total, s.error.code], [[], null, 0, 'no_numbers_sheet']);
+  const words = await BF.createEngine().open(csv('a;b\nx;y\nz;w\n'));
+  assert.equal(words.error.code, 'no_numbers_file', 'iný stĺpec by nepomohol');
   // Dataset z prvého hárka číta svoje riadky ďalej.
   assert.equal(engine.rows('d1', { testId: 'first', digit: 1 }).items[0].cells[0], 'Ľubo & Žofia');
 });

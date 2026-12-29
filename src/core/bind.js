@@ -89,7 +89,7 @@
   function samples(root, s) {
     const box = part(root, 'samples-about');
     if (!box) throw new Error('V stránke chýba [data-part="samples-about"]');
-    const more = disclosure(find(root, 'samples-toggle'), box, { reveals: 'about-*', show: 'sample.info' });
+    const more = disclosure(find(root, 'samples-toggle'), box, { reveals: 'about-*', show: 'sample.info', hide: 'sample.infoHide' });
     let shown = null;
     return {
       update(state) {
@@ -133,7 +133,8 @@
     for (const button of root.querySelectorAll('[data-part="file-open"]')) on(button, 'click', () => file.click());
     const box = part(root, 'paste-box');
     if (!box) throw new Error('V stránke chýba [data-part="paste-box"]');
-    const paste = disclosure(find(root, 'paste-open'), box, { reveals: 'paste-input paste-submit', show: 'input.pasteOpen' });
+    const paste = disclosure(find(root, 'paste-open'), box, {
+      reveals: 'paste-input paste-submit', show: 'input.pasteOpen', hide: 'input.pasteClose' });
     const inside = (event) => dropTarget.contains(event.target) || dropTarget === document.body;
     for (const type of ['dragenter', 'dragover']) {
       on(document, type, (event) => {
@@ -227,7 +228,7 @@
     const box = part(panel, 'import-options');
     if (!box) throw new Error('V import-panel chýba [data-part="import-options"]');
     const more = disclosure(find(root, 'import-more'), box, {
-      reveals: 'import-sheet import-header import-delimiter import-format import-preview', show: 'import.more' });
+      reveals: 'import-sheet import-header import-delimiter import-format import-preview', show: 'import.more', hide: 'import.less' });
     const total = part(panel, 'import-total');       // nepovinné: použité z koľkých hodnôt
     let needed = false;
     on(at.sheet, 'change', () => s.updatePending({ sheet: Number(at.sheet.value) }));
@@ -237,7 +238,16 @@
     on(at.format, 'change', () => s.updatePending({ numberFormat: at.format.value }));
     // Dvojklik by potvrdil alebo zrušil aj ďalší súbor, ktorý sa medzitým ukázal.
     on(at.confirm, 'click', async (event) => { if (BF.view.isRepeat(event)) return; await s.confirmPending(); BF.view.keepFocus('verdict', 'nav-result'); });
-    on(at.cancel, 'click', async (event) => { if (BF.view.isRepeat(event)) return; await s.cancelPending(); BF.view.keepFocus('file-input', 'nav-data'); });
+    // Pri súbore bez čísel je jediný zmysluplný krok vybrať iný, preto ho Zrušiť rovno ponúkne.
+    const wantsAnother = (state) => state.pending.length > 0 && state.pendingIndex === state.pendingTotal
+      && Boolean(state.pending[0].error) && state.pending[0].error.code === 'no_numbers_file';
+    on(at.cancel, 'click', async (event) => {
+      if (BF.view.isRepeat(event)) return;
+      const another = wantsAnother(s.state);
+      await s.cancelPending();
+      BF.view.keepFocus('file-input', 'nav-data');
+      if (another) find(root, 'file-input').click();
+    });
 
     let shown = null;          // {source, lang}
     return {
@@ -245,7 +255,11 @@
         const [source] = state.pending;
         panel.hidden = !source;
         if (!source) { shown = null; return; }
+        // „1 z 1“ nič nehovorí.
+        at.progress.hidden = state.pendingTotal < 2;
         BF.fill(at.progress, BF.t('import.progress', { index: state.pendingIndex, total: state.pendingTotal }));
+        const cancel = BF.t(wantsAnother(state) ? 'import.another' : 'import.cancel');
+        if (at.cancel.textContent !== cancel) BF.fill(at.cancel, cancel);
 
         // Kým sa zmena prepočítava, ovládače držia to, čo používateľ zvolil; starý stav by mu voľbu vrátil.
         const waiting = Boolean(state.busy) && shown !== null && shown.source.id === source.id;
@@ -303,7 +317,10 @@
         prev = state;
         let text = '';
         if (state.busy) text = BF.t(`busy.${state.busy.phase}`, { name: state.busy.name });
-        else if (last) text = BF.t(last.key, { name: (state.datasets.find((d) => d.id === last.dataset.id) || last.dataset).name });
+        else if (last) {
+          const dataset = state.datasets.find((d) => d.id === last.dataset.id) || last.dataset;
+          text = BF.t(last.key, { name: dataset.name, ...(dataset.verdict ? { verdict: BF.t(`verdictShort.${dataset.verdict.code}`) } : {}) });
+        }
         if (node.textContent !== text) BF.fill(node, text);
       },
     };
@@ -314,8 +331,30 @@
     const box = part(root, 'notices');
     if (!box) throw new Error('V stránke chýba [data-part="notices"]');
     const nodes = new Map();
+    let undo = null;           // {id, node}: ponuka vrátiť posledný odstránený súbor
+    function offerUndo({ removed }) {
+      if (undo && (!removed || removed.id !== undo.id)) {
+        const focused = undo.node.contains(document.activeElement);
+        undo.node.remove();
+        undo = null;
+        if (focused) BF.view.focus('dataset-select', 'file-input', 'nav-data');
+      }
+      if (!removed) return;
+      if (!undo) {
+        const button = (name, onclick) => BF.el('button', { type: 'button', 'data-testid': name, onclick });
+        undo = { id: removed.id, node: box.appendChild(BF.el('div', { 'data-testid': 'removed', 'data-kind': 'info' }, BF.el('p'),
+          BF.el('span', { class: 'undo-buttons' }, button('removed-undo', () => s.restore()), button('removed-dismiss', () => s.dismissRemoved())))) };
+      }
+      const [text, buttons] = undo.node.children;
+      BF.fill(text, BF.t('status.removed', { name: removed.name }));
+      BF.fill(buttons.children[0], BF.t('undo.remove'));
+      BF.fill(buttons.children[1], BF.t('notice.dismiss'));
+    }
+    let offered = [];
     return {
       update(state) {
+        if (offered[0] !== state.removed || offered[1] !== state.lang) offerUndo(state);
+        offered = [state.removed, state.lang];
         for (const [id, node] of nodes) {
           if (state.notices.some((n) => n.id === id)) continue;
           const focused = node.contains(document.activeElement);
@@ -347,9 +386,17 @@
 
   // Obsah panela plní návrh. Po každom novom vyhodnotení a po výbere iného súboru sa zatvorí.
   // opts ako pri disclosure: záložka použije keepOpen a vlastné show.
-  function details(root, s, opts = {}) {
-    const more = disclosure(find(root, 'details-toggle'), find(root, 'details-panel'),
-      { reveals: DETAILS, show: 'details.show', hide: 'details.hide', ...opts });
+  // closeClass: trieda tlačidla „Skryť“, ktoré sa pridá na koniec panela; null ho nepridá.
+  function details(root, s, { closeClass = '', ...opts } = {}) {
+    const toggle = find(root, 'details-toggle');
+    const panel = find(root, 'details-panel');
+    const more = disclosure(toggle, panel, { reveals: DETAILS, show: 'details.show', hide: 'details.hide', ...opts });
+    const close = closeClass === null ? null : panel.appendChild(BF.el('button', { type: 'button', 'data-testid': 'details-close',
+      class: closeClass || null, onclick: () => {
+        more.set(false);
+        toggle.focus({ preventScroll: true });
+        toggle.scrollIntoView({ block: 'center' });
+      } }));
     let { activeId } = s.state;
     return {
       set: more.set,
@@ -360,6 +407,7 @@
           more.set(false);
         }
         more.update();
+        if (close) BF.fill(close, BF.t('details.hide'));
       },
     };
   }

@@ -111,15 +111,20 @@
       <label class="switch" data-part="switch"><span data-i18n="ui.switchFile"></span> <select data-part="switch-select"></select></label>
     </div>
 
+    <div class="tabs" role="tablist" data-i18n-attr="aria-label:ui.tabs">
+      <button type="button" role="tab" id="tab-summary" aria-controls="panel-summary" data-testid="tab-summary" data-i18n="ui.tabSummary"></button>
+      <button type="button" role="tab" id="tab-details" aria-controls="panel-details" data-testid="details-toggle"></button>
+    </div>
+
     <div class="paper">
       <section id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" data-part="summary">
         <div class="finding">
           <div data-testid="verdict" tabindex="-1"></div>
           <p class="one" data-testid="result-one"></p>
+          <p class="memo" data-testid="main-warning"></p>
         </div>
         <div data-testid="chart-first"></div>
         <p class="muted hint" data-i18n="rows.hintChart"></p>
-        <p class="memo" data-testid="main-warning"></p>
         <p class="muted note" data-testid="result-note"></p>
       </section>
 
@@ -190,11 +195,6 @@
       </section>
     </div>
 
-    <div class="tabs" role="tablist" data-i18n-attr="aria-label:ui.tabs">
-      <button type="button" role="tab" id="tab-summary" aria-controls="panel-summary" data-testid="tab-summary" data-i18n="ui.tabSummary"></button>
-      <button type="button" role="tab" id="tab-details" aria-controls="panel-details" data-testid="details-toggle"></button>
-    </div>
-
     <div class="case-foot">
       <button type="button" class="quiet" data-testid="export-png" data-i18n="export.png"></button>
       <button type="button" class="quiet" data-testid="export-report" data-i18n="export.report"></button>
@@ -210,8 +210,8 @@
     <button type="button" class="btn btn-main" data-part="to-data" data-i18n="ui.toData"></button>
   </div>
   <div data-part="compare-content">
-    <ul class="files side" data-testid="compare-table"></ul>
     <div class="memo" data-testid="compare-limit" role="status"></div>
+    <ul class="files side" data-testid="compare-table"></ul>
     <div class="sheet">
       <div data-testid="compare-chart"></div>
       <button type="button" class="btn" data-testid="compare-more"></button>
@@ -229,6 +229,7 @@
 <section data-testid="view-explain" class="view" hidden>
   <div class="sheet explain">
     <h2 data-i18n="explain.title"></h2>
+    <p class="measure explain-lead" data-i18n="explain.lead"></p>
     <div class="explain-grid">
       <div>
         <div class="slip rate">

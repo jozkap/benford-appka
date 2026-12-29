@@ -15,7 +15,7 @@ const CODES = {
   warning: ['narrow_range', 'sequential', 'same_length', 'years', 'leading_zeros', 'duplicates', 'price_endings',
     'mixed_signs', 'small_sample', 'low_expected', 'many_excluded', 'ambiguous_number_format', 'formulas_without_values'],
   error: ['empty_file', 'empty_paste', 'xls_unsupported', 'password_protected', 'type_unsupported', 'xlsx_corrupt',
-    'file_too_large', 'sheet_too_large', 'no_numbers', 'read_failed',
+    'file_too_large', 'sheet_too_large', 'no_numbers', 'no_numbers_file', 'no_numbers_sheet', 'read_failed',
     'browser_unsupported', 'internal'],
 };
 const PARAMS = { n: 5, tests: ['first2'] };
@@ -145,7 +145,7 @@ test('pásmo MAD má pri málo číslach výhradu z MATH.md, pri n = 0 je pomlč
 
 test('parameter sa vloží ako obyčajný text', () => {
   const name = '<img src=x onerror=alert(1)> $& {n} {name}';
-  assert.equal(BF.t('status.done', { name }), `Vyhodnotené: ${name}.`);
+  assert.equal(BF.t('status.done', { name, verdict: 'Záver' }), `Vyhodnotené: ${name}. Záver.`);
 });
 
 test('chýbajúci kľúč, parameter, kód či skupina je v testoch chyba', () => {

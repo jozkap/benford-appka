@@ -57,8 +57,9 @@
     'busy.reading': ['Čítam: {name}…', 'Reading: {name}…'],
     'busy.parsing': ['Hľadám čísla: {name}…', 'Looking for numbers: {name}…'],
     'busy.analyzing': ['Vyhodnocujem: {name}…', 'Analysing: {name}…'],
-    'status.done': ['Vyhodnotené: {name}.', 'Analysis finished: {name}.'],
+    'status.done': ['Vyhodnotené: {name}. {verdict}.', 'Analysis finished: {name}. {verdict}.'],
     'status.removed': ['Odstránené: {name}.', 'Removed: {name}.'],
+    'undo.remove': ['Vrátiť späť', 'Undo'],
 
     // Testy
     'test.label': ['Čo sa porovnáva', 'What to compare'],
@@ -75,6 +76,7 @@
     'input.drop': ['Súbory môžete pretiahnuť sem.', 'You can also drop files here.'],
     'input.formats': ['CSV, TXT alebo XLSX, najviac 50\u00a0MB', 'CSV, TXT or XLSX, up to 50\u00a0MB'],
     'input.pasteOpen': ['Vložiť čísla ručne', 'Paste numbers instead'],
+    'input.pasteClose': ['Skryť vkladanie', 'Hide the paste box'],
     'input.pasteLabel': ['Vaše čísla', 'Your numbers'],
     'input.pasteHint': [
       'Každé číslo na nový riadok alebo celé stĺpce skopírované z Excelu.',
@@ -86,6 +88,8 @@
     'sample.real': ['skutočné dáta', 'real data'],
     'sample.source': ['Zdroj: {source}', 'Source: {source}'],
     'sample.info': ['O ukážkach', 'About the samples'],
+    'sample.infoHide': ['Skryť opis ukážok', 'Hide sample descriptions'],
+    'sample.first': ['Začnite tu:', 'Start here:'],
 
     // Import
     'import.title': ['Skontrolujte dáta', 'Check the data'],
@@ -112,6 +116,8 @@
       'Našli sme {n} {n|číslo|čísla|čísel}, napríklad {examples}.', 'We found {n} {n|number|numbers}, for example {examples}.'],
     'import.foundOnly': ['Našli sme {n} {n|číslo|čísla|čísel}.', 'We found {n} {n|number|numbers}.'],
     'import.more': ['Nesedí to? Upraviť', 'Not right? Adjust'],
+    'import.less': ['Skryť úpravy', 'Hide adjustments'],
+    'import.another': ['Vybrať iný súbor', 'Choose another file'],
     'import.transposed': [
       'Čísla boli v jednom riadku, appka ich zoradila do stĺpca.',
       'The numbers were in a single row, so the app arranged them into a column.'],
@@ -209,12 +215,17 @@
     'verdictPlain.deviation': [
       'Prvé číslice sa od zákona výrazne líšia. Nemusí to byť chyba, na niektoré dáta sa zákon nehodí.',
       'First digits differ clearly from the law. This need not be an error; the law does not fit some data.'],
+    // Keď hneď pod záverom stojí konkrétne upozornenie, prečo sa zákon nehodí.
+    'verdictPlain.deviation.warned': ['Prvé číslice sa od zákona výrazne líšia.', 'First digits differ clearly from the law.'],
     'verdictPlain.too_few': [
       'Čísel je málo, výsledok preto nie je spoľahlivý. Treba ich aspoň {min}.',
       'There are too few numbers for a reliable result. At least {min} are needed.'],
     'result.one': [
-      'Jednotkou začína {observed} vašich čísel, zákon čaká asi {expected}.',
-      '{observed} of your numbers start with 1; the law expects about {expected}.'],
+      'Jednotkou začína {observed} čísel, zákon čaká asi {expected}.',
+      '{observed} of the numbers start with 1; the law expects about {expected}.'],
+    'result.notable': [
+      'Nápadná je najmä číslica {digit}: začína ňou {observed} čísel, zákon čaká asi {expected}.',
+      'Digit {digit} stands out most: {observed} of the numbers start with it; the law expects about {expected}.'],
     'result.another': ['Skúsiť iný súbor', 'Try another file'],
     'verdictNote.always': [
       'Odchýlka nie je dôkaz podvodu a zhoda nie je dôkaz pravosti údajov.',
@@ -331,6 +342,11 @@
     'error.no_numbers': [
       'V tomto stĺpci nie je žiadne použiteľné číslo. Vyberte iný stĺpec.',
       'This column has no usable numbers. Choose another column.'],
+    'error.no_numbers_file': [
+      'Nenašli sme žiadne čísla. Skúste iný súbor alebo čísla vložte ručne.',
+      'We found no numbers. Try another file or paste the numbers instead.'],
+    'error.no_numbers_sheet': [
+      'Na tomto hárku nie sú žiadne čísla. Vyberte iný hárok.', 'This sheet has no numbers. Choose another sheet.'],
     'error.read_failed': [
       'Súbor sa nepodarilo načítať. Skontrolujte, či ešte existuje, a skúste to znova.',
       'The file could not be loaded. Check that it still exists and try again.'],
@@ -446,6 +462,9 @@
     'method.minimum': [
       'Najmenší počet čísel je 110 pre prvú číslicu, 59 pre druhú a 1146 pre prvé dve. Vtedy sa každá číslica čaká aspoň päťkrát.',
       'The minimum is 110 numbers for the first digit, 59 for the second and 1146 for the first two. Each digit is then expected at least five times.'],
+    'details.levelNote': [
+      'Pásmo MAD hodnotí len veľkosť rozdielu. Záver berie do úvahy aj to, či môže byť náhodný, preto sa môžu líšiť.',
+      'The MAD category rates only the size of the difference. The result also considers whether it may be due to chance, so the two can differ.'],
     'limits.title': ['Obmedzenia', 'Limitations'],
     'limits.chance': [
       'Aj z dát, ktoré zákon spĺňajú, približne každý dvadsiaty súbor vyjde náhodou s p < 0,05.',
@@ -478,8 +497,8 @@
     // Porovnanie, MATH.md, časť 9
     'compare.title': ['Porovnanie súborov', 'File comparison'],
     'compare.empty': [
-      'Na porovnanie treba aspoň dva súbory. Pridajte {n} {n|súbor|súbory|súborov} alebo ukážku.',
-      'A comparison needs at least two files. Add {n} {n|file|files} or a sample.'],
+      'Na porovnanie treba aspoň dva súbory. Pridajte ešte {n}, môže to byť aj ukážka.',
+      'A comparison needs at least two files. Add {n} more; a sample will do too.'],
     'compare.test': ['Porovnať podľa', 'Compare by'],
     'compare.name': ['Dáta', 'Data'],
     'compare.count': ['Počet čísel', 'Numbers'],
@@ -493,8 +512,8 @@
       'Súbory majú rôzny počet čísel. Menší súbor máva vyššie MAD aj náhodou a χ² pri rovnakej odchýlke rastie s počtom čísel.',
       'The files differ in size. A smaller file tends to have a higher MAD by chance alone, and for the same deviation χ² grows with the number of values.'],
     'compare.scope': [
-      'Každý súbor sa porovnáva so zákonom. Či sa súbory líšia medzi sebou, appka netestuje.',
-      'Each file is compared with the law. The app does not test whether the files differ from each other.'],
+      'Každý súbor sa porovnáva so zákonom. Či sa súbory líšia medzi sebou, appka netestuje. Pásmo MAD hodnotí len veľkosť rozdielu, záver aj to, či môže byť náhodný.',
+      'Each file is compared with the law. The app does not test whether the files differ from each other. The MAD category rates only the size of the difference; the result also considers chance.'],
     'compare.sort': ['Zoradiť podľa: {column}', 'Sort by: {column}'],
     'column.n': ['n', 'n'],
     'column.mad': ['MAD', 'MAD'],
@@ -509,7 +528,7 @@
     'chart.observed': ['pozorované v dátach', 'observed in the data'],
     'chart.expected': ['očakávané podľa zákona', 'expected by the law'],
     // Jednoduchý graf (simple: true)
-    'chart.yours': ['vaše čísla', 'your numbers'],
+    'chart.yours': ['v dátach', 'in the data'],
     'chart.law': ['podľa zákona', 'by the law'],
     'chart.share': ['Podiel čísel', 'Share of numbers'],
     'chart.subtitle': ['{test}, n = {n}', '{test}, n = {n}'],
@@ -517,8 +536,8 @@
       'Graf: {name}, {test}. Pozorované a očakávané podiely; presné hodnoty sú v tabuľke.',
       'Chart: {name}, {test}. Observed and expected shares; exact values are in the table.'],
     'chart.first': [
-      'Graf: {name}. Prvé číslice vašich čísel a podiely podľa zákona; presné hodnoty sú v podrobných výsledkoch.',
-      'Chart: {name}. First digits of your numbers and shares by the law; exact values are in the detailed results.'],
+      'Graf: {name}. Prvé číslice v dátach a podiely podľa zákona; presné hodnoty sú v podrobných výsledkoch.',
+      'Chart: {name}. First digits in the data and shares by the law; exact values are in the detailed results.'],
     'chart.intro': [
       'Graf zákona: jednotkou začína asi 30 čísel zo 100, ďalšími číslicami čoraz menej a deviatkou asi 5.',
       'Chart of the law: about 30 numbers in 100 start with 1, fewer with each following digit and about 5 with 9.'],
@@ -533,8 +552,8 @@
       '{digit}: {n} {n|number|numbers}, observed {observed}, expected {expected}'],
 
     'chart.barSimple': [
-      '{digit}: {n} {n|číslo|čísla|čísel}, vaše čísla {observed}, podľa zákona {expected}',
-      '{digit}: {n} {n|number|numbers}, your numbers {observed}, by the law {expected}'],
+      '{digit}: {n} {n|číslo|čísla|čísel}, v dátach {observed}, podľa zákona {expected}',
+      '{digit}: {n} {n|number|numbers}, in the data {observed}, by the law {expected}'],
 
     // Export a správa
     'export.title': ['Export', 'Export'],
@@ -551,6 +570,9 @@
 
     // Vysvetlenie zákona
     'explain.title': ['Prečo je jednotka najčastejšia', 'Why 1 is the most common first digit'],
+    'explain.lead': [
+      'Predstavte si mesto, ktoré každý rok narastie o rovnaké percento. Jeden krok je jeden rok. Posuňte tempo a sledujte, ktorou číslicou počet obyvateľov začína najčastejšie.',
+      'Imagine a town that grows by the same percentage every year. One step is one year. Move the rate and see which digit the population starts with most often.'],
     'explain.rate': ['Tempo rastu na jeden krok', 'Growth rate per step'],
     'explain.rateValue': ['{rate} za krok', '{rate} per step'],
     'explain.live': [
@@ -673,8 +695,10 @@
   };
 
   // Základný pohľad: krátky záver a jedna obyčajná veta. MATH.md, časť 7, sa tým nemení, úplné vety dá verdictText.
-  BF.verdictPlain = function verdictPlain({ verdict: { code, params } }) {
-    return { code, short: BF.t(`verdictShort.${code}`), text: BF.t(`verdictPlain.${code}`, { min: params.min }) };
+  // warned: pod záverom je konkrétne upozornenie na nevhodné dáta, všeobecná veta by ho opakovala.
+  BF.verdictPlain = function verdictPlain({ verdict: { code, params } }, { warned = false } = {}) {
+    const key = code === 'deviation' && warned ? 'deviation.warned' : code;
+    return { code, short: BF.t(`verdictShort.${code}`), text: BF.t(`verdictPlain.${key}`, { min: params.min }) };
   };
 
   const slotNames = (text) => [...new Set([...text.matchAll(SLOT)].map((m) => m[1]))].sort().join(', ');

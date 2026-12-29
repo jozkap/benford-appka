@@ -236,7 +236,7 @@
   }
 
   // Stĺpec: {digit, expected, values, flag, state, label, tip}
-  // simple: bežné slová a bez nápadných číslic, na základný pohľad.
+  // simple: bežné slová a najviac jedna označená číslica, tá z vety pri výsledku; na základný pohľad.
   function describe(model, linked, simple) {
     const { kind } = model;
     const pct = (x) => BF.fmt.pct(x, 1);
@@ -286,6 +286,7 @@
     const { dataset } = model;
     const { n, digits } = dataset.tests[testId];
     const observedText = BF.t(simple ? 'chart.yours' : 'chart.observed');
+    const main = simple && testId === 'first' ? BF.view.notable(dataset) : null;
     return {
       ...base, observedText,
       title: dataTitle(dataset),
@@ -293,7 +294,7 @@
       label: simple && testId === 'first' ? BF.t('chart.first', { name: dataset.name })
         : BF.t('chart.digits', { name: dataset.name, test: testName }),
       columns: digits.map((d) => {
-        const flag = simple ? null : d.flag;
+        const flag = simple ? (main && main.digit === d.digit ? d.flag : null) : d.flag;
         const flagText = flag ? BF.t(`flag.${flag}`) : null;
         const text = BF.t(simple ? 'chart.barSimple' : 'chart.bar', {
           digit: String(d.digit), n: d.count, observed: pct(d.observed), expected: pct(d.expected) });
@@ -633,8 +634,11 @@
       return name ? h('rect', { x: x - 4, y: r2(y - 4), width: 8, height: 8, fill: color(t[name]) }) : null;
     };
     const text = { fill: isDark(t.ink) ? '#ffffff' : '#000000', 'font-size': f };
-    const x = r2(clamp(column.x - w / 2, 0, W - w));
-    const y = r2(Math.max(0, column.highestY - height - 14));
+    // Nad stĺpcom; kde by zakryla legendu, tam vedľa neho.
+    const above = column.highestY - height - 14;
+    const beside = column.x + column.slot / 2 + 6;
+    const y = r2(Math.max(column.top, above));
+    const x = r2(clamp(above >= column.top ? column.x - w / 2 : beside + w <= W ? beside : column.x - column.slot / 2 - 6 - w, 0, W - w));
     return h('g', { class: 'bf-tip', 'pointer-events': 'none', transform: `translate(${x},${y})`, 'aria-hidden': 'true' },
       h('rect', { width: r2(w), height: r2(height), rx: 4, fill: t.ink }),
       h('text', { ...text, x: pad, y: r2(pad + f * 0.85), 'font-weight': 700 }, String(column.digit)),
@@ -646,17 +650,30 @@
       }));
   }
 
+  // Kde sa naposledy kliklo.
+  const pressed = { x: null, y: null };
+  if (typeof document !== 'undefined') {
+    document.addEventListener('pointerdown', (event) => { pressed.x = event.clientX; pressed.y = event.clientY; }, true);
+  }
+
   // Hodnoty myšou, dotykom aj klávesnicou. Celý graf je jedna zastávka tabulátora, v ňom sa chodí šípkami.
   function activate(svg, { columns, data, inner }, t, opts, memory) {
     const clickable = typeof opts.onDigit === 'function';
     const nodes = [...svg.querySelectorAll('.bf-bar')];
     let tip = null;
     let ring = null;
+    let shown = null;
 
-    const hide = () => { tip?.remove(); tip = null; };
+    const hide = () => { tip?.remove(); tip = null; shown = null; };
     const show = (i) => {
       hide();
+      shown = i;
       tip = svg.appendChild(render(tooltip(columns[i], t, inner)));
+    };
+    // Graf, ktorý sa po kliknutí objavil pod nehybnou myšou, nemá sám otvoriť bublinu.
+    const hover = (event, i) => {
+      if (event.pointerType === 'mouse' && event.clientX === pressed.x && event.clientY === pressed.y) return;
+      show(i);
     };
     const reach = (i) => nodes.forEach((n, j) => n.setAttribute('tabindex', j === i ? '0' : '-1'));
 
@@ -673,7 +690,8 @@
         node.style.setProperty('cursor', 'pointer');
         node.addEventListener('click', () => opts.onDigit(c.digit));
       }
-      node.addEventListener('pointerenter', () => show(i));
+      node.addEventListener('pointerenter', (event) => hover(event, i));
+      node.addEventListener('pointermove', (event) => { if (shown !== i) hover(event, i); });
       node.addEventListener('focus', () => {
         memory.digit = c.digit;
         reach(i);

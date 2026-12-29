@@ -31,16 +31,18 @@
 html { scroll-padding-top: calc(var(--stick) + 12px); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--ink); overflow-wrap: break-word;
-  font: 14px/20px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: 16px/24px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 h1, h2, h3, h4, p, ul, dl, dd { margin: 0; padding: 0; }
 ul { list-style: none; }
 h1 { font-size: 20px; line-height: 28px; font-weight: 650; letter-spacing: -.01em; }
 h2 { font-size: 16px; line-height: 24px; font-weight: 650; }
-h3, h4 { font-size: 14px; line-height: 20px; font-weight: 650; }
+h3, h4 { font-size: 16px; line-height: 24px; font-weight: 650; }
+/* Ovládače a tabuľky ostávajú husté, súvislý text je väčší. */
+table, .button, .tool, .nav, .lang, .tests, select { font-size: 14px; line-height: 20px; }
 .muted, .under { color: var(--muted); }
-.small { font-size: 13px; }
+.small { font-size: 14px; line-height: 20px; }
 .under { display: block; font-size: 13px; line-height: 18px; font-weight: 400; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -66,12 +68,12 @@ button { cursor: pointer; }
 select, textarea { background: var(--paper); border: 1px solid var(--edge); border-radius: 4px; }
 select { min-height: 36px; padding: 0 8px; max-width: 100%; }
 textarea { display: block; width: 100%; padding: 8px 10px; resize: vertical; }
-input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--act); flex: none; }
+input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--act); flex: none; }
 .file { position: relative; }
 .file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .file:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.note { padding: 8px 12px; border-left: 3px solid var(--ink); background: var(--paper); }
+.note { padding: 8px 12px; border: 1px solid var(--ink); border-radius: 4px; background: var(--paper); }
 .note.bad { border-color: var(--bad); color: var(--bad); }
 
 /* Hlavička */
@@ -92,6 +94,9 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .lang button[aria-pressed="true"] { color: var(--ink); font-weight: 700; background: var(--bg); }
 .notices { flex: 0 0 100%; max-height: 40vh; overflow-y: auto; }
 .notices > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); color: var(--bad); }
+.notices [data-kind="info"] { color: var(--ink); }
+.undo-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.details > [data-testid="details-close"] { justify-self: start; margin-top: 16px; }
 .notices p { min-width: 0; overflow-wrap: anywhere; }
 .notices button { flex: none; min-height: 36px; padding: 0 12px; background: none; border: 1px solid var(--edge); border-radius: 4px; color: var(--ink); }
 
@@ -185,7 +190,17 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .compare-details tbody th { color: var(--ink); text-align: left; min-width: 14ch; width: auto; }
 .field-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .field-inline label { color: var(--muted); font-size: 13px; }
-.limit { position: sticky; top: calc(var(--stick) + 8px); z-index: 3; border: 1px solid var(--bad); border-left-width: 3px; }
+.limit { position: sticky; top: calc(var(--stick) + 8px); z-index: 3; }
+
+/* Porovnanie bez dvoch súborov */
+[data-ask] .home { display: block; }
+[data-ask] .home > :not(h1, .compare) { display: none; }
+.compare-none { display: grid; margin-top: 16px; justify-items: start; gap: 12px; padding: 20px; background: var(--paper); border: 1px solid var(--line); }
+/* Tabuľka širšia než obrazovka: tieň na okraji ukazuje, že sa dá posunúť. */
+.compare-details .frame {
+  background: linear-gradient(90deg, var(--paper) 30%, transparent) left / 40px 100% no-repeat local, linear-gradient(-90deg, var(--paper) 30%, transparent) right / 40px 100% no-repeat local,
+    linear-gradient(90deg, rgb(0 0 0 / .28), transparent) left / 12px 100% no-repeat, linear-gradient(-90deg, rgb(0 0 0 / .28), transparent) right / 12px 100% no-repeat, var(--paper);
+}
 
 /* Tabuľka súborov */
 .list > p { max-width: 84ch; margin-bottom: 8px; }
@@ -197,7 +212,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 }
 .files thead button { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0; background: none; border: 0; color: inherit; font-weight: 550; }
 .files thead button:hover, .files [aria-sort$="ending"] button { color: var(--ink); }
-.arrow { width: 10px; height: 12px; fill: #B4BAC2; }
+.arrow { width: 10px; height: 12px; fill: #7E8791; }
 .arrow .on { fill: var(--act); }
 .files tbody + tbody > tr > * { border-top: 1px solid var(--line); }
 .files tbody tr { cursor: pointer; }
@@ -208,7 +223,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .files thead .c-n button, .files thead .c-mad button, .files thead .c-chi2 button, .files thead .c-excluded button { flex-direction: row-reverse; }
 .files td.c-mad > :first-child, .files td.c-chi2 > :first-child { font-weight: 600; }
 .files .c-pick { width: 62px; padding-right: 0; padding-left: 14px; }
-.files .c-pick label { display: flex; align-items: center; gap: 6px; height: 20px; cursor: pointer; }
+.files .c-pick label { display: flex; align-items: center; gap: 6px; min-height: 40px; margin: -10px 0; cursor: pointer; }
 .mark { width: 16px; height: 16px; fill: currentColor; }
 .c-n { width: 112px; }
 .c-verdict { width: 236px; }
@@ -218,16 +233,16 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .files td.c-mad, .files td.c-chi2 { overflow-wrap: normal; }
 .files td.c-chi2 > *, .files td.c-n > *, .files td.c-mad > :first-child, .files td.c-excluded > * { white-space: nowrap; }
 .c-excluded { width: 100px; }
-.c-actions { width: 84px; }
+.c-actions { width: 156px; }
 .files .c-verdict:is(td) { display: table-cell; }
 .files td.c-verdict .sign { float: left; margin: -1px 8px 0 0; }
 .files td.c-verdict .words { display: block; overflow: hidden; }
 .files .c-chart { padding-left: 16px; }
 .files td.c-chart { padding-top: 8px; padding-bottom: 6px; }
 .files td.c-actions { padding: 6px 8px; text-align: right; white-space: nowrap; }
-.tool { width: 32px; height: 32px; padding: 0; background: none; border: 1px solid transparent; border-radius: 4px; color: var(--muted); }
+.tool { display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 6px; background: none; border: 1px solid transparent; border-radius: 4px; color: var(--muted); font-size: 13px; line-height: 16px; text-align: left; }
 .tool:hover { border-color: var(--edge); color: var(--ink); }
-.icon { display: block; width: 16px; height: 16px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.icon { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 
 .mini { display: block; overflow: visible; }
 .mini .bar { fill: var(--act); }
@@ -244,7 +259,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
   .files th, .files td { padding-left: 6px; padding-right: 6px; }
   .intro { grid-template-columns: minmax(0, 1fr); }
   .intro-chart { grid-area: auto; }
-  .c-n { width: 108px; }
+  .c-n { width: 92px; }
   .files thead .c-n button { white-space: nowrap; }
   .files.wide .c-n { width: 70px; }
   .files.wide thead .c-n button { line-height: 15px; text-align: right; white-space: normal; }
@@ -254,9 +269,11 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
   .c-mad { width: 82px; }
   .c-chi2 { width: 84px; }
   .files .c-excluded { display: none; }
-  .c-actions { width: 40px; }
-  .files td.c-actions { padding: 4px 4px; }
-  .files td.c-actions .tool { display: block; }
+  .c-actions { width: 104px; }
+  .files td.c-actions { padding: 4px 4px; white-space: normal; }
+  /* So všetkými stĺpcami ostanú len znaky; popis má tlačidlo stále pre čítačku. */
+  .files.wide .c-actions { width: 40px; }
+  .files.wide .tool span { display: none; }
   .files .c-pick { width: 50px; padding-left: 8px; }
   .files .c-chart { padding-left: 8px; }
   .files td.c-verdict .words { display: block; }
@@ -265,6 +282,9 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 @container home (min-width: 860px) and (max-width: 1000px) {
   .files .c-excluded { display: table-cell; }
 }
+
+/* Pri otvorenom detaile je hlavným tlačidlom to v ňom. */
+[data-detail] .drop .primary { background: var(--paper); border-color: var(--act); color: var(--act); }
 
 /* Detail */
 .detail {
@@ -413,17 +433,17 @@ dt { color: var(--muted); font-size: 13px; line-height: 18px; }
   .files tbody { margin-top: 12px; }
   .files tbody tr {
     display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); background: var(--paper); border: 1px solid var(--line);
-    grid-template-areas: "pick pick name name name name name name act act act act" "verdict verdict verdict verdict verdict verdict chart chart chart chart chart chart" "n n n n n n n n n n n n" "mad mad mad mad mad chi chi chi chi ex ex ex";
+    grid-template-areas: "pick pick name name name name name name name name name name" "verdict verdict verdict verdict verdict verdict chart chart chart chart chart chart" "n n n n n n n n n n n n" "mad mad mad mad mad chi chi chi chi ex ex ex" "act act act act act act act act act act act act";
   }
   .files tbody tr > *, .files tbody + tbody > tr > * { width: auto; min-width: 0; border: 0; background: none; }
   .files.wide tbody :is(th, td)[class] { width: auto; }
   .files tbody td.c-pick { grid-area: pick; padding: 0; }
-  .files .c-pick label { height: 48px; min-width: 44px; padding-left: 10px; }
+  .files .c-pick label { height: 48px; margin: 0; min-width: 44px; padding-left: 10px; }
   .files tbody .c-name { grid-area: name; padding: 0 0 4px; }
   .files .c-name .link { min-width: 44px; min-height: 44px; padding: 13px 0 4px; }
-  .files td.c-actions { grid-area: act; padding: 2px 4px 0 0; }
-  .files td.c-actions .tool { display: inline-block; }
-  .tool { width: 44px; height: 44px; }
+  .files td.c-actions { grid-area: act; display: flex; justify-content: space-between; padding: 0 6px; border-top: 1px solid var(--line); }
+  .tool, .files.wide .tool { min-height: 44px; font-size: 14px; }
+  .files.wide .tool span { display: inline; }
   .files td.c-verdict { grid-area: verdict; display: block; padding: 8px 8px 8px 12px; }
   .files td.c-chart { grid-area: chart; padding: 8px 12px 8px 0; }
   .mini { width: 100%; max-width: 162px; height: auto; margin-left: auto; }

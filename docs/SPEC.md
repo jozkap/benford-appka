@@ -184,7 +184,7 @@ Texty dlhšie než 1000 znakov sú skrátené a končia „…“. Číslice sa 
 - `excluded.reason`: `empty`, `text`, `zero`, `date`, `format_conflict`, `boolean`, `error`, `formula_no_value`.
 - `warnings` datasetu: `narrow_range`, `sequential`, `same_length`, `years`, `leading_zeros`, `duplicates`, `price_endings`, `mixed_signs`, `small_sample`, `low_expected`, `many_excluded`. Podmienky: MATH.md, časť 8.
 - `warnings` zdroja: `ambiguous_number_format`, `formulas_without_values`.
-- `error`: `empty_file`, `empty_paste`, `xls_unsupported`, `password_protected`, `type_unsupported`, `xlsx_corrupt`, `file_too_large`, `sheet_too_large`, `no_numbers`, `read_failed`, `browser_unsupported` (chýba `DecompressionStream`, týka sa len XLSX), `internal`.
+- `error`: `empty_file`, `empty_paste`, `xls_unsupported`, `password_protected`, `type_unsupported`, `xlsx_corrupt`, `file_too_large`, `sheet_too_large`, `no_numbers`, `no_numbers_sheet`, `no_numbers_file` (bez čísel je stĺpec, hárok, celý súbor), `read_failed`, `browser_unsupported` (chýba `DecompressionStream`, týka sa len XLSX), `internal`.
 
 **Počítanie riadkov.** `total` sú bunky zvoleného stĺpca od prvého riadka po hlavičke (alebo od prvého riadka) po posledný neprázdny riadok hárka. `row` je poradie v pôvodnom súbore od 1 vrátane hlavičky; pri bunke s viacerými riadkami textu ide o poradie záznamu. Pri `transposed` je to poradie hodnoty vrátane prípadného názvu na začiatku.
 
@@ -258,7 +258,7 @@ Riadky majú rôznu dĺžku; chýbajúca bunka na konci riadka je prázdna.
 - Formát sa určuje podľa obsahu, nie prípony. ZIP musí mať `xl/workbook.xml` (alebo `workbook2.xml` a podobne); bez neho ide o `.docx`, `.ods`, `.xlsb` či iný archív: `type_unsupported`. Podpis `D0 CF 11 E0` je šifrovaný súbor (`password_protected`, má prúd `EncryptedPackage`) alebo `.xls` (`xls_unsupported`).
 - ZIP sa číta cez centrálny adresár, metódy 0 a 8. Zip64, iné metódy, nesediaca veľkosť alebo kontrolný súčet a neplatné XML sú `xlsx_corrupt`, položka šifrovaná v ZIP je `password_protected`.
 - `sheet_too_large`: rozbalená položka nad 300 MB, hárok nad 5 000 000 buniek (aj prázdne miesta pred poslednou vyplnenou bunkou riadka) alebo nad 5 000 000 zdieľaných textov, zošit nad 1000 hárkov. Kontroluje sa počas čítania.
-- Hárky s grafom sa v zozname vynechajú; zošit len s nimi je `no_numbers`.
+- Hárky s grafom sa v zozname vynechajú; zošit len s nimi je `no_numbers_file`.
 - Vo Workeri ani v Node nie je `DOMParser`, preto vlastný jednoduchý prechod XML: entity, CDATA, predpona menného priestoru, formátovaný text z viacerých `<r>`, vynechané `<rPh>`, `inlineStr`, `t="str"`, chýbajúce atribúty `r`. Cesty hárkov cez `workbook.xml.rels`.
 - Dátum je bunka typu `d` alebo číselná bunka, ktorej štýl má dátumový `numFmt`: vstavaný (14–22, 27–36, 45–47, 50–58, 71–81) alebo vlastný so značkou `y`, `m`, `d`, `h` či `s`. Text v úvodzovkách, znak po `\`, `_`, `*` a obsah hranatých zátvoriek sa nerátajú, okrem uplynutého času `[h]`, `[mm]`, `[ss]`. Zohľadňuje sa aj systém dátumov 1904.
 - Číslo sa pred prevzatím číslic zaokrúhli na 15 platných číslic, čo je presnosť Excelu; `2.9999999999999996` je teda 3. Formát zobrazenia hodnotu nemení.
@@ -276,7 +276,8 @@ s.state = {
   selectedDigit: null | {testId, digit},
   rows: null | {datasetId, testId, digit, total, offset, items: [{row, raw, cells}]},
   compareIds,               // najviac 4; nové datasety sa pridávajú, kým je miesto
-  notices: [{id, code, params}]         // chyby na zobrazenie: BF.msg('error', notice)
+  notices: [{id, code, params}],        // chyby na zobrazenie: BF.msg('error', notice)
+  removed: {id, name} | null            // naposledy odstránený dataset, ktorý sa ešte dá vrátiť
 }
 ```
 
@@ -302,7 +303,8 @@ s.state = {
 | `s.toggleCompare(id)` | Promise s hodnotou `false`, ak by bol piaty, inak `true` |
 | `s.setLang('sk'|'en')` | zavolá `BF.setLang`, preloží názvy ukážok a vložených čísel; texty stránky prekreslí návrh v `onChange` cez `BF.applyI18n` |
 | `s.addNotice(code, params?)` | pridá správu o chybe mimo relácie, napr. nevydarený PNG; `code` je zo zoznamu `error` |
-| `s.dismissNotice(id)` | odstráni správu |
+| `s.dismissNotice(id)` | odstráni správu; `addFiles`, `addText`, `addSample`, `reopen` a `remove` staré správy odstránia samy |
+| `s.restore()`, `s.dismissRemoved()` | vráti naposledy odstránený dataset na jeho miesto; zahodí ponuku. Ponuka zanikne aj ďalším pridaním |
 
 | Funkcia | Účel |
 |---|---|
@@ -332,14 +334,14 @@ s.state = {
 | `BF.exports.print(datasets)` | naplní `#bf-report` (chýbajúci vytvorí) a zavolá `window.print()`; volať priamo z kliknutia |
 | `BF.exports.prepare(datasets)` | len naplní `#bf-report`, ak v ňom už správa nie je; volá ju `BF.bind.exports` pri `beforeprint` |
 | `BF.explain.growth({ratePct, steps})` | `{counts, shares, mad, orders, note}` prvých číslic postupnosti od 1; predvolene 500 členov. `note` je `null`, `'slow'` alebo `'repeating'` a k výsledku patrí text `explain.<note>`: MAD > 0,012 a rozsah pod 5 rádov je `slow`, od 5 rádov `repeating` |
-| `BF.samples` | `[{id, name:{sk,en}, short:{sk,en}, about:{sk,en}, source, generated}]` |
+| `BF.samples` | `[{id, name:{sk,en}, short:{sk,en}, about:{sk,en}, source, generated, start}]` |
 | `BF.sampleFile(id)`, `BF.loadSamples(block)` | len pre reláciu a testy: `{file, bytes, sheet, column}` ukážky; načítanie bloku, v stránke prebehne samo |
 
 **Graf.** `opts`: `{width, height, theme, title, legend, linked, simple, onDigit(digit), selectOnArrow}`.
 
 - Bez `width` sa graf prispôsobí šírke prvku a pri jej zmene sa prekreslí. `mount` na ten istý prvok graf prekreslí a zachová fokus, takže ho návrh volá pri každej zmene stavu; obsah prvku patrí grafu. Vráti `{destroy()}`.
 - `title` (predvolene `false`, v PNG `true`) pridá názov dát a test s n, `legend: false` vynechá legendu. `linked: true` zvýrazní aj súvisiace číslice iného testu: pri prvej číslici 4 dvojice 40–49.
-- `simple: true` má každý graf mimo podrobností: v legende, bubline a popisoch je „vaše čísla“ a „podľa zákona“, nápadné číslice sa neoznačujú a počet v porovnaní je „(300 čísel)“. PNG a správa ho nepoužívajú.
+- `simple: true` má každý graf mimo podrobností: v legende, bubline a popisoch je „v dátach“ a „podľa zákona“, označí sa len číslica z `BF.view.notable` a počet v porovnaní je „(300 čísel)“. PNG a správa ho nepoužívajú.
 - Kde by na dvojicu zostalo menej než 6,5 px, rozdelí sa 90 dvojíc do troch riadkov (10–39, 40–69, 70–99) s rovnakou mierkou.
 - Stĺpce majú kotvy `bar-<test>-<d>`. S `onDigit` sú to tlačidlá: klik, Enter a medzera ho zavolajú s číslom číslice, aj pri už vybranej; zrušenie výberu rieši návrh. Graf je jedna zastávka tabulátora, chodí sa šípkami, Home a End, pri dvojiciach hore a dole o desať. `selectOnArrow: true` číslicu šípkou aj vyberie. Hodnoty ukáže bublina pri myši, dotyku a fokuse.
 - V porovnaní je očakávané rozdelenie vždy plocha so schodovitým obrysom. Dlhý názov súboru sa v legende skráti v strede, „(n = …)“ ostane vždy celé a celý názov je v `<title>`.
@@ -376,6 +378,7 @@ Rozmery sú číslo, `px`, `rem` alebo `%`. Triedy v SVG (`bf-bar`, `bf-expected
 | `BF.view` | Výsledok |
 |---|---|
 | `.columnName(dataset)` | názov stĺpca, bez hlavičky „Stĺpec B“ |
+| `.notable(dataset)` | pri odchýlke a nejednoznačnom výsledku nápadná prvá číslica s najväčším rozdielom, inak `null` |
 | `.summary(dataset)` | základ výsledku: `verdict` (`BF.verdictPlain`), `one`, `used`, `warning`, `note`, posledné štyri sú `Item` pre `result-one`, `count-used`, `main-warning` (alebo `null`) a `result-note` |
 | `.mainWarning(dataset)` | jediné upozornenie základu ako `Item`, alebo `null`: `years`, `sequential`, `leading_zeros`, `narrow_range`, `same_length`, `many_excluded`, potom málo čísel, ak to už nepovedal záver |
 | `.sample(sample)` | `{id, name, short, about, source, kind, generated}` v jazyku appky |
@@ -386,7 +389,7 @@ Rozmery sú číslo, `px`, `rem` alebo `%`. Triedy v SVG (`bf-bar`, `bf-expected
 | `.method()` | `{method, meaning, formulas: [{label, text}], symbols, limits}`: texty, ktoré majú podrobnosti obsahovať |
 | `.value(item, tag='span')` | prvok s kotvou, `data-value` a `data-code` |
 | `.digitsTable(dataset, testId, {selectedDigit, linked, onDigit})` | celá tabuľka `digits-<test>`. Riadok má `data-flag` a `data-state` (`exact`, `linked`); s `linked: true` má tlačidlo súvisiacej číslice `data-linked="true"` |
-| `.compareTable(datasets)` | tabuľka `compare-table`: súbor, počet čísel, záver |
+| `.compareTable(datasets, name)` | tabuľka `compare-table`: súbor, počet čísel, záver; `name(dataset, i)` vráti vlastný obsah bunky s názvom |
 | `.compareDetails(datasets, testId)` | tabuľka `compare-detail-table` so všetkými hodnotami testu |
 | `.sizesDiffer(datasets, testId)` | či treba `compare-size-warning` (MATH.md, časť 9) |
 | `.datasetControls(dataset, s, {onSelect})` | `{select, reopen, remove}`: tlačidlá do `dataset-<n>`; `onSelect` sa zavolá aj pri už aktívnom. Druhý klik dvojkliku na odstránenie sa ignoruje |
@@ -405,8 +408,8 @@ Funkcie `BF.bind` sa volajú raz, nájdu si kotvy v `root` a vrátia `{update(st
 | `.input(root, s, {dropTarget})` | `file-input`, `drop-zone`, `paste-*`. `dropTarget` je predvolene `drop-zone`, môže byť `document.body`; počas ťahania má `data-dragging`. Súbor pustený mimo neho stránku nenahradí. Obslúži aj otázku pri odchode zo stránky. `paste-open` otvára `[data-part="paste-box"]`. Každé tlačidlo `[data-part="file-open"]` v `root` otvorí výber súboru |
 | `.import(root, s)` | všetky `import-*` vrátane fokusu po potvrdení a zrušení. Obal poľa s popisom má `data-field` a skrýva sa celý. Keď príde nový import, fokus prejde na jeho nadpis (`[data-part="import-heading"]`, inak prvok s `data-i18n="import.title"`; jeden z nich v `import-panel` musí byť). Ukážka má vybraný stĺpec a najviac 30 ďalších, nad tabuľkou je potom odsek s počtom nezobrazených. Hárok, oddeľovač, formát, hlavička a ukážka patria do `[data-part="import-options"]` pod `import-more`; `[data-part="import-total"]` je nepovinný |
 | `.status(root, s)` | `status`: práca, vyhodnotené, odstránené |
-| `.notices(root, s)` | `notice` a `notice-dismiss` do `[data-part="notices"]`, ktorý má v HTML `role="alert"` |
-| `.details(root, s, opts)` | `details-toggle` a `details-panel`; po zmene aktívneho datasetu zatvorí. `opts` a vrátené `set`, `open` ako pri `.disclosure`; obsah panela plní návrh |
+| `.notices(root, s)` | `notice` a `notice-dismiss` do `[data-part="notices"]`, ktorý má v HTML `role="alert"`; navyše `removed` (`data-kind="info"`) s `removed-undo` a `removed-dismiss` |
+| `.details(root, s, opts)` | `details-toggle` a `details-panel`; po zmene aktívneho datasetu zatvorí. `opts` a vrátené `set`, `open` ako pri `.disclosure`; obsah panela plní návrh. Na koniec panela pridá `details-close` s triedou `closeClass`, `null` ho nepridá |
 | `.rows(root, s, {render})` | `rows-*`. Riadky idú do `[data-part="rows-list"]`, nepovinné sú `rows-title` (text `rows.title.<test>` povie, či ide o prvú číslicu, druhú alebo dvojicu) a `rows-range` (tiež `data-part`). `render(dataset, rows)` nahradí tabuľku vlastnou podobou |
 | `.exports(root, s)` | `export-png`, `export-csv`, `export-report` a správa pri Ctrl+P |
 | `.compare(root, s, {table, chart})` | `compare-*`; tabuľka ide do `[data-part="compare-table"]`, s `table: false` ju kreslí návrh. Podrobná tabuľka ide vždy do `[data-part="compare-detail-table"]` v `compare-details`. So zatvoreným `compare-more` je v grafe prvá číslica. `[data-part="compare-content"]` sa pri menej než dvoch súboroch skryje. Vráti aj `toggle(dataset, n)`: zaškrtávacie pole `compare-toggle-<n>` |
@@ -427,7 +430,7 @@ Každý návrh musí mať všetky. Klik na `nav-*` vždy zviditeľní príslušn
 | Vstup | `file-input` (`multiple`), `drop-zone`, `paste-open`, `paste-input`, `paste-submit`, `sample-<id>`, `samples-toggle`, `about-<id>` |
 | Import | `import-panel`, `import-name`, `import-progress`, `import-more`, `import-sheet`, `import-column`, `import-header`, `import-delimiter`, `import-format`, `import-preview`, `import-count`, `import-warning`, `import-error`, `import-confirm`, `import-cancel` |
 | Datasety | `dataset-<n>` (poradie od 1), v ňom `dataset-select`, `dataset-reopen`, `dataset-remove` |
-| Výsledok, základ | `verdict`, `result-one`, `count-used`, `chart-first`, `main-warning`, `result-note`, `details-toggle`, `export-png`, `export-report`, `another-file` |
+| Výsledok, základ | `verdict`, `result-one`, `main-warning`, `count-used`, `chart-first`, `result-note`, `details-toggle`, `export-png`, `export-report`, `another-file` |
 | Výsledok, podrobnosti | `verdict-text`, `count-total`, `count-excluded`, `excluded-<reason>`, `warning-<code>`, `flags`, `export-csv` |
 | Testy | `test-first`, `test-second`, `test-first2`; `chart-<test>`, `digits-<test>`, `digit-<test>-<d>` (tlačidlo v tabuľke), `bar-<test>-<d>` (stĺpec grafu) |
 | Podrobnosti | `details-toggle` (tlačidlo s `aria-expanded`), `details-panel`, `chi2-<test>`, `df-<test>`, `p-<test>`, `mad-<test>`, `mad-chance-<test>`, `level-<test>`, `verdict-<test>`, `skipped-<test>` |
@@ -450,7 +453,7 @@ Základ je to, čo treba na pochopenie výsledku. Nič iné v ňom nemá byť, a
 
 1. **Začiatok:** `intro-card` nad nahrávaním, výber súboru, jedna veta o súkromí (`app.privacy`), ukážky s jedným riadkom.
 2. **Import:** názov, `import-column`, `import-count`, prípadné varovanie alebo chyba, Vyhodnotiť, Zrušiť, `import-more`.
-3. **Výsledok:** `verdict`, `result-one`, `count-used`, `chart-first` s nápovedou `rows.hintChart`, najviac jedno `main-warning`, `result-note`, `details-toggle` ako jediné výrazné tlačidlo a menej výrazné `export-png`, `export-report`, `another-file`. Na mobile v tomto poradí. `rows-panel` po kliknutí na stĺpec.
+3. **Výsledok:** `verdict`, `result-one`, najviac jedno `main-warning`, `count-used`, `chart-first` s nápovedou `rows.hintChart`, `result-note`, `details-toggle` ako jediné výrazné tlačidlo a menej výrazné `export-png`, `export-report`, `another-file`. Na mobile v tomto poradí. `rows-panel` po kliknutí na stĺpec.
 4. **Podrobnosti:** začínajú vetou `details.lead` a majú pomenované časti s nadpismi. Grafy a tabuľky druhej číslice a prvých dvoch číslic, tabuľka prvej číslice a všetky hodnoty sú len tu. `chart-first` sa do nich nesťahuje, zostáva v základe aj pri zvolenom inom teste.
 5. **Porovnanie:** súbor, počet čísel, záver, graf prvej číslice; ostatné v `compare-details`.
 6. `another-file` prejde na Dáta a fokus dá na výber súboru. Dáta nezmaže.
@@ -470,11 +473,11 @@ Návrhy nemusia ukazovať všetko naraz, testy však potrebujú jednu spoločnú
 ### Čo majú kotvy obsahovať
 Texty a formát sú z `BF.t`, `BF.msg` a `BF.fmt`, aby sa dali overiť vo všetkých návrhoch rovnako.
 
-- `status`: je v HTML od začiatku; počas práce viditeľný text `busy.*`, po vyhodnotení `status.done` s názvom datasetu. `notice`: `BF.msg('error', notice)`.
+- `status`: je v HTML od začiatku; počas práce viditeľný text `busy.*`, po vyhodnotení `status.done` s názvom datasetu a krátkym záverom. `notice`: `BF.msg('error', notice)`.
 - `dataset-<n>` obsahuje názov datasetu. Možnosti v `import-column` majú text `import.columnOption`; stĺpce s rovnakým názvom sa rozlíšia písmenom (`import.columnRepeated`). Skrytý hárok má text `import.sheetHidden`.
 - `import-progress`: `import.progress`. `import-count` má `data-value` s počtom použiteľných čísel. `import-preview` ukazuje pôvodné bunky a `value` cez `BF.fmt.num`. `import-warning` a `import-error` sú jeden prvok so všetkými správami; do `import-warning` patrí aj `import.transposed`.
 - `verdict` obsahuje `short` a `text` z `BF.verdictPlain`, `verdict-text` všetky vety z `BF.verdictText` v ich poradí.
-- `result-one` má `data-value` s nezaokrúhleným podielom jednotky, text zaokrúhľuje na celé percentá. `main-warning` má `data-code`, bez upozornenia je skryté.
+- `result-one` má `data-code` s číslicou, o ktorej hovorí (`BF.view.notable`, inak 1), a `data-value` s jej nezaokrúhleným podielom. Text zaokrúhľuje na celé percentá; keby tým rozdiel zmizol, na jedno desatinné miesto. `main-warning` má `data-code`, bez upozornenia je skryté.
 - `excluded-<reason>` má `data-value` s počtom a obsahuje dôvod a príklady `excluded.example`, pri prázdnej bunke `excluded.exampleEmpty`.
 - `digits-<test>` je `<table>` s `<thead>`, každá číslica má vlastný `<tr>` s tlačidlom `digit-*`, počtom (`fmt.int`), podielmi (`fmt.pct`) a rozdielom (`fmt.pp`), všetko s predvoleným zaokrúhlením. Riadok nápadnej číslice obsahuje text `flag.high` alebo `flag.low`, viditeľný alebo ako `aria-label` značky. Vybraná číslica má `aria-pressed="true"`.
 - `flags` patrí testu, na ktorý sa naposledy kliklo: `flags.item` a smer pri každej nápadnej číslici, inak `flags.none` alebo `flags.too_few`.

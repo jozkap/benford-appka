@@ -27,7 +27,7 @@ const isText = (v) => typeof v === 'string' && v.trim() === v && v !== '';
 function problems(r) {
   const out = [];
   const need = (ok, what) => { if (!ok) out.push(what); };
-  need(JSON.stringify(Object.keys(r).sort()) === JSON.stringify([...KEYS].sort()), `má mať práve polia ${KEYS.join(', ')}`);
+  need(JSON.stringify(Object.keys(r).filter((k) => k !== 'start').sort()) === JSON.stringify([...KEYS].sort()), `má mať práve polia ${KEYS.join(', ')}`);
   need(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.id), 'id: len malé písmená bez diakritiky, číslice a spojovník');
   need(/\.(?:csv|txt|xlsx|xlsm)$/i.test(r.file), 'file: podporované sú csv, txt, xlsx a xlsm');
   need(r.sheet === null || (isText(r.sheet) && /\.xls[xm]$/i.test(r.file)), 'sheet: názov hárka, pri csv a txt null');
@@ -38,6 +38,7 @@ function problems(r) {
   for (const lang of ['sk', 'en']) need(String(r.short?.[lang]).split(/\s+/).length <= 8, `short.${lang}: najviac 8 slov`);
   need(isText(r.source), 'source: chýba zdroj');
   need(typeof r.generated === 'boolean', 'generated: má byť true alebo false bez úvodzoviek');
+  need(!Object.hasOwn(r, 'start') || r.start === true, 'start: nepovinné, iná hodnota než true tam nepatrí');
   const origin = ORIGINS.find((o) => String(r.about?.sk).startsWith(o.sk));
   need(origin, `about.sk: má začínať jedným z: ${ORIGINS.map((o) => o.sk.trim()).join(' ')}`);
   if (origin) {
@@ -98,7 +99,8 @@ test('BF.samples a BF.sampleFile vrátia to, čo je v data/ukazky', async () => 
   assert.deepEqual(list, []);
   BF.loadSamples(collectSamples());
   assert.equal(BF.samples, list, 'odkaz na pole sa nesmie zmeniť');
-  assert.deepEqual(list, records.map(({ id, name, short, about, source, generated }) => ({ id, name, short, about, source, generated })));
+  assert.deepEqual(list, records.map(({ id, name, short, about, source, generated, start = false }) => ({ id, name, short, about, source, generated, start })));
+  assert.ok(list.filter((x) => x.start).length <= 1, 'na začiatok sa odporúča najviac jedna ukážka');
   for (const { id, file, sheet, column } of records) {
     const got = BF.sampleFile(id);
     assert.deepEqual({ ...got, bytes: null }, { file, bytes: null, sheet, column });
