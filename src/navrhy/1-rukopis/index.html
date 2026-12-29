@@ -4,13 +4,221 @@
 <meta charset="utf-8">
 <!-- build:csp -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rukopis – Benfordov zákon</title>
+<title data-i18n="ui.title">Rukopis – Benfordov zákon</title>
+<!-- Písmo: Source Serif 4, Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif), SIL Open Font License 1.1 -->
 <!-- build:css -->
 </head>
 <body>
-<main data-testid="app">
-<h1>Rukopis</h1>
+<div class="page" data-testid="app">
+<header class="rail">
+  <p class="brand" data-i18n="ui.brand"></p>
+  <div class="langs" role="group" data-i18n-attr="aria-label:lang.label">
+    <button type="button" data-testid="lang-sk" data-i18n-attr="aria-label:lang.sk">SK</button>
+    <button type="button" data-testid="lang-en" data-i18n-attr="aria-label:lang.en">EN</button>
+  </div>
+  <nav class="contents" data-i18n-attr="aria-label:ui.contents">
+    <button type="button" data-testid="nav-data" data-goto="view-data"><span class="no"></span><span data-i18n="ui.nav.data"></span></button>
+    <button type="button" data-testid="nav-result" data-goto="view-result"><span class="no"></span><span data-i18n="ui.nav.abstract"></span></button>
+    <button type="button" class="wide" data-goto="methods"><span class="no">1</span><span data-i18n="ui.nav.methods"></span></button>
+    <button type="button" class="wide" data-goto="results"><span class="no">2</span><span data-i18n="ui.nav.results"></span></button>
+    <button type="button" class="wide" data-goto="discussion"><span class="no">3</span><span data-i18n="ui.nav.discussion"></span></button>
+    <button type="button" data-testid="nav-compare" data-goto="view-compare"><span class="no">4</span><span data-i18n="ui.nav.compare"></span></button>
+    <button type="button" data-testid="nav-explain" data-goto="view-explain"><span class="no">A</span><span data-i18n="ui.nav.appendix"></span></button>
+  </nav>
+  <p class="status" data-testid="status" role="status" aria-live="polite"></p>
+</header>
+
+<main>
+<div class="front">
+  <aside class="law" data-part="law" data-i18n-attr="aria-label:app.title">
+    <p data-i18n="explain.law"></p>
+    <ul data-part="law-shares" data-i18n-attr="aria-label:chart.expected"></ul>
+  </aside>
+  <h1 data-part="title"></h1>
+  <p class="byline" data-part="byline" hidden></p>
+  <p class="lead" data-part="lead" data-i18n="ui.lead"></p>
+</div>
+
+<section data-testid="view-data" id="view-data">
+  <h2 tabindex="-1" data-i18n="ui.nav.data"></h2>
+  <div data-part="listing" hidden></div>
+  <button type="button" class="plain add" data-part="add" data-reveals="drop-zone file-input paste-* sample-*" data-i18n="ui.data.add" hidden></button>
+  <div data-part="input">
+    <div class="sources">
+      <div class="drop" data-testid="drop-zone">
+        <label class="button primary pick"><span data-i18n="input.choose"></span>
+          <input type="file" multiple data-testid="file-input" accept=".csv,.txt,.tsv,.xlsx,.xlsm" aria-describedby="drop-hint"></label>
+        <p id="drop-hint"><span data-i18n="input.drop"></span> <span data-i18n="input.formats"></span>.</p>
+      </div>
+      <div class="paste">
+        <label for="paste" data-i18n="input.pasteLabel"></label>
+        <textarea id="paste" data-testid="paste-input" rows="3" aria-describedby="paste-hint"></textarea>
+        <p id="paste-hint" class="small" data-i18n="input.pasteHint"></p>
+        <button type="button" class="button" data-testid="paste-submit" data-i18n="input.pasteSubmit"></button>
+      </div>
+    </div>
+    <p class="small privacy" data-i18n="app.privacy"></p>
+    <h3 data-i18n="sample.title"></h3>
+    <ul class="samples" data-part="samples"></ul>
+  </div>
+  <section class="import" data-testid="import-panel" hidden>
+    <h3 data-i18n="import.title"></h3>
+    <p class="import-file"><strong data-testid="import-name"></strong> <span data-testid="import-progress"></span></p>
+    <div class="fields">
+      <label data-field><span data-i18n="import.sheet"></span><select data-testid="import-sheet"></select></label>
+      <label data-field><span data-i18n="import.column"></span><select data-testid="import-column"></select></label>
+      <label data-field><span data-i18n="import.delimiter"></span><select data-testid="import-delimiter"></select></label>
+      <label data-field><span data-i18n="import.format"></span><select data-testid="import-format"></select></label>
+      <label data-field class="check"><input type="checkbox" data-testid="import-header"><span data-i18n="import.header"></span></label>
+    </div>
+    <div aria-live="polite">
+      <p class="import-count" data-testid="import-count"></p>
+      <div class="caution" data-testid="import-warning"></div>
+      <div class="fault" data-testid="import-error"></div>
+    </div>
+    <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div data-testid="import-preview"></div></div>
+    <p class="actions">
+      <button type="button" class="button primary" data-testid="import-confirm" data-i18n="import.confirm"></button>
+      <button type="button" class="button" data-testid="import-cancel" data-i18n="import.cancel"></button>
+    </p>
+  </section>
+</section>
+
+<section class="unwritten" data-part="outline" data-i18n-attr="aria-label:ui.outline.label">
+  <p data-i18n="ui.outline.lead"></p>
+  <dl>
+    <div><dt data-i18n="ui.nav.abstract"></dt><dd data-i18n="ui.outline.abstract"></dd></div>
+    <div><dt><span class="no">1</span><span data-i18n="ui.nav.methods"></span></dt><dd data-i18n="ui.outline.methods"></dd></div>
+    <div><dt><span class="no">2</span><span data-i18n="ui.nav.results"></span></dt><dd data-i18n="ui.outline.results"></dd></div>
+    <div><dt><span class="no">3</span><span data-i18n="ui.nav.discussion"></span></dt><dd data-i18n="ui.outline.discussion"></dd></div>
+  </dl>
+</section>
+
+<div data-testid="view-result" id="view-result" hidden>
+  <section class="abstract noted">
+    <div>
+      <h2 tabindex="-1" data-i18n="ui.nav.abstract"></h2>
+      <div class="verdict" data-testid="verdict" tabindex="-1"></div>
+    </div>
+    <aside class="note" data-i18n-attr="aria-label:ui.abstract.note">
+      <dl class="counts" data-part="counts"></dl>
+      <div data-part="warnings"></div>
+    </aside>
+  </section>
+
+  <section id="methods">
+    <h2 tabindex="-1"><span class="no">1</span><span data-i18n="ui.nav.methods"></span></h2>
+    <div data-part="methods"></div>
+    <div data-part="excluded"></div>
+  </section>
+
+  <section id="results">
+    <h2 tabindex="-1"><span class="no">2</span><span data-i18n="ui.nav.results"></span></h2>
+    <p data-part="results-lead"></p>
+    <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:ui.overview.caption">
+      <table class="overview">
+        <caption data-i18n="ui.overview.caption"></caption>
+        <thead><tr>
+          <th scope="col" data-i18n="ui.overview.test"></th><th scope="col" data-i18n="column.n"></th>
+          <th scope="col" data-i18n="column.mad"></th><th scope="col" data-i18n="column.p"></th><th scope="col" data-i18n="column.verdict"></th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row"><button type="button" class="plain" data-testid="test-first" data-i18n="test.first"></button></th><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row"><button type="button" class="plain" data-testid="test-second" data-i18n="test.second"></button></th><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row"><button type="button" class="plain" data-testid="test-first2" data-i18n="test.first2"></button></th><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="test" data-test="first">
+      <h3 tabindex="-1"><span class="no">2.1</span><span data-i18n="test.first"></span></h3>
+      <p data-part="prose"></p>
+      <figure><div data-testid="chart-first"></div><figcaption></figcaption></figure>
+      <div class="margin"><p class="aside" data-i18n="rows.hint"></p></div>
+      <div class="flags" data-part="flags"></div>
+      <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:test.first" data-part="table"></div>
+    </section>
+    <section class="test" data-test="second">
+      <h3 tabindex="-1"><span class="no">2.2</span><span data-i18n="test.second"></span></h3>
+      <p data-part="prose"></p>
+      <figure><div data-testid="chart-second"></div><figcaption></figcaption></figure>
+      <div class="margin"><p class="aside" data-i18n="limits.second"></p></div>
+      <div class="flags" data-part="flags"></div>
+      <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:test.second" data-part="table"></div>
+    </section>
+    <section class="test" data-test="first2">
+      <h3 tabindex="-1"><span class="no">2.3</span><span data-i18n="test.first2"></span></h3>
+      <p data-part="prose"></p>
+      <figure><div data-testid="chart-first2"></div><figcaption></figcaption></figure>
+      <div class="margin"><p class="aside" data-i18n="ui.note.first2"></p></div>
+      <div class="flags" data-part="flags"></div>
+      <div class="frame tall" tabindex="0" role="region" data-i18n-attr="aria-label:test.first2" data-part="table"></div>
+    </section>
+
+    <section class="details">
+      <h3 tabindex="-1"><span class="no">2.4</span><span data-i18n="details.title"></span></h3>
+      <p data-i18n="ui.details.lead"></p>
+      <button type="button" class="button" data-testid="details-toggle"></button>
+      <div data-testid="details-panel" hidden></div>
+    </section>
+  </section>
+
+  <section id="discussion">
+    <h2 tabindex="-1"><span class="no">3</span><span data-i18n="ui.nav.discussion"></span></h2>
+    <div data-part="discussion"></div>
+    <h3 data-i18n="ui.export.title"></h3>
+    <div class="exports">
+      <button type="button" class="button" data-testid="export-report" data-i18n="export.report"></button>
+      <button type="button" class="button" data-testid="export-csv" data-i18n="export.csv"></button>
+      <button type="button" class="button" data-testid="export-png" data-i18n="export.png"></button>
+    </div>
+    <p class="small" data-part="png-note"></p>
+  </section>
+
+  <aside class="rows" data-testid="rows-panel" aria-labelledby="rows-title" hidden>
+    <h4 data-part="rows-title" id="rows-title"></h4>
+    <p class="rows-count"><span data-testid="rows-total"></span> <span data-part="rows-range"></span></p>
+    <p data-testid="rows-empty"></p>
+    <div class="rows-frame" tabindex="0" role="region" aria-labelledby="rows-title"><div data-part="rows-list"></div></div>
+    <p class="rows-actions">
+      <button type="button" class="plain" data-testid="rows-prev" data-i18n="rows.prev"></button>
+      <button type="button" class="plain" data-testid="rows-next" data-i18n="rows.next"></button>
+      <button type="button" class="plain" data-testid="rows-close" data-i18n="rows.close"></button>
+    </p>
+  </aside>
+</div>
+
+<section data-testid="view-compare" id="view-compare">
+  <h2 tabindex="-1"><span class="no">4</span><span data-i18n="compare.title"></span></h2>
+  <p data-testid="compare-empty"></p>
+  <div data-part="compare-content">
+    <p data-i18n="compare.scope"></p>
+    <div class="compare-setup">
+      <label><span data-i18n="compare.test"></span><select data-testid="compare-test"></select></label>
+      <fieldset><legend data-i18n="ui.compare.files"></legend><ul data-part="toggles"></ul></fieldset>
+    </div>
+    <div class="caution" data-testid="compare-limit" role="status"></div>
+    <figure><div data-testid="compare-chart"></div><figcaption data-part="compare-caption"></figcaption></figure>
+    <div class="caution" data-testid="compare-size-warning"></div>
+    <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:compare.title"><div data-part="compare-table"></div></div>
+    <button type="button" class="button" data-testid="compare-export-csv" data-i18n="export.compareCsv"></button>
+  </div>
+</section>
+
+<section class="appendix" data-testid="view-explain" id="view-explain">
+  <h2 tabindex="-1"><span class="no">A</span><span data-i18n="explain.title"></span></h2>
+  <p data-i18n="explain.law"></p>
+  <div class="rate">
+    <label for="rate" data-i18n="explain.rate"></label>
+    <output for="rate" data-part="explain-rate-value"></output>
+    <input id="rate" type="range" min="1" max="100" step="1" value="7" data-testid="explain-rate">
+  </div>
+  <figure><div data-testid="explain-chart"></div><figcaption data-part="explain-caption"></figcaption></figure>
+  <div data-testid="explain-text"></div>
+</section>
 </main>
+<div class="notices" data-part="notices" role="alert"></div>
+</div>
 <!-- build:js -->
 </body>
 </html>
