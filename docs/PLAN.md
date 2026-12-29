@@ -140,7 +140,7 @@ Každá úloha mení iba `src/navrhy/<id>/**` a `navrhy/<id>.html`. Fonty: woff2
 
 - [x] **U-11 Rukopis** `1-rukopis`: Source Serif 4. Generovaný článok, poznámky na okraji.
 - [x] **U-12 Laboratórium** `2-laboratorium`: IBM Plex Sans a Mono. Prepojené panely, šípky na číslice.
-- [ ] **U-13 Výprava** `3-vyprava`: Baloo 2 a Nunito. Sprievodca, kreslenie odhadu aj klávesnicou.
+- [x] **U-13 Výprava** `3-vyprava`: Baloo 2 a Nunito. Sprievodca, kreslenie odhadu aj klávesnicou.
 - [x] **U-14 Spis** `4-spis`: Oswald a Courier Prime. Záložky, stopy zoradené podľa odchýlky.
 - [x] **U-15 Porovnávač** `5-porovnavac`: systémové písmo. Triedená tabuľka, bočný panel, pustenie súboru kamkoľvek.
   - Všetky: AK-1 až AK-35 v rozhraní, AK-37.
