@@ -81,6 +81,7 @@ test('každý kód má text v oboch jazykoch', () => {
         for (const code of codes) assert.ok(BF.msg(group, { code, params: PARAMS }).length > 3, `${group}.${code}`);
       }
       for (const code of CODES.verdict) assert.ok(BF.t(`verdictShort.${code}`));
+      for (const code of CODES.verdict) assert.ok(BF.t(`verdictPlain.${code}`, { min: 110 }));
       for (const testId of ['first', 'second', 'first2']) assert.ok(BF.t(`formula.${testId}`));
     });
   }

@@ -44,7 +44,7 @@ test('AK-1 navigácia otvorí každú oblasť, bez dát aj s dátami', async ({ 
   expect(await app.duplicates(), 'kotvy v DOM viackrát').toEqual([]);
 });
 
-test('AK-2 bez dát je vidno, čo appka robí, a možnosti vstupu, nie prázdne výsledky', async ({ app, page }) => {
+test('AK-2 bez dát je vidno, čo je zákon, a možnosti vstupu, nie prázdne výsledky', async ({ app, page }) => {
   await app.open();
   await expect(app.get('app')).toContainText(/Benford/);
   await app.expectEmptyState();

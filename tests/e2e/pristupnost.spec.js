@@ -56,6 +56,7 @@ test('AK-34 celá cesta od vloženia čísel po riadky sa dá prejsť klávesnic
   await tabTo(app, 'paste-submit');
   await page.keyboard.press('Enter');
   await expect(app.get('import-panel')).toBeVisible();
+  await reach(app, 'import-format', 'data');
   await tabTo(app, 'import-format');
   await page.keyboard.press('ArrowDown');
   await tabTo(app, 'import-confirm');
@@ -182,7 +183,7 @@ test('AK-34 čítačka: živé oblasti, mená ovládačov a textová náhrada gr
 
   const chart = await app.show('chart-first');
   const names = await chart.evaluate((n) => [n, ...n.querySelectorAll('svg')].map((x) => x.getAttribute('aria-label') || '').join(' '));
-  expect(names.replace(/\s+/g, ' ')).toContain(t('chart.digits', { name: 'ucty.csv', test: t('test.first') }).replace(/\s+/g, ' '));
+  expect(names.replace(/\s+/g, ' ')).toContain(t('chart.first', { name: 'ucty.csv' }).replace(/\s+/g, ' '));
   const table = await app.show('digits-first');
   expect(await table.evaluate((n) => [n.tagName, n.querySelectorAll('thead th').length >= 5])).toEqual(['TABLE', true]);
 });
@@ -229,8 +230,8 @@ const lowContrast = (page) => page.evaluate(() => {
   return [...new Set(out)];
 });
 
-const PLACES = ['verdict', 'flags', 'digits-first', 'details-panel', 'excluded-text', 'export-csv', 'chart-first2', 'digits-first2',
-  'compare-table', 'compare-chart', 'explain-rate', 'explain-text', 'drop-zone', 'dataset-1'];
+const PLACES = ['verdict', 'result-one', 'result-note', 'verdict-text', 'flags', 'digits-first', 'details-panel', 'excluded-text', 'export-csv', 'chart-first2', 'digits-first2',
+  'compare-table', 'compare-chart', 'compare-detail-table', 'explain-rate', 'explain-text', 'drop-zone', 'intro-card', 'paste-input', 'dataset-1'];
 
 test('AK-34 kontrast textu aspoň 4,5 : 1', async ({ app, page }) => {
   await app.open();
@@ -266,7 +267,7 @@ test('AK-34 prefers-reduced-motion vypne animácie', async ({ app, page }) => {
     const running = document.getAnimations().filter((a) => a.effect.getComputedTiming().activeDuration > 10).length;
     return [...new Set(styled), ...(running ? [`bežiace animácie: ${running}`] : [])];
   });
-  for (const name of ['drop-zone', 'verdict', 'chart-second', 'compare-empty', 'explain-chart']) {
+  for (const name of ['drop-zone', 'verdict', 'chart-second', 'compare-empty', 'explain-chart', 'paste-input']) {
     await app.show(name);
     expect(await moving(), name).toEqual([]);
   }

@@ -48,6 +48,10 @@ Jeden záznam je jeden stĺpec. Ak má Excel tri zaujímavé stĺpce, pridaj tri
     "sk": "Dĺžky riek",
     "en": "River lengths"
   },
+  "short": {
+    "sk": "dĺžky riek v kilometroch",
+    "en": "river lengths in kilometres"
+  },
   "about": {
     "sk": "Skutočné dáta: dĺžky riek v kilometroch. Vynechali sme rieky kratšie než 10 km.",
     "en": "Real data: river lengths in kilometres. We left out rivers shorter than 10 km."
@@ -64,7 +68,8 @@ Jeden záznam je jeden stĺpec. Ak má Excel tri zaujímavé stĺpce, pridaj tri
 | `sheet` | presný názov hárka z Excelu; `null` pri `.csv` a `.txt` |
 | `column` | presný názov stĺpca z hlavičky; `null`, ak súbor nemá hlavičku, a appka potom vyberie stĺpec s najviac číslami |
 | `name` | krátky názov v oboch jazykoch |
-| `about` | jedna až tri vety v oboch jazykoch; začiatok je určený nižšie |
+| `short` | riadok pri tlačidle ukážky v oboch jazykoch, najviac 8 slov |
+| `about` | jedna až tri vety v oboch jazykoch; začiatok je určený nižšie. V appke sú pod tlačidlom „O ukážkach“ aj so zdrojom. |
 | `source` | odkiaľ dáta sú; pri skutočných aj licencia. Zobrazuje sa rovnako v oboch jazykoch. |
 | `generated` | `false` pre skutočné dáta, `true` pre vypočítané alebo simulované; bez úvodzoviek |
 

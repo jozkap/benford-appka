@@ -4,7 +4,8 @@
 // Položka (Item) = {key, anchor, label, text, value?, code?}; prvok z nej urobí BF.view.value(item).
 //
 //   BF.view.columnName(dataset)              názov stĺpca, bez hlavičky „Stĺpec B“
-//   BF.view.sample(sample)                   {id, name, about, source, kind, generated} v jazyku appky
+//   BF.view.summary(dataset)                 základ výsledku: {verdict, one, used, warning, note}
+//   BF.view.sample(sample)                   {id, name, short, about, source, kind, generated} v jazyku appky
 //   BF.view.counts(dataset)                  Item[]: count-total, count-used, count-excluded
 //   BF.view.warnings(dataset)                Item[]: warning-<code>
 //   BF.view.excluded(dataset)                (Item + examples: [string])[]: excluded-<reason>
@@ -12,7 +13,8 @@
 //   BF.view.stats(dataset, testId)           Item[]: hodnoty podrobností jedného testu
 //   BF.view.method()                         {method, meaning, formulas, symbols, limits}: texty metodiky
 //   BF.view.digitsTable(dataset, testId, o)  <table data-testid="digits-<test>">; o: selectedDigit, linked, onDigit
-//   BF.view.compareTable(datasets, testId)   <table data-testid="compare-table">
+//   BF.view.compareTable(datasets)           <table data-testid="compare-table">: súbor, počet čísel, záver
+//   BF.view.compareDetails(datasets, testId) <table data-testid="compare-detail-table">: všetky hodnoty testu
 //   BF.view.sizesDiffer(datasets, testId)    treba upozornenie na rozdielne n?
 //   BF.view.datasetControls(dataset, s, o)   {select, reopen, remove}: tlačidlá; o: onSelect
 //   BF.view.next(prev, state)                čo má návrh po zmene stavu ukázať
@@ -40,10 +42,10 @@
 
   // ---- texty a hodnoty ----
 
-  function sample({ id, name, about, source, generated }) {
+  function sample({ id, name, short, about, source, generated }) {
     const lang = BF.getLang();
     return {
-      id, generated, name: name[lang], about: about[lang],
+      id, generated, name: name[lang], short: short[lang], about: about[lang],
       source: BF.t('sample.source', { source }), kind: BF.t(generated ? 'sample.generated' : 'sample.real'),
     };
   }
@@ -57,6 +59,29 @@
 
   const warnings = (dataset) => dataset.warnings.map((w) => (
     { key: w.code, anchor: `warning-${w.code}`, text: BF.msg('warning', w) }));
+
+  // Najviac jedno upozornenie k výsledku: najprv nevhodné dáta (MATH.md, časť 8), potom málo čísel.
+  // Pri týchto záveroch o počte čísel hovorí už samotný záver.
+  const UNSUITABLE = ['narrow_range', 'sequential', 'same_length', 'years', 'leading_zeros'];
+  const SAYS_FEW = ['too_few', 'inconclusive'];
+  function mainWarning({ warnings: list, verdict }) {
+    const has = (code) => list.some((w) => w.code === code);
+    const code = UNSUITABLE.find(has) || (has('small_sample') && !SAYS_FEW.includes(verdict.code) ? 'small_sample' : null);
+    return code && { key: 'main-warning', anchor: 'main-warning', text: BF.t(`mainWarning.${code}`), code };
+  }
+
+  // Všetko, čo má byť pri výsledku vidno pred otvorením podrobností, okrem grafu a tlačidiel.
+  function summary(dataset) {
+    const { observed, expected } = dataset.tests.first.digits[0];
+    return {
+      verdict: BF.verdictPlain(dataset),
+      one: { key: 'one', anchor: 'result-one', value: observed,
+        text: BF.t('result.one', { observed: BF.fmt.pct(observed, 0), expected: BF.fmt.pct(expected, 0) }) },
+      used: counts(dataset).find((x) => x.key === 'used'),
+      warning: mainWarning(dataset),
+      note: { key: 'note', anchor: 'result-note', text: BF.t('verdictNote.always') },
+    };
+  }
 
   const excluded = (dataset) => dataset.excluded.map(({ reason, count, examples }) => ({
     key: reason, anchor: `excluded-${reason}`, label: BF.msg('reason', { code: reason }), text: BF.fmt.int(count), value: count,
@@ -138,13 +163,20 @@
   }
 
   // Poradie riadkov je poradie pridania, preto compare-row-<n> patrí k dataset-<n>.
-  const compareTable = (datasets, testId) => table({ 'data-testid': 'compare-table' },
+  const compareTable = (datasets) => table({ 'data-testid': 'compare-table' }, BF.t('compare.title'),
+    ['compare.name', 'compare.count', 'column.verdict'].map((k) => BF.t(k)),
+    datasets.map((d, i) => BF.el('tr', { 'data-testid': `compare-row-${i + 1}` },
+      BF.el('th', { scope: 'row' }, d.name),
+      BF.el('td', {}, BF.fmt.int(d.counts.used)),
+      BF.el('td', { 'data-code': d.verdict.code }, BF.t(`verdictShort.${d.verdict.code}`)))));
+
+  const compareDetails = (datasets, testId) => table({ 'data-testid': 'compare-detail-table' },
     `${BF.t('compare.title')}: ${BF.t(`test.${testId}`)}`,
     ['compare.name', 'column.n', 'column.mad', 'column.madChance', 'column.level', 'column.chi2', 'column.p', 'column.verdict'].map((k) => BF.t(k)),
     datasets.map((d, i) => {
       const { n, mad, chi2, verdict } = d.tests[testId];
       const { fmt } = BF;
-      return BF.el('tr', { 'data-testid': `compare-row-${i + 1}` },
+      return BF.el('tr', { 'data-testid': `compare-detail-row-${i + 1}` },
         BF.el('th', { scope: 'row' }, d.name),
         [fmt.int(n), fmt.num(mad.value, 5), fmt.num(mad.expectedByChance, 5), BF.madText(d.tests[testId]),
           fmt.num(chi2.value, 3), fmt.p(chi2.p), BF.t(`verdictShort.${verdict}`)].map((text) => BF.el('td', {}, text)));
@@ -219,7 +251,7 @@
   }
 
   BF.view = {
-    value, columnName, sample, counts, warnings, excluded, flags, stats, method,
-    digitsTable, compareTable, sizesDiffer, datasetControls, next, focus, keepFocus, isRepeat, cut, example,
+    value, columnName, sample, summary, mainWarning, counts, warnings, excluded, flags, stats, method,
+    digitsTable, compareTable, compareDetails, sizesDiffer, datasetControls, next, focus, keepFocus, isRepeat, cut, example,
   };
 })();

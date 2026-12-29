@@ -20,17 +20,17 @@ const QUALITY = 0.72;
 const SCENES = {
   '1-rukopis': async (p, one) => {
     await one();
-    await p.getByTestId('digit-first-1').click();
+    await p.getByTestId('bar-first-1').click();
     await p.getByTestId('rows-item').first().waitFor();
-    await p.locator('[data-test="first"]').evaluate((n) => n.scrollIntoView());
+    await p.getByTestId('verdict').evaluate((n) => n.scrollIntoView({ block: 'start' }));
   },
   '2-laboratorium': async (p, one) => {
     await one();
-    await p.getByTestId('digit-first-1').click();
+    await p.getByTestId('bar-first-1').click();
     await p.getByTestId('rows-item').first().waitFor();
   },
   '3-vyprava': async (p, one) => { await one(); },
-  '4-spis': async (p, one) => { await one(); await p.getByTestId('tab-traces').click(); },
+  '4-spis': async (p, one) => { await one(); },
   '5-porovnavac': async (p, one, all) => { await all(); await p.getByTestId('nav-compare').click(); },
 };
 

@@ -38,6 +38,10 @@ test('AK-27 PNG má aspoň 1600 px, nie je prázdny a mení sa s testom', async 
   expect(new Set(images.map((x) => x.hash)).size, 'každý test má iný obrázok').toBe(3);
   await app.selectTest('first');
   expect((await png(app, context)).hash, 'ten istý graf dá ten istý obrázok').toBe(images[0].hash);
+  // So zatvorenými podrobnosťami vidno len prvú číslicu, preto sa uloží ona, nie naposledy zvolený test.
+  await app.selectTest('second');
+  await app.closeDetails();
+  expect((await png(app, context)).hash, 'graf zo základného pohľadu').toBe(images[0].hash);
 });
 
 test('AK-27 v PNG je názov dát, n a preložený popis', async ({ app, context }) => {

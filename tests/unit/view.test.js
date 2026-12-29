@@ -22,6 +22,36 @@ test('názov stĺpca bez hlavičky a počty s kotvami', () => {
     [['count-total', 4, '4'], ['count-used', 2, '2'], ['count-excluded', 2, '2']]);
 });
 
+test('AK-16 základ výsledku: krátky záver, veta o jednotke, počet a stála veta', () => {
+  const d = dataset(powers(1200));
+  const { verdict, one, used, warning, note } = view.summary(d);
+  assert.deepEqual(verdict, { code: 'consistent', short: BF.t('verdictShort.consistent'), text: BF.t('verdictPlain.consistent') });
+  assert.deepEqual([one.anchor, one.value, one.text],
+    ['result-one', d.tests.first.digits[0].observed, 'Jednotkou začína 30\u00a0% vašich čísel, zákon čaká asi 30\u00a0%.']);
+  assert.deepEqual([used.anchor, used.value], ['count-used', 1200]);
+  assert.equal(warning, null);
+  assert.deepEqual([note.anchor, note.text], ['result-note', BF.t('verdictNote.always')]);
+  assert.equal(BF.verdictPlain(dataset(powers(20))).text, 'Čísel je málo, výsledok preto nie je spoľahlivý. Treba ich aspoň 110.');
+});
+
+test('AK-21 najviac jedno upozornenie: nevhodné dáta, potom málo čísel, bez opakovania záveru', () => {
+  const pick = (codes, verdict = 'deviation') => view.mainWarning({ warnings: codes.map((code) => ({ code, params: {} })), verdict: { code: verdict } });
+  assert.equal(pick([]), null);
+  assert.equal(pick(['duplicates', 'low_expected', 'many_excluded', 'price_endings', 'mixed_signs']), null, 'ostatné sú len v podrobnostiach');
+  assert.equal(pick(['small_sample', 'low_expected']).code, 'small_sample');
+  for (const code of ['narrow_range', 'sequential', 'same_length', 'years', 'leading_zeros']) {
+    assert.deepEqual(pick(['small_sample', code]), { key: 'main-warning', anchor: 'main-warning', text: BF.t(`mainWarning.${code}`), code });
+  }
+  for (const verdict of ['too_few', 'inconclusive']) {
+    assert.equal(pick(['small_sample'], verdict), null, verdict);
+    assert.equal(pick(['small_sample', 'years'], verdict).code, 'years', verdict);
+  }
+  // Zoznam nevhodných dát je ten istý, z ktorého výpočet určuje unsuitable.
+  const years = dataset(Array.from({ length: 200 }, (_, i) => String(1900 + (i * 7) % 100)));
+  assert.equal(years.verdict.params.unsuitable, true);
+  assert.notEqual(view.mainWarning(years).code, 'small_sample');
+});
+
 test('vyradené: príklady s riadkom, dlhá hodnota skrátená', () => {
   const list = view.excluded(dataset(['15', 'x'.repeat(200), '', '27']));
   assert.deepEqual(list.map((x) => [x.anchor, x.value]), [['excluded-empty', 1], ['excluded-text', 1]]);

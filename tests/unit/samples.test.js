@@ -11,7 +11,7 @@ const { load, ROOT } = require('../helpers/bf');
 const DIR = path.join(ROOT, 'data/ukazky');
 const REFERENCE_DIR = path.join(ROOT, 'tests/reference');
 const HELP = 'pozri docs/UKAZKY.md';
-const KEYS = ['id', 'file', 'sheet', 'column', 'name', 'about', 'source', 'generated'];
+const KEYS = ['id', 'file', 'sheet', 'column', 'name', 'short', 'about', 'source', 'generated'];
 // Začiatok popisu hovorí, čo sú to za dáta.
 const ORIGINS = [
   { sk: 'Skutočné dáta: ', en: 'Real data: ', generated: false },
@@ -32,9 +32,10 @@ function problems(r) {
   need(/\.(?:csv|txt|xlsx|xlsm)$/i.test(r.file), 'file: podporované sú csv, txt, xlsx a xlsm');
   need(r.sheet === null || (isText(r.sheet) && /\.xls[xm]$/i.test(r.file)), 'sheet: názov hárka, pri csv a txt null');
   need(r.column === null || isText(r.column), 'column: názov stĺpca, alebo null, ak súbor nemá hlavičku');
-  for (const key of ['name', 'about']) {
+  for (const key of ['name', 'short', 'about']) {
     for (const lang of ['sk', 'en']) need(isText(r[key]?.[lang]), `${key}.${lang}: chýba text`);
   }
+  for (const lang of ['sk', 'en']) need(String(r.short?.[lang]).split(/\s+/).length <= 8, `short.${lang}: najviac 8 slov`);
   need(isText(r.source), 'source: chýba zdroj');
   need(typeof r.generated === 'boolean', 'generated: má byť true alebo false bez úvodzoviek');
   const origin = ORIGINS.find((o) => String(r.about?.sk).startsWith(o.sk));
@@ -55,13 +56,13 @@ test('záznamy v ukazky.json sú úplné a priznávajú pôvod', () => {
 
 test('kontrola záznamu chyby naozaj nájde', () => {
   const good = {
-    id: 'a-1', file: 'a.xlsx', sheet: 'Hárok1', column: 'Suma', name: { sk: 'A', en: 'A' },
+    id: 'a-1', file: 'a.xlsx', sheet: 'Hárok1', column: 'Suma', name: { sk: 'A', en: 'A' }, short: { sk: 'a', en: 'a' },
     about: { sk: 'Skutočné dáta: a', en: 'Real data: a' }, source: 'X, CC BY 4.0', generated: false,
   };
   assert.deepEqual(problems(good), []);
   const bad = {
     id: { id: 'Veľké id' }, súbor: { file: 'a.xls' }, 'hárok pri csv': { file: 'a.csv' }, stĺpec: { column: '' },
-    angličtina: { name: { sk: 'A' } }, zdroj: { source: ' ' }, licencia: { source: 'Internet' },
+    angličtina: { name: { sk: 'A' } }, 'dlhý riadok': { short: { sk: 'jeden dva tri štyri päť šesť sedem osem deväť', en: 'a' } }, zdroj: { source: ' ' }, licencia: { source: 'Internet' },
     'generated ako text': { generated: 'false' }, 'pole navyše': { x: 1 },
     'pôvod chýba': { about: { sk: 'Čísla', en: 'Numbers' } },
     'pôvod sa líši v EN': { about: { sk: 'Skutočné dáta: a', en: 'Simulated data: a' } },
@@ -97,7 +98,7 @@ test('BF.samples a BF.sampleFile vrátia to, čo je v data/ukazky', async () => 
   assert.deepEqual(list, []);
   BF.loadSamples(collectSamples());
   assert.equal(BF.samples, list, 'odkaz na pole sa nesmie zmeniť');
-  assert.deepEqual(list, records.map(({ id, name, about, source, generated }) => ({ id, name, about, source, generated })));
+  assert.deepEqual(list, records.map(({ id, name, short, about, source, generated }) => ({ id, name, short, about, source, generated })));
   for (const { id, file, sheet, column } of records) {
     const got = BF.sampleFile(id);
     assert.deepEqual({ ...got, bytes: null }, { file, bytes: null, sheet, column });

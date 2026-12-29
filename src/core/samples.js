@@ -3,7 +3,7 @@
 //   {"records": [záznamy z ukazky.json bez zmeny], "files": {"nazov.csv": "<base64>"}}
 // Každý súbor je v "files" raz. Ten istý objekt vráti v Node collectSamples(root) z tools/build.mjs.
 //
-//   BF.samples            zoznam pre návrhy: [{id, name, about, source, generated}]
+//   BF.samples            zoznam pre návrhy: [{id, name, short, about, source, generated}]
 //   BF.sampleFile(id)     pre session.js: {file, bytes, sheet, column}
 //   BF.loadSamples(block) v prehliadači sa zavolá samo; v Node testoch s výsledkom collectSamples()
 (function () {
@@ -16,7 +16,7 @@
 
   BF.loadSamples = function (block) {
     current = block;
-    const list = block.records.map(({ id, name, about, source, generated }) => ({ id, name, about, source, generated }));
+    const list = block.records.map(({ id, name, short, about, source, generated }) => ({ id, name, short, about, source, generated }));
     BF.samples.splice(0, BF.samples.length, ...list);
   };
 

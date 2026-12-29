@@ -25,8 +25,10 @@ function shareOfOnes(ratePct) {
 test('AK-30 vysvetlenie bez dát reaguje na posuvník', async ({ app }) => {
   await app.open();
   const text = await app.show('explain-text');
-  for (const key of ['explain.why', 'explain.when', 'explain.whenNot']) await expect(text).toContainText(t(key));
-  // Odseky „kedy áno“ a „kedy nie“ majú každý svoj nadpis, práve raz aj po zmene jazyka a posuvníka.
+  for (const key of ['explain.when', 'explain.whenNot']) {
+    for (const i of [1, 2, 3]) await expect(text.getByRole('listitem').filter({ hasText: t(`${key}${i}`) })).toHaveCount(1);
+  }
+  // Zoznamy „kedy áno“ a „kedy nie“ majú každý svoj nadpis, práve raz aj po zmene jazyka a posuvníka.
   const headed = async () => {
     for (const key of ['explain.when', 'explain.whenNot']) {
       await expect(text.getByRole('heading', { name: t(`${key}Title`), exact: true })).toHaveCount(1);
@@ -50,7 +52,7 @@ test('AK-30 vysvetlenie bez dát reaguje na posuvník', async ({ app }) => {
     await app.get('explain-rate').fill(String(value));
     const got = await app.get('explain-rate').evaluate((n) => Number(n.value));
     await expect(app.get('explain-text')).toContainText(t('explain.live', {
-      rate: fmt.pct(got / 100), share: fmt.pct(shareOfOnes(got)), steps: 500, expected: fmt.pct(Math.log10(2)),
+      rate: fmt.pct(got / 100), share: fmt.pct(shareOfOnes(got)), expected: fmt.pct(Math.log10(2)),
     }));
     await expect.poll(picture, 'graf sa má zmeniť').not.toBe(seen.at(-1));
     seen.push(await picture());
@@ -62,7 +64,7 @@ test('AK-30 vysvetlenie bez dát reaguje na posuvník', async ({ app }) => {
   await expect.poll(picture).not.toBe(seen.at(-1));
 });
 
-test('AK-31 ukážky: pôvod, označenie vygenerovaných dát a vyhodnotenie jedným klikom', async ({ app, page }) => {
+test('AK-31 ukážky: krátky riadok, označenie, pôvod pod jedným tlačidlom a vyhodnotenie jedným klikom', async ({ app, page }) => {
   await app.open();
   const samples = await page.evaluate(() => BF.samples);
   expect(samples.some((s) => s.generated) && samples.some((s) => !s.generated)).toBe(true);
@@ -74,9 +76,16 @@ test('AK-31 ukážky: pôvod, označenie vygenerovaných dát a vyhodnotenie jed
     });
     const text = flat(about).toLowerCase();
     expect(text).toContain(flat(s.name.sk).toLowerCase());
-    expect(text, `${s.id}: pôvod`).toContain(flat(s.source).toLowerCase());
+    expect(text, `${s.id}: krátky riadok`).toContain(flat(s.short.sk).toLowerCase());
+    expect(text, `${s.id}: zdroj čaká na tlačidlo`).not.toContain(flat(s.source).toLowerCase());
     expect(text, `${s.id}: označenie`).toContain(t(s.generated ? 'sample.generated' : 'sample.real'));
     expect(text, `${s.id}: označenie`).not.toContain(t(s.generated ? 'sample.real' : 'sample.generated'));
+  }
+  // Jeden klik ukáže celý opis a zdroj všetkých ukážok.
+  await (await app.show('samples-toggle')).click();
+  for (const s of samples) {
+    await expect(app.get(`about-${s.id}`)).toBeVisible();
+    for (const part of [s.name.sk, s.about.sk, s.source]) await expect(app.get(`about-${s.id}`)).toContainText(part);
   }
   for (const s of samples) {
     await app.sample(s.id);
@@ -112,6 +121,7 @@ test('AK-32 vymenená ukážka je po jednom builde v návrhu bez zmeny kódu', a
   ]));
   fs.writeFileSync(path.join(samples, 'ukazky.json'), JSON.stringify([{
     id: 'trzby', file: 'autor.xlsx', sheet: 'Dáta', column: 'Tržby', name: { sk: 'Tržby bufetu', en: 'Canteen sales' },
+    short: { sk: 'tri skúšobné tržby', en: 'three test sales' },
     about: { sk: 'Skúšobný popis', en: 'Test description' }, source: 'vlastný zošit', generated: false,
   }]));
   const { compose } = await import(pathToFileURL(path.join(ROOT, 'tools/build.mjs')).href);

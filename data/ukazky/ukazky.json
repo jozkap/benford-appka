@@ -8,6 +8,10 @@
       "sk": "Obyvateľstvo krajín (2023)",
       "en": "Country populations (2023)"
     },
+    "short": {
+      "sk": "počty obyvateľov 217 krajín a území",
+      "en": "populations of 217 countries and territories"
+    },
     "about": {
       "sk": "Skutočné dáta: počet obyvateľov 217 krajín a území v roku 2023. Z pôvodnej tabuľky sme vybrali rok 2023 a vynechali súhrnné skupiny, napríklad svet a regióny. Čísel je málo, preto má na výsledok veľký vplyv náhoda.",
       "en": "Real data: populations of 217 countries and territories in 2023. We kept only 2023 from the original table and left out aggregate groups such as the world and regions. There are few numbers, so chance has a large effect on the result."
@@ -23,6 +27,10 @@
     "name": {
       "sk": "Mocniny čísla 2",
       "en": "Powers of 2"
+    },
+    "short": {
+      "sk": "2, 4, 8, 16 a tak ďalej",
+      "en": "2, 4, 8, 16 and so on"
     },
     "about": {
       "sk": "Matematická postupnosť: 2, 4, 8, 16 a ďalej až po tisícu mocninu, ktorá má 302 číslic. Nič sa nemeralo, čísla sú presne vypočítané. Učebnicový príklad, pri ktorom prvé číslice zákonu takmer presne zodpovedajú.",
@@ -40,6 +48,10 @@
       "sk": "Simulované platby",
       "en": "Simulated payments"
     },
+    "short": {
+      "sk": "3000 vymyslených súm",
+      "en": "3000 made-up amounts"
+    },
     "about": {
       "sk": "Simulované dáta: 3000 vymyslených súm, nie skutočné platby. Každá vznikla tak, že počítač číslo 100 osemkrát po sebe vynásobil náhodným činiteľom. Také násobenie vedie k číslam cez viac rádov, ktoré sú so zákonom v súlade.",
       "en": "Simulated data: 3000 made-up amounts, not real payments. For each one the computer multiplied 100 by a random factor eight times in a row. Such multiplication gives numbers over several orders of magnitude that are consistent with the law."
@@ -55,6 +67,10 @@
     "name": {
       "sk": "Simulované faktúry s hranicou 500",
       "en": "Simulated invoices with a limit of 500"
+    },
+    "short": {
+      "sk": "veľa súm tesne pod 500",
+      "en": "many amounts just below 500"
     },
     "about": {
       "sk": "Simulované dáta: 3000 vymyslených súm a k nim 150 zámerne pridaných súm od 475,00 do 499,99, nie skutočné faktúry. Napodobňujú faktúry, ktoré sa tesne zmestia pod hranicu 500. Pozrite si prvé dve číslice, najmä 47, 48 a 49.",
@@ -72,6 +88,10 @@
       "sk": "Náhodné čísla 1 až 9999",
       "en": "Random numbers 1 to 9999"
     },
+    "short": {
+      "sk": "každé číslo má rovnakú šancu",
+      "en": "every number is equally likely"
+    },
     "about": {
       "sk": "Simulované dáta: 2000 náhodných celých čísel, každé od 1 do 9999 s rovnakou šancou. Prvé číslice sú preto zastúpené približne rovnako často a od zákona sa výrazne odchyľujú.",
       "en": "Simulated data: 2000 random whole numbers, each from 1 to 9999 equally likely. The first digits therefore appear about equally often and deviate clearly from the law."
@@ -87,6 +107,10 @@
     "name": {
       "sk": "Simulované výšky ľudí v cm",
       "en": "Simulated human heights in cm"
+    },
+    "short": {
+      "sk": "všetky čísla sú si podobné",
+      "en": "all the numbers are similar"
     },
     "about": {
       "sk": "Simulované dáta: 1000 vymyslených výšok v centimetroch okolo 172, nikto sa nemeral. Všetky začínajú jednotkou, lebo výšky sú si veľkosťou podobné. Na takéto dáta sa zákon nehodí.",

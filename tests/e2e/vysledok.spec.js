@@ -9,6 +9,8 @@ const TOLERANCE = {
   p: (x) => (x >= 1e-300 ? 1e-8 * x : 1e-300),
   mad: () => 1e-12,
 };
+// MATH.md, časť 8: pravdepodobne nevhodné dáta
+const UNSUITABLE = ['narrow_range', 'sequential', 'same_length', 'years', 'leading_zeros'];
 const flat = (text) => text.replace(/\s+/g, ' ').trim();
 
 // Celý záver, aký má podľa referencie vyjsť.
@@ -26,27 +28,44 @@ for (const name of ['platby', 'obyvatelstvo', 'faktury', 'nahodne', 'vysky']) {
     const ref = reference.datasets[name];
     await app.open();
     await app.add(dataset(name));
+    // Základ bez kliknutia: krátky záver, jedna veta, jednotka, počet a najviac jedno upozornenie.
+    const code = ref.verdict.state;
     const verdict = app.get('verdict');
     await expect(verdict).toBeVisible();
-    await expect(verdict).toHaveAttribute('data-code', ref.verdict.state);
-    // Všetky vety v poradí: vhodnosť pred záverom, stála veta za ním.
-    const { before, main, after } = verdictOf(name);
-    const text = flat(await verdict.textContent());
+    await expect(verdict).toHaveAttribute('data-code', code);
+    await expect(verdict).toContainText(t(`verdictShort.${code}`));
+    await expect(verdict).toContainText(t(`verdictPlain.${code}`, { min: 110 }));
+    const share = ref.counts.first[0] / ref.n;
+    await expect(app.get('result-one')).toBeVisible();
+    await expect(app.get('result-one')).toHaveText(t('result.one', { observed: fmt.pct(share, 0), expected: '30\u00a0%' }));
+    await app.expectValue('result-one', share);
+    await expect(app.get('count-used')).toBeVisible();
+    await expect(app.get('count-used')).toHaveAttribute('data-value', String(ref.n));
+    await expect(app.get('result-note')).toHaveText(t('verdictNote.always'));
+    const unsuitable = ref.heuristics.warnings.filter((x) => UNSUITABLE.includes(x));
+    expect(unsuitable.length > 0).toBe(ref.verdict.suitabilityWarning);
+    const main = unsuitable[0] || (ref.n < 1000 && !['too_few', 'inconclusive'].includes(code) ? 'small_sample' : null);
+    if (main) await expect(app.get('main-warning')).toHaveText(t(`mainWarning.${main}`));
+    else await expect(app.get('main-warning').filter({ visible: true })).toHaveCount(0);
+    await expect(app.page.locator('[data-testid^="warning-"]').filter({ visible: true })).toHaveCount(0);
+
+    // Podrobnosti: všetky vety v poradí, vhodnosť pred záverom, stála veta za ním.
+    const { before, main: sentence, after } = verdictOf(name);
+    const text = flat(await (await app.show('verdict-text')).textContent());
     let at = -1;
-    for (const sentence of [...before, main, ...after].map(flat)) {
-      const next = text.indexOf(sentence);
-      expect(next, `v závere chýba alebo je na zlom mieste: ${sentence}\nzáver: ${text}`).toBeGreaterThan(at);
+    for (const part of [...before, sentence, ...after].map(flat)) {
+      const next = text.indexOf(part);
+      expect(next, `v závere chýba alebo je na zlom mieste: ${part}\nzáver: ${text}`).toBeGreaterThan(at);
       at = next;
     }
     if (!before.length) expect(text).not.toContain(flat(t('verdictNote.unsuitable')));
     expect(text).toContain(flat(t('verdictNote.always')));
 
-    // Upozornenia sú pri závere bez ďalšieho kliknutia a žiadne nie je navyše.
-    await expect(app.get('count-used')).toHaveAttribute('data-value', String(ref.n));
-    for (const code of ref.heuristics.warnings) {
-      const params = code === 'low_expected' ? { tests: ref.heuristics.lowExpectedTests } : {};
-      await expect(app.get(`warning-${code}`)).toBeVisible();
-      await expect(app.get(`warning-${code}`)).toContainText(msg('warning', { code, params }));
+    // Tým istým klikom sa ukážu všetky upozornenia a žiadne nie je navyše.
+    for (const w of ref.heuristics.warnings) {
+      const params = w === 'low_expected' ? { tests: ref.heuristics.lowExpectedTests } : {};
+      await expect(app.get(`warning-${w}`)).toBeVisible();
+      await expect(app.get(`warning-${w}`)).toContainText(msg('warning', { code: w, params }));
     }
     const shown = await app.page.locator('[data-testid^="warning-"]').filter({ visible: true })
       .evaluateAll((nodes) => nodes.map((n) => n.dataset.testid.slice('warning-'.length)));
@@ -59,8 +78,9 @@ test('AK-16 AK-21 jediné číslo: málo dát, ale výpočet prebehne', async ({
   await app.paste('42');
   await app.confirm(t('input.pastedName'));
   await expect(app.get('verdict')).toHaveAttribute('data-code', 'too_few');
-  await expect(app.get('verdict')).toContainText(msg('verdict', { code: 'too_few', params: { n: 1 } }));
-  await expect(app.get('verdict')).not.toContainText(t('verdictNote.always'));
+  await expect(app.get('verdict')).toContainText(t('verdictPlain.too_few', { min: 110 }));
+  await expect(app.get('main-warning').filter({ visible: true }), 'málo čísel povedal už záver').toHaveCount(0);
+  await expect(await app.show('verdict-text')).toContainText(msg('verdict', { code: 'too_few', params: { n: 1 } }));
   await expect(await app.show('digit-first-4')).toHaveAttribute('data-count', '1');
   await expect(await app.show('flags')).toContainText(t('flags.too_few', { min: BF.stats.TESTS.first.minN }));
   await app.expectValue('df-first', 8);
@@ -160,25 +180,20 @@ for (const name of ['obyvatelstvo', 'faktury', 'nahodne']) {
   });
 }
 
-test('AK-18 podrobnosti sa rozbalia a obsahujú vzorce, zdroj hraníc a obmedzenia', async ({ app, page }) => {
+test('AK-18 podrobnosti sa rozbalia a obsahujú vzorce, zdroj hraníc a obmedzenia', async ({ app }) => {
   await app.open();
   await app.add(dataset('platby'));
   const toggle = await app.show('details-toggle');
-  const open = await toggle.getAttribute('aria-expanded');
-  expect(['true', 'false']).toContain(open);
-  if (open === 'true') expect(page.viewportSize().width, 'rozbalené smú byť len od 1024 px').toBeGreaterThanOrEqual(1024);
-  else {
-    await expect(app.get('details-panel').filter({ visible: true })).toHaveCount(0);
-    await toggle.click();
-  }
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(app.get('details-panel').filter({ visible: true })).toHaveCount(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const panel = app.get('details-panel');
   await expect(panel).toBeVisible();
   for (const key of ['formula.first', 'formula.chi2', 'formula.mad', 'formula.madChance', 'method.mad', 'limits.chance', 'limits.bounds']) {
     await expect(panel).toContainText(t(key));
   }
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(panel.filter({ visible: true })).toHaveCount(0);
+  await app.closeDetails();
 });
 
 test('AK-20 počty a vyradené hodnoty podľa dôvodu s príkladmi', async ({ app, page }) => {

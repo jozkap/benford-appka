@@ -4,8 +4,8 @@ const { test, expect, t, msg, fmt } = require('./helpers');
 const { reference, file, dataset, powers } = require('../fixtures/e2e/data');
 
 const row = async (app, n) => {
-  await app.show('compare-table');
-  return app.show(`compare-row-${n}`);
+  await app.show('compare-detail-table');
+  return app.show(`compare-detail-row-${n}`);
 };
 
 async function expectRow(app, n, name, r) {
@@ -28,6 +28,16 @@ test('AK-24 tabuľka porovnania má hodnoty podľa referencie a dá sa prepnúť
   for (const name of ['platby', 'faktury', 'nahodne']) await app.add(dataset(name));
   await app.show('compare-table');
   await expect(app.get('compare-empty').filter({ visible: true })).toHaveCount(0);
+  // Základ: súbor, počet čísel, záver; technické hodnoty čakajú na tlačidlo.
+  for (const [i, name] of ['platby', 'faktury', 'nahodne'].entries()) {
+    const line = await app.show(`compare-row-${i + 1}`);
+    const ref = reference.datasets[name];
+    for (const part of [`${name}.txt`, fmt.int(ref.n), t(`verdictShort.${ref.verdict.state}`)]) await expect(line).toContainText(part);
+  }
+  await expect(app.get('compare-more')).toHaveAttribute('aria-expanded', 'false');
+  for (const name of ['compare-details', 'compare-test', 'compare-detail-table', 'compare-export-csv']) {
+    await expect(app.get(name).filter({ visible: true }), name).toHaveCount(0);
+  }
   for (const id of ['first', 'first2', 'second']) {
     await (await app.show('compare-test')).selectOption(id);
     for (const [i, name] of ['platby', 'faktury', 'nahodne'].entries()) {
@@ -41,7 +51,7 @@ test('AK-24 výber súborov mení graf, rady sa líšia aj tvarom', async ({ app
   await app.open();
   for (const name of ['platby', 'faktury', 'nahodne']) await app.add(dataset(name));
   await expectSeries(app, ['platby.txt', 'faktury.txt', 'nahodne.txt']);
-  await expect(app.get('compare-chart')).toContainText(t('chart.expected'));
+  await expect(app.get('compare-chart')).toContainText(t('chart.law'));
 
   // Podpis tvaru bez farby a súradníc: typ prvkov, prerušovanie čiary, druhy príkazov cesty, počet bodov.
   const shapes = await app.get('compare-chart').evaluate((chart) => {
@@ -88,10 +98,10 @@ test('AK-24 upozornenie na rozdielne n len od dvojnásobku', async ({ app }) => 
   await app.open();
   await app.add(file('sto.txt', powers(100).join('\n')));
   await app.add(file('stodevatdesiatdevat.txt', powers(199).join('\n')));
-  await app.show('compare-table');
+  await app.show('compare-details');
   await expect(app.get('compare-size-warning').filter({ visible: true })).toHaveCount(0);
   await app.add(file('dvesto.txt', powers(200).join('\n')));
-  await app.show('compare-table');
+  await app.show('compare-size-warning');
   await expect(app.get('compare-size-warning')).toContainText(t('compare.size'));
   await (await app.show('compare-toggle-3')).uncheck();
   await expect(app.get('compare-size-warning').filter({ visible: true })).toHaveCount(0);
@@ -112,11 +122,11 @@ const legend = (svg) => svg.evaluate((root) => {
   });
 });
 
-function expectLegend(items, names) {
+function expectLegend(items, names, size) {
   const files = items.filter((x) => x.title !== null);
   expect(files.map((x) => x.title), 'celý názov v <title>').toEqual(names.map(([name]) => name));
   names.forEach(([name, n], i) => {
-    const count = ` (n = ${fmt.int(n)})`;
+    const count = ` (${size(n)})`;
     expect(files[i].text.endsWith(count), `${files[i].text} má končiť na${count}`).toBe(true);
     const shown = files[i].text.slice(0, -count.length);
     const [start, end] = shown.split('…');
@@ -137,7 +147,7 @@ test('AK-24 dlhý názov v legende sa skráti, počet čísel ostane a položky 
   const names = [[LONG, 300], ['faktury.txt', 3150], ['male.csv', 30]];
   const chart = await app.show('compare-chart');
   await expect(chart.locator('.bf-legend')).toHaveCount(4);
-  expectLegend(await legend(chart.locator('svg')), names);
+  expectLegend(await legend(chart.locator('svg')), names, (n) => t('count.numbers', { n }));
 
   // Export PNG kreslí ten istý obrázok, mimo stránky a jej štýlov. Preto samostatný dokument s písmom návrhu.
   const drawn = await page.evaluate(async (list) => {
@@ -154,7 +164,20 @@ test('AK-24 dlhý názov v legende sa skráti, počet čísel ostane a položky 
     host.id = 'e2e-png';
     host.append(document.importNode(new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement, true));
   }, drawn);
-  expectLegend(await legend(page.locator('#e2e-png svg')), names);
+  expectLegend(await legend(page.locator('#e2e-png svg')), names, (n) => `n = ${fmt.int(n)}`);
+});
+
+test('AK-24 so zatvoreným podrobným porovnaním je v grafe vždy prvá číslica', async ({ app }) => {
+  await app.open();
+  for (const name of ['platby', 'faktury']) await app.add(dataset(name));
+  const label = (id) => expect(app.get('compare-chart').locator('svg')).toHaveAttribute('aria-label', t('chart.compare', { test: t(`test.${id}`), n: 2 }));
+  await (await app.show('compare-test')).selectOption('second');
+  await label('second');
+  await app.get('compare-more').click();
+  await expect(app.get('compare-details').filter({ visible: true })).toHaveCount(0);
+  await label('first');
+  await app.get('compare-more').click();
+  await label('second');
 });
 
 test('AK-25 pri menej než dvoch súboroch porovnanie povie, čo pridať', async ({ app }) => {

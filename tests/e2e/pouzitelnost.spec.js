@@ -117,7 +117,7 @@ test('AK-7 pri odchode sa prehliadač spýta, len keď by sa stratili vlastné d
   await app.show('verdict');
   expect(await reload(), 'len ukážka').toEqual({ asked: 0, stayed: false });
   await app.upload(csv('a.csv', `suma\n${sums(200).join('\n')}`));
-  await app.get('import-format').click();          // prehliadač sa pýta len po kliknutí v stránke
+  await (await app.show('import-format')).click();          // prehliadač sa pýta len po kliknutí v stránke
   await page.keyboard.press('Escape');
   expect(await reload(), 'rozpracovaný import').toEqual({ asked: 1, stayed: true });
   await (await app.show('import-confirm')).click();
@@ -129,7 +129,7 @@ test('AK-7 pri odchode sa prehliadač spýta, len keď by sa stratili vlastné d
   expect(await reload(), 'po odstránení').toEqual({ asked: 0, stayed: false });
 });
 
-test('AK-29 Ctrl+P vytlačí správu, pri návrhu s vlastnou tlačou jeho stránku', async ({ app, page }) => {
+test('AK-29 Ctrl+P vytlačí celú správu, aj keď sú podrobnosti zatvorené', async ({ app, page }) => {
   await app.open();
   const report = page.locator('#bf-report');
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
@@ -137,12 +137,7 @@ test('AK-29 Ctrl+P vytlačí správu, pri návrhu s vlastnou tlačou jeho strán
   await app.add(csv('prva.csv', `suma\n${sums(200).join('\n')}`));
   await app.show('verdict');
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
-  if (app.id === '1-rukopis') {
-    await expect(report).toHaveCount(0);
-    await page.emulateMedia({ media: 'print' });
-    await expect(app.get('verdict')).toBeVisible();
-    return;
-  }
+  await expect(app.get('details-toggle')).toHaveAttribute('aria-expanded', 'false');
   await expect(report).toContainText('prva.csv');
   // 200 čísel je pre prvé dve číslice málo, pásmo MAD má preto výhradu aj v správe.
   await expect(report).toContainText('(orientačne, málo dát)');

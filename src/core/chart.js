@@ -236,7 +236,8 @@
   }
 
   // Stĺpec: {digit, expected, values, flag, state, label, tip}
-  function describe(model, linked) {
+  // simple: bežné slová a bez nápadných číslic, na základný pohľad.
+  function describe(model, linked, simple) {
     const { kind } = model;
     const pct = (x) => BF.fmt.pct(x, 1);
     if (!['digits', 'compare', 'explain'].includes(kind)) throw new TypeError(`Neznámy druh grafu: ${kind}`);
@@ -244,8 +245,8 @@
     if (!Object.hasOwn(BF.stats.TESTS, testId)) throw new TypeError(`Neznámy test: ${testId}`);
     const test = BF.stats.TESTS[testId];
     const testName = BF.t(`test.${testId}`);
-    const expectedText = BF.t('chart.expected');
-    const base = { kind, testId, xTitle: testName, series: null };
+    const expectedText = BF.t(simple ? 'chart.law' : 'chart.expected');
+    const base = { kind, testId, xTitle: testName, series: null, expectedText };
     const plain = { flag: null, state: null };
 
     if (kind === 'compare') {
@@ -284,24 +285,26 @@
 
     const { dataset } = model;
     const { n, digits } = dataset.tests[testId];
-    const observedText = BF.t('chart.observed');
+    const observedText = BF.t(simple ? 'chart.yours' : 'chart.observed');
     return {
       ...base, observedText,
       title: dataTitle(dataset),
       subtitle: BF.t('chart.subtitle', { test: testName, n }),
-      label: BF.t('chart.digits', { name: dataset.name, test: testName }),
+      label: simple && testId === 'first' ? BF.t('chart.first', { name: dataset.name })
+        : BF.t('chart.digits', { name: dataset.name, test: testName }),
       columns: digits.map((d) => {
-        const flagText = d.flag ? BF.t(`flag.${d.flag}`) : null;
-        const text = BF.t('chart.bar', {
+        const flag = simple ? null : d.flag;
+        const flagText = flag ? BF.t(`flag.${flag}`) : null;
+        const text = BF.t(simple ? 'chart.barSimple' : 'chart.bar', {
           digit: String(d.digit), n: d.count, observed: pct(d.observed), expected: pct(d.expected) });
         return {
-          digit: d.digit, expected: d.expected, values: [d.observed], flag: d.flag,
+          digit: d.digit, expected: d.expected, values: [d.observed], flag,
           state: selection(model, d.digit, linked),
           label: flagText ? `${text}, ${flagText}` : text,
-          tip: [{ key: d.flag ? 'flag' : 'observed', value: pct(d.observed), text: observedText },
+          tip: [{ key: flag ? 'flag' : 'observed', value: pct(d.observed), text: observedText },
             { key: 'expected', value: pct(d.expected), text: expectedText },
             { value: BF.fmt.int(d.count), text: BF.t('table.count') },
-            ...(flagText ? [{ key: d.flag, value: '', text: flagText }] : [])],
+            ...(flagText ? [{ key: flag, value: '', text: flagText }] : [])],
         };
       }),
     };
@@ -385,9 +388,36 @@
 
   let lastId = 0;
 
-  // opts: {width, height, theme, title, legend, linked}. Vráti strom a polohu stĺpcov pre ovládanie.
-  function scene(model, { width, height = null, theme: t, title = false, legend = true, linked = false }) {
-    const data = describe(model, linked);
+  // Obrázok zákona na úvod: deväť stĺpcov, hodnoty len pri 1 a 9, bez osí, legendy a ovládania.
+  function lawScene({ width, height = null, theme: t }) {
+    const f = t.fontSize;
+    const W = Math.max(160, Math.round(width));
+    const H = Math.round(height ?? clamp(W * 0.36, 120, 200));
+    const shares = BF.stats.expected('first');
+    const big = r2(f * 1.25);
+    const slot = W / 9;
+    const barW = slot * t.barWidth;
+    const top = big * 1.4;
+    const bottom = H - f * 1.6;
+    const text = (x, y, value, attrs) => h('text', { x: r2(x), y: r2(y), 'text-anchor': 'middle', fill: t.ink, 'font-size': f, ...attrs }, value);
+    const nodes = shares.map((share, i) => {
+      const x = (i + 0.5) * slot;
+      const y = bottom - ((bottom - top) * share) / shares[0];
+      return h('g', { class: 'bf-law-bar' },
+        h('path', { d: barPath(x - barW / 2, y, barW, bottom, t.barRadius), fill: t.expected }),
+        i === 0 || i === 8 ? text(clamp(x, big * 1.2, W - big), y - big * 0.4, BF.fmt.pct(share, 0), { 'font-size': big, 'font-weight': 700, class: 'bf-law-value' }) : null,
+        text(x, bottom + f * 1.25, String(i + 1), { class: 'bf-digit' }));
+    });
+    const svg = h('svg', { class: 'bf-chart bf-chart-law', viewBox: `0 0 ${W} ${H}`, 'font-family': t.font, style: PLAIN_TEXT,
+      'aria-label': BF.t('chart.intro') }, nodes);
+    return { svg, columns: [], width: W, height: H, inner: W, rows: 1, data: { kind: 'law' } };
+  }
+
+  // opts: {width, height, theme, title, legend, linked, simple}. Vráti strom a polohu stĺpcov pre ovládanie.
+  function scene(model, opts) {
+    if (model.kind === 'law') return lawScene(opts);
+    const { width, height = null, theme: t, title = false, legend = true, linked = false, simple = false } = opts;
+    const data = describe(model, linked, simple);
     const { columns: all, series, kind } = data;
     const id = `bf-chart-${++lastId}`;
     const f = t.fontSize;
@@ -420,7 +450,7 @@
       const keyW = Math.max(24, f * 2);
       const items = series
         ? series.map((s) => {
-          const count = ` (n = ${BF.fmt.int(s.n)})`;       // počet čísel zostane vždy celý, skracuje sa len názov
+          const count = simple ? ` (${BF.t('count.numbers', { n: s.n })})` : ` (n = ${BF.fmt.int(s.n)})`;       // počet čísel zostane vždy celý, skracuje sa len názov
           return {
             text: `${fit(s.name, W - keyW - 6 - measure(count) - 1)}${count}`,
             full: s.name,
@@ -432,7 +462,7 @@
         })
         : [{ text: data.observedText, draw: (x, cy) => h('rect', {
           x: r2(x + 4), y: r2(cy - f / 2), width: r2(keyW - 8), height: f, rx: Math.min(2, t.barRadius), ...paint('observed', true) }) }];
-      items.push({ text: BF.t('chart.expected'), draw: (x, cy) => expectedKey(x, cy, keyW, t, kind) });
+      items.push({ text: data.expectedText, draw: (x, cy) => expectedKey(x, cy, keyW, t, kind) });
       for (const flag of ['high', 'low']) {
         if (all.some((c) => c.flag === flag)) {
           items.push({ text: BF.t(`flag.${flag}`), draw: (x, cy) => arrow(flag, x + keyW / 2, cy, 5, { fill: t.flag }) });
@@ -698,11 +728,12 @@
     instance.width = innerWidth(container);
     const drawn = scene(model, { ...opts, theme: t, width: opts.width || (instance.width > 0 ? instance.width : 640) });
     const svg = render(drawn.svg);
-    svg.setAttribute('role', 'group');
+    const interactive = drawn.columns.length > 0;
+    svg.setAttribute('role', interactive ? 'group' : 'img');
     // 100 %, nie pevná šírka: graf potom nebráni rámu v návrhu zúžiť sa.
     const size = opts.width ? { width: `${drawn.width}px`, height: 'auto' } : { width: '100%', height: `${drawn.height}px` };
     for (const [key, value] of Object.entries({ display: 'block', 'max-width': '100%', ...size })) svg.style.setProperty(key, value);
-    const nodes = activate(svg, drawn, t, opts, memory);
+    const nodes = interactive ? activate(svg, drawn, t, opts, memory) : [];
     BF.fill(container, svg);
     // Prekreslenie po výbere číslice nesmie používateľovi klávesnice zobrať miesto v grafe.
     if (digit !== null) nodes.find((n) => n.getAttribute('data-digit') === digit)?.focus({ preventScroll: true });

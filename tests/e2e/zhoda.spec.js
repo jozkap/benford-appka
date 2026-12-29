@@ -50,7 +50,7 @@ async function collect(app) {
   for (const key of ['total', 'used', 'excluded']) got[`count-${key}`] = await attribute(app, `count-${key}`, 'data-value');
   for (const reason of Object.keys(EXCLUDED)) got[`excluded-${reason}`] = await attribute(app, `excluded-${reason}`, 'data-value');
   got.verdict = await attribute(app, 'verdict', 'data-code');
-  await app.show('verdict');
+  await app.show('details-panel');
   got.warnings = (await app.page.locator('[data-testid^="warning-"]').filter({ visible: true })
     .evaluateAll((nodes) => nodes.map((n) => n.dataset.testid))).join(' ');
   for (const id of TESTS) {

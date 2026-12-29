@@ -167,6 +167,20 @@ Každá úloha mení iba `src/navrhy/<id>/**` a `navrhy/<id>.html`. Fonty: woff2
     - Opravy z previerky majú trvalé testy v `model.spec.js`, `porovnanie.spec.js`, `pristupnost.spec.js` (šírka 320 px) a `pouzitelnost.spec.js`. Testy pre návrhy a legendu sú overené na verzii pred opravou, kde padajú. Pri 320 px bola chyba v návrhoch 2 až 5, v Rukopise nie.
     - Odchýlka od zadania opráv: pri samotných ukážkach sa prehliadač pri odchode nepýta, dajú sa otvoriť znova.
 
+### Vlna H: zjednodušenie
+
+Nové AK-38 až AK-42, zmenené AK-2, 5, 16 až 18, 21, 24, 27, 29 až 31, nové modely v SPEC, časť 8. Výpočty, správa a CSV sa nemenia.
+
+- [x] **U-17 Spoločný základ**
+  - Súbory: `src/core/{i18n,view,bind,chart,samples}.js`, `data/ukazky/ukazky.json`, `tests/kontrolna/`, `tests/e2e/`, `index.html`, `docs/`.
+  - Odchýlky od zadania:
+    - Krátky riadok ukážky je pole `short` v `ukazky.json`, nie prekladový kľúč. Kľúč by porušil AK-32: výmena ukážky by si pýtala zmenu kódu.
+    - Rukopis stráca vlastnú tlač (`ownPrint`). So zatvorenými podrobnosťami by Ctrl+P vytlačilo len abstrakt, preto tlačí spoločnú správu.
+    - PNG so zatvorenými podrobnosťami ukladá prvú číslicu, aj keď bol predtým zvolený iný test.
+    - Na mobile sa celá úvodná karta do prvej obrazovky nezmestí. Meria sa jej nadpis a veta o 30 číslach zo 100.
+- [ ] **U-18 až U-22 Úprava návrhov 1 až 5** (paralelne), podľa SPEC, časti 7 a 8.
+- [ ] **U-23 Záver:** zmazať nepoužité texty z `i18n.js` (`app.intro`, `explain.law`, `explain.why`, `explain.when`, `explain.whenNot`, ak ich už nič nepoužíva), nové náhľady cez `tools/nahlady.cjs`, celý build a všetky testy.
+
 Po U-7 a znova po U-16 matematik nezávisle prepočíta výsledky (režim B).
 
 ## Riziká

@@ -35,13 +35,12 @@ const words = (page) => page.evaluate(() => {
   return [...out, ...[...document.images].map((n) => n.alt)];
 });
 
-test('AK-36 každý návrh má opis, pre koho je, náhľad a odkaz na existujúci súbor', async ({ page }) => {
+test('AK-36 každý návrh má jednu vetu o sebe, náhľad a odkaz na existujúci súbor', async ({ page }) => {
   for (const [i, [id, name]] of DESIGNS.entries()) {
     const item = page.getByTestId(`design-${i + 1}`);
     await expect(item.getByRole('heading', { level: 2 })).toHaveText(new RegExp(`${i + 1}\\s*${name}`));
-    await expect(item.getByText('Ako sa ovláda', { exact: true })).toBeVisible();
-    await expect(item.getByText('Pre koho', { exact: true })).toBeVisible();
-    for (const text of await item.locator('dd').allTextContents()) expect(text.length).toBeGreaterThan(20);
+    await expect(item.locator('p')).toHaveCount(1);
+    expect(await item.locator('p').innerText()).toMatch(/^[^.]{20,100}\.$/);
     const image = item.getByRole('img');
     await expect(image).toHaveAttribute('alt', new RegExp(name));
     expect(await image.evaluate(async (n) => { await n.decode(); return [n.naturalWidth, n.naturalHeight]; }), 'náhľad')
@@ -129,6 +128,11 @@ test('AK-36 CSP zakáže sieť a jej hash patrí skriptu, čo je na stránke', (
   expect(csp, 'po zmene skriptu spusti node tools/nahlady.cjs --hash').toBe(
     `default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`);
   expect(html).not.toMatch(/\son\w+\s*=\s*["']|\b(?:src|href)="(?:https?:)?\/\//i);
+});
+
+test('AK-36 navrch je jedna veta, čo je Benfordov zákon', async ({ page }) => {
+  await expect(page.locator('header p')).toHaveText(/^Podľa Benfordovho zákona [^.]*30 čísel zo 100[^.]*5\.$/);
+  await expect(page.locator('header p')).toBeInViewport();
 });
 
 test('AK-36 podiely v páse sú očakávané podiely zo zákona', async ({ page }) => {

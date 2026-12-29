@@ -10,16 +10,22 @@ const options = (select) => select.locator('option').evaluateAll((list) => list.
 const error = (code, name) => msg('error', { code, params: name ? { name } : {} });
 const enabled = (app) => expect(app.get('import-confirm')).toBeEnabled();
 
-test('AK-5 AK-16 CSV: import ukáže všetko potrebné a po potvrdení je hneď záver', async ({ app }) => {
+test('AK-5 AK-16 CSV: import ukáže základ, zvyšok pod tlačidlom a po potvrdení je hneď záver', async ({ app }) => {
   await app.open();
   await app.import(ucty);
   await expect(app.get('import-column')).toBeVisible();
   await expect(app.get('import-column')).toHaveValue('1');
   expect((await options(app.get('import-column'))).map(([value, text]) => [value, text.split(' (')[0]]))
     .toEqual([['0', 'Názov'], ['1', 'Suma'], ['2', 'Kus']]);
-  await expect(app.get('import-header')).toBeChecked();
   await expect(app.get('import-count')).toHaveAttribute('data-value', '130');
-  await expect(app.get('import-count')).toContainText('130');
+  await expect(app.get('import-count')).toHaveText('Našli sme 130 čísel, napríklad 10,5, 11,5 a 12,5.');
+  await expect(app.get('import-more')).toHaveAttribute('aria-expanded', 'false');
+  for (const name of ['import-header', 'import-delimiter', 'import-format', 'import-preview']) {
+    await expect(app.get(name).filter({ visible: true }), `${name} čaká na tlačidlo`).toHaveCount(0);
+  }
+  await app.get('import-more').click();
+  for (const name of ['import-header', 'import-delimiter', 'import-format']) await expect(app.get(name)).toBeVisible();
+  await expect(app.get('import-header')).toBeChecked();
   await expect(app.get('import-sheet').filter({ visible: true })).toHaveCount(0);
   await expect(app.get('import-error').filter({ visible: true })).toHaveCount(0);
   const preview = app.get('import-preview');
@@ -37,7 +43,7 @@ test('AK-5 AK-16 CSV: import ukáže všetko potrebné a po potvrdení je hneď 
 test('AK-5 vypnutie hlavičky zmení počet hodnôt', async ({ app }) => {
   await app.open();
   await app.import(file('roky.csv', 'Suma\n15\n27\n39'));
-  await app.get('import-header').uncheck();
+  await (await app.show('import-header')).uncheck();
   await expect(app.get('import-header')).not.toBeChecked();
   await app.confirm('roky.csv');
   await app.expectValue('count-total', 4);
@@ -172,7 +178,7 @@ for (const [name, delimiter] of DELIMITERS) {
     await expect(app.get('import-count')).toHaveAttribute('data-value', '3');
     const before = await app.get('import-preview').textContent();
 
-    await app.get('import-delimiter').selectOption('none');
+    await (await app.show('import-delimiter')).selectOption('none');
     await expect.poll(async () => (await options(app.get('import-column'))).length).toBe(1);
     await expect(app.get('import-preview')).not.toHaveText(before);
     await app.get('import-delimiter').selectOption(delimiter);
@@ -224,6 +230,32 @@ for (const [raw, format] of [['1 234,56', 'comma'], ['1.234,56', 'comma'], ['1,2
     await expect(await app.show('digit-first-7')).toHaveAttribute('data-count', '1');
   });
 }
+
+test('AK-5 nastavenia importu sa samy otvoria len vtedy, keď je čo riešiť', async ({ app }) => {
+  await app.open();
+  const more = (open) => expect(app.get('import-more')).toHaveAttribute('aria-expanded', String(open));
+  await app.import(ucty);
+  await more(false);
+  await app.get('import-column').selectOption('0');
+  await expect(app.get('import-error')).toBeVisible();
+  await more(true);
+  await app.get('import-cancel').click();
+  await app.import(file('nejasne.csv', 'kód;suma\na;1,234\nb;5,678'));
+  await expect(app.get('import-warning')).toBeVisible();
+  await more(true);
+  // Varovanie zostane viditeľné, aj keď si používateľ nastavenia zavrie.
+  await app.get('import-more').click();
+  await expect(app.get('import-format').filter({ visible: true })).toHaveCount(0);
+  await expect(app.get('import-warning')).toBeVisible();
+  await app.get('import-cancel').click();
+  await app.import(zositXlsx);
+  await more(true);
+  await expect(app.get('import-sheet')).toBeVisible();
+  await app.get('import-cancel').click();
+  // Ďalší bezproblémový súbor má nastavenia opäť zatvorené.
+  await app.import(ucty);
+  await more(false);
+});
 
 test('AK-10 nejednoznačný stĺpec upozorní, neblokuje a dá sa prepnúť', async ({ app }) => {
   await app.open();

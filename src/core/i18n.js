@@ -5,6 +5,7 @@
 //   BF.msg('verdict', { code: test.verdict, params: { testId: test.id, n: test.n } })
 //                                                        záver jedného testu; minimum si doplní sám
 //   BF.verdictText(dataset)                              celý záver { before, main, after }
+//   BF.verdictPlain(dataset)                             krátky záver a obyčajná veta { code, short, text }
 //   BF.addMessages({ sk: { 'ui.x': '…' }, en: { 'ui.x': '…' } })
 //   BF.applyI18n(document)                               data-i18n, data-i18n-attr, <html lang>
 //   BF.getLang(), BF.setLang('sk'|'en')                  jazyk; voľba sa ukladá do localStorage
@@ -33,8 +34,20 @@
       'Nahrajte stĺpec čísel a appka porovná ich číslice s Benfordovým zákonom.',
       "Load a column of numbers and the app compares their digits with Benford's law."],
     'app.privacy': [
-      'Súbory zostávajú vo vašom počítači. Po zatvorení stránky sa dáta neuchovajú.',
-      'Your files stay on your computer. The data are gone when you close the page.'],
+      'Súbory zostávajú vo vašom počítači, nikam sa neposielajú.',
+      'Your files stay on your computer and are not sent anywhere.'],
+
+    // Úvodná karta
+    'intro.title': ['Čo je Benfordov zákon', "What is Benford's law"],
+    'intro.look': [
+      'Vezmite veľa čísel zo života, napríklad počty obyvateľov miest alebo sumy platieb. Pozrite sa iba na prvú číslicu každého z nich.',
+      'Take many real-life numbers, such as city populations or payment amounts. Look only at the first digit of each.'],
+    'intro.surprise': [
+      'Jednotkou začína asi 30 čísel zo 100, deviatkou len asi 5.',
+      'About 30 numbers in 100 start with 1, but only about 5 start with 9.'],
+    'intro.why': [
+      'Predstavte si mesto s 1\u00a0000 obyvateľmi, ktoré stále rovnako rýchlo rastie. Kým začne dvojkou, musí sa zdvojnásobiť. Z 9\u00a0000 na 10\u00a0000 mu stačí narásť o devätinu. Jednotkou preto začína najdlhšie.',
+      'Imagine a town of 1,000 people growing at a steady rate. To start with 2, it must double. From 9,000 to 10,000 it only needs to grow by a ninth. So it spends the longest time starting with 1.'],
     'lang.label': ['Jazyk', 'Language'],
     'lang.sk': ['Slovenčina', 'Slovak'],
     'lang.en': ['Angličtina', 'English'],
@@ -64,7 +77,8 @@
     'input.choose': ['Vybrať súbory', 'Choose files'],
     'input.drop': ['Súbory môžete pretiahnuť sem.', 'You can also drop files here.'],
     'input.formats': ['CSV, TXT alebo XLSX, najviac 50\u00a0MB', 'CSV, TXT or XLSX, up to 50\u00a0MB'],
-    'input.pasteLabel': ['Alebo vložte čísla zo schránky', 'Or paste numbers from the clipboard'],
+    'input.pasteOpen': ['Vložiť čísla ručne', 'Paste numbers instead'],
+    'input.pasteLabel': ['Vaše čísla', 'Your numbers'],
     'input.pasteHint': [
       'Každé číslo na nový riadok alebo celé stĺpce skopírované z Excelu.',
       'One number per line, or whole columns copied from Excel.'],
@@ -74,6 +88,7 @@
     'sample.generated': ['vygenerované dáta', 'generated data'],
     'sample.real': ['skutočné dáta', 'real data'],
     'sample.source': ['Zdroj: {source}', 'Source: {source}'],
+    'sample.info': ['O ukážkach', 'About the samples'],
 
     // Import
     'import.title': ['Skontrolujte dáta', 'Check the data'],
@@ -96,6 +111,10 @@
     'import.count': [
       'Použiteľné čísla: {used} z {total} {total|hodnoty|hodnôt|hodnôt}',
       'Usable numbers: {used} of {total} {total|value|values}'],
+    'import.found': [
+      'Našli sme {n} {n|číslo|čísla|čísel}, napríklad {examples}.', 'We found {n} {n|number|numbers}, for example {examples}.'],
+    'import.foundOnly': ['Našli sme {n} {n|číslo|čísla|čísel}.', 'We found {n} {n|number|numbers}.'],
+    'import.more': ['Nesedí to? Upraviť', 'Not right? Adjust'],
     'import.transposed': [
       'Čísla boli v jednom riadku, appka ich zoradila do stĺpca.',
       'The numbers were in a single row, so the app arranged them into a column.'],
@@ -120,6 +139,7 @@
     'count.total': ['Všetky hodnoty', 'All values'],
     'count.used': ['Použité čísla', 'Numbers used'],
     'count.excluded': ['Vyradené hodnoty', 'Excluded values'],
+    'list.and': ['{list} a {last}', '{list} and {last}'],
     'count.numbers': ['{n} {n|číslo|čísla|čísel}', '{n} {n|number|numbers}'],
     'excluded.title': ['Vyradené hodnoty', 'Excluded values'],
     'excluded.reason': ['Dôvod', 'Reason'],
@@ -181,6 +201,24 @@
     'verdictShort.small_deviation': ['Mierna odchýlka', 'Slight deviation'],
     'verdictShort.inconclusive': ['Nejednoznačný výsledok', 'Inconclusive'],
     'verdictShort.deviation': ['Výrazná odchýlka', 'Clear deviation'],
+    // Jedna obyčajná veta k hlavnému záveru; úplné vety sú v podrobnostiach. Skladá BF.verdictPlain.
+    'verdictPlain.consistent': [
+      'Prvé číslice sú rozdelené približne tak, ako zákon čaká.',
+      'First digits are spread roughly the way the law expects.'],
+    'verdictPlain.small_deviation': ['Prvé číslice sa od zákona trochu líšia.', 'First digits differ slightly from the law.'],
+    'verdictPlain.inconclusive': [
+      'Rozdiely tu sú, ale pri tomto počte čísel môžu byť náhodné.',
+      'There are differences, but with this many numbers they may be due to chance.'],
+    'verdictPlain.deviation': [
+      'Prvé číslice sa od zákona výrazne líšia. Nemusí to byť chyba, na niektoré dáta sa zákon nehodí.',
+      'First digits differ clearly from the law. This need not be an error; the law does not fit some data.'],
+    'verdictPlain.too_few': [
+      'Čísel je málo, výsledok preto nie je spoľahlivý. Treba ich aspoň {min}.',
+      'There are too few numbers for a reliable result. At least {min} are needed.'],
+    'result.one': [
+      'Jednotkou začína {observed} vašich čísel, zákon čaká asi {expected}.',
+      '{observed} of your numbers start with 1; the law expects about {expected}.'],
+    'result.another': ['Skúsiť iný súbor', 'Try another file'],
     'verdictNote.always': [
       'Odchýlka nie je dôkaz podvodu a zhoda nie je dôkaz pravosti údajov.',
       'A deviation is not proof of fraud, and agreement is not proof that the data are genuine.'],
@@ -214,6 +252,23 @@
       'Orientačná kontrola: hranice týchto upozornení sú naša voľba, nie štatistický test.',
       'Rough check: the limits behind these warnings are our own choice, not a statistical test.'],
     'warnings.none': ['Bez upozornení.', 'No warnings.'],
+    // Najviac jedno pri výsledku, vyberá BF.view.mainWarning; úplné znenie je v podrobnostiach.
+    'mainWarning.narrow_range': [
+      'Čísla sú si veľkosťou podobné. Na také dáta sa zákon asi nehodí.',
+      'The numbers are similar in size. The law probably does not fit such data.'],
+    'mainWarning.sequential': [
+      'Vyzerá to na poradové čísla. Na tie sa zákon asi nehodí.',
+      'These look like sequential numbers. The law probably does not fit them.'],
+    'mainWarning.same_length': [
+      'Vyzerá to na kódy. Na tie sa zákon asi nehodí.', 'These look like codes. The law probably does not fit them.'],
+    'mainWarning.years': [
+      'Vyzerá to na letopočty. Na tie sa zákon asi nehodí.', 'These look like calendar years. The law probably does not fit them.'],
+    'mainWarning.leading_zeros': [
+      'Môže ísť o PSČ alebo iné kódy. Na tie sa zákon asi nehodí.',
+      'These may be postal or other codes. The law probably does not fit them.'],
+    'mainWarning.small_sample': [
+      'Čísel je menej než 1\u00a0000, výsledok preto viac ovplyvní náhoda.',
+      'There are fewer than 1,000 numbers, so chance affects the result more.'],
     'warning.narrow_range': [
       'Čísla sú si veľkosťou podobné. Zákon zvyčajne potrebuje rozsah cez viac rádov.',
       'The numbers are similar in size. The law usually needs a range over several orders of magnitude.'],
@@ -315,8 +370,11 @@
     'flag.low': ['menej, než sa čaká', 'fewer than expected'],
 
     // Podrobnosti
-    'details.show': ['Ukázať podrobnosti', 'Show details'],
-    'details.hide': ['Skryť podrobnosti', 'Hide details'],
+    'details.show': ['Podrobné výsledky a výpočty', 'Detailed results and calculations'],
+    'details.hide': ['Skryť podrobné výsledky', 'Hide detailed results'],
+    'details.lead': [
+      'Nájdete tu ďalšie testy, presné hodnoty, nápadné číslice, vyradené dáta, vzorce a postup.',
+      'Here you will find further tests, exact values, notable digits, excluded data, formulas and the method.'],
     'details.title': ['Podrobnosti výpočtu', 'Calculation details'],
     'details.n': ['Počet čísel v teste (n)', 'Numbers in the test (n)'],
     'details.chi2': ['Chí-kvadrát (χ²)', 'Chi-square (χ²)'],
@@ -412,6 +470,7 @@
     'rows.next': ['Ďalšie riadky', 'Next rows'],
     'rows.prev': ['Predchádzajúce riadky', 'Previous rows'],
     'rows.close': ['Zavrieť riadky', 'Close rows'],
+    'rows.hintChart': ['Kliknite na stĺpec a uvidíte jeho čísla.', 'Click a bar to see its numbers.'],
     'rows.hint': [
       'Vyberte číslicu v grafe alebo tabuľke a uvidíte riadky, z ktorých pochádza.',
       'Select a digit in the chart or table to see the rows it comes from.'],
@@ -423,6 +482,9 @@
       'A comparison needs at least two files. Add {n} {n|file|files} or a sample.'],
     'compare.test': ['Porovnať podľa', 'Compare by'],
     'compare.name': ['Dáta', 'Data'],
+    'compare.count': ['Počet čísel', 'Numbers'],
+    'compare.more': ['Podrobné porovnanie', 'Detailed comparison'],
+    'compare.less': ['Skryť podrobné porovnanie', 'Hide detailed comparison'],
     'compare.toggle': ['Porovnať {name}', 'Compare {name}'],
     'compare.limit': [
       'Naraz sa dajú porovnať najviac 4 súbory. Najprv jeden zrušte.',
@@ -446,11 +508,20 @@
     'chart.sequence': ['v rastúcej postupnosti', 'in the growing sequence'],
     'chart.observed': ['pozorované v dátach', 'observed in the data'],
     'chart.expected': ['očakávané podľa zákona', 'expected by the law'],
+    // Jednoduchý graf (simple: true)
+    'chart.yours': ['vaše čísla', 'your numbers'],
+    'chart.law': ['podľa zákona', 'by the law'],
     'chart.share': ['Podiel čísel', 'Share of numbers'],
     'chart.subtitle': ['{test}, n = {n}', '{test}, n = {n}'],
     'chart.digits': [
       'Graf: {name}, {test}. Pozorované a očakávané podiely; presné hodnoty sú v tabuľke.',
       'Chart: {name}, {test}. Observed and expected shares; exact values are in the table.'],
+    'chart.first': [
+      'Graf: {name}. Prvé číslice vašich čísel a podiely podľa zákona; presné hodnoty sú v podrobných výsledkoch.',
+      'Chart: {name}. First digits of your numbers and shares by the law; exact values are in the detailed results.'],
+    'chart.intro': [
+      'Graf zákona: jednotkou začína asi 30 čísel zo 100, ďalšími číslicami čoraz menej a deviatkou asi 5.',
+      'Chart of the law: about 30 numbers in 100 start with 1, fewer with each following digit and about 5 with 9.'],
     'chart.compare': [
       'Graf: {test}, {n} {n|súbor|súbory|súborov} a očakávané podiely podľa zákona.',
       'Chart: {test}, {n} {n|file|files} and the shares expected by the law.'],
@@ -461,11 +532,15 @@
       '{digit}: {n} {n|číslo|čísla|čísel}, pozorované {observed}, očakávané {expected}',
       '{digit}: {n} {n|number|numbers}, observed {observed}, expected {expected}'],
 
+    'chart.barSimple': [
+      '{digit}: {n} {n|číslo|čísla|čísel}, vaše čísla {observed}, podľa zákona {expected}',
+      '{digit}: {n} {n|number|numbers}, your numbers {observed}, by the law {expected}'],
+
     // Export a správa
     'export.title': ['Export', 'Export'],
-    'export.png': ['Stiahnuť graf (PNG)', 'Download chart (PNG)'],
+    'export.png': ['Stiahnuť graf', 'Download chart'],
     'export.csv': ['Stiahnuť výsledky (CSV)', 'Download results (CSV)'],
-    'export.report': ['Vytlačiť správu alebo uložiť PDF', 'Print report or save as PDF'],
+    'export.report': ['Vytlačiť správu', 'Print report'],
     'export.compareCsv': ['Stiahnuť porovnanie (CSV)', 'Download comparison (CSV)'],
     'export.fileResult': ['vysledky', 'results'],
     'export.fileChart': ['graf', 'chart'],
@@ -485,15 +560,18 @@
     'explain.rate': ['Tempo rastu na jeden krok', 'Growth rate per step'],
     'explain.rateValue': ['{rate} za krok', '{rate} per step'],
     'explain.live': [
-      'Postupnosť začína číslom 1 a v každom kroku narastie o {rate}. Jednotkou začína {share} z {steps} {steps|čísla|čísel|čísel}, zákon čaká {expected}.',
-      'The sequence starts at 1 and grows by {rate} at each step. Of its {steps} {steps|number|numbers}, {share} start with 1; the law expects {expected}.'],
+      'Keď číslo rastie o {rate} za krok, začína jednotkou v {share} krokov, zákon čaká {expected}.',
+      'When a number grows by {rate} per step, it starts with 1 in {share} of the steps; the law expects {expected}.'],
     'explain.slow': [
-      'Pri takomto pomalom raste čísla neprešli cez dosť rádov, preto sa podiely od zákona líšia.',
-      'With growth this slow, the numbers do not span enough orders of magnitude, so the shares differ from the law.'],
+      'Rast je pomalý a čísla nestihli dosť narásť, preto sa od zákona líšia.',
+      'Growth is slow and the numbers have not grown enough, so they differ from the law.'],
     'explain.repeating': [
-      'Pri tomto tempe sa prvé číslice po niekoľkých krokoch takmer presne opakujú, preto sa podiely od zákona líšia, hoci čísla prešli mnohými rádmi.',
-      'At this rate the first digits repeat almost exactly after a few steps, so the shares differ from the law even though the numbers span many orders of magnitude.'],
+      'Prvé číslice sa tu po pár krokoch opakujú, preto sa od zákona líšia.',
+      'Here the first digits repeat after a few steps, so they differ from the law.'],
     'explain.whenTitle': ['Kedy zákon zvyčajne sedí', 'When the law usually fits'],
+    'explain.when1': ['počty obyvateľov miest a krajín', 'populations of cities and countries'],
+    'explain.when2': ['sumy platieb a faktúr', 'amounts of payments and invoices'],
+    'explain.when3': ['rozlohy krajín a jazier', 'areas of countries and lakes'],
     'explain.when': [
       'Pri číslach cez viac rádov, ktoré vznikli rastom, násobením alebo spojením rôznych zdrojov. Príkladom je počet obyvateľov alebo sumy platieb.',
       'With numbers over several orders of magnitude that come from growth, multiplication or a mix of sources. Examples are populations and payment amounts.'],
@@ -501,6 +579,9 @@
     'explain.whenNot': [
       'Pri pridelených číslach, ako sú telefóny, PSČ a poradové čísla. Ani pri dátach s úzkym rozsahom, ako je výška ľudí, alebo s umelým minimom či maximom.',
       'With assigned numbers such as phone numbers, postcodes and serial numbers. Nor with data in a narrow range, such as human height, or with an artificial minimum or maximum.'],
+    'explain.whenNot1': ['telefónne čísla, PSČ a poradové čísla', 'phone numbers, postcodes and serial numbers'],
+    'explain.whenNot2': ['výška alebo vek ľudí', 'human height or age'],
+    'explain.whenNot3': ['ceny typu 9,99', 'prices such as 9.99'],
     'explain.askBounds': [
       'Majú vaše dáta umelú hranicu, napríklad iba faktúry nad 100\u00a0€? Odchýlka potom môže pochádzať z nej.',
       'Do your data have an artificial limit, such as only invoices above €100? A deviation may then come from that limit.'],
@@ -601,6 +682,11 @@
       main: BF.msg('verdict', { code, params: { n: params.n, min: params.min } }),
       after,
     };
+  };
+
+  // Základný pohľad: krátky záver a jedna obyčajná veta. MATH.md, časť 7, sa tým nemení, úplné vety dá verdictText.
+  BF.verdictPlain = function verdictPlain({ verdict: { code, params } }) {
+    return { code, short: BF.t(`verdictShort.${code}`), text: BF.t(`verdictPlain.${code}`, { min: params.min }) };
   };
 
   const slotNames = (text) => [...new Set([...text.matchAll(SLOT)].map((m) => m[1]))].sort().join(', ');

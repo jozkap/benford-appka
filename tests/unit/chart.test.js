@@ -82,6 +82,38 @@ test('AK-22 nápadná číslica má šípku so smerom, legendu a text', () => {
   assert.match(columns[38].label, /^48: 1\d\d .*viac, než sa čaká$/);
 });
 
+test('AK-38 obrázok zákona: deväť stĺpcov v mierke, hodnoty len pri 1 a 9', () => {
+  const law = BF.stats.expected('first');
+  for (const width of [200, 330, 900]) {
+    const drawn = scene({ kind: 'law' }, { width, theme: base });
+    assertFinite(drawn.svg);
+    assertInside(drawn);
+    assert.deepEqual(drawn.columns, [], 'nedá sa ovládať');
+    assert.deepEqual(byClass(drawn.svg, 'bf-law-value').map((n) => n.children.join('')), ['30\u00a0%', '5\u00a0%']);
+    assert.deepEqual(byClass(drawn.svg, 'bf-digit').map((n) => n.children.join('')), [...'123456789']);
+    const heights = byClass(drawn.svg, 'bf-law-bar').map(({ children: [{ attrs: { d } }] }) =>
+      Number(/^M[\d.]+,([\d.]+)/.exec(d)[1]) - Number(/Q[\d.]+,([\d.]+)/.exec(d)[1]));
+    heights.forEach((x, i) => assert.ok(Math.abs(x / heights[0] - law[i] / law[0]) < 1e-3, `číslica ${i + 1}`));
+    assert.equal(drawn.svg.attrs['aria-label'], BF.t('chart.intro'));
+  }
+});
+
+test('AK-39 jednoduchý graf má bežné slová a neoznačuje nápadné číslice, hodnoty sú tie isté', () => {
+  const d = dataset('c', [100, 200, 120, 100, 80, 70, 60, 60, 210]);
+  assert.ok(d.tests.first.digits.some((x) => x.flag), 'skúška potrebuje nápadnú číslicu');
+  const [full, simple] = [false, true].map((x) => scene(digits(d), { width: 600, theme: base, simple: x }));
+  const list = texts(simple.svg);
+  assert.ok(list.includes('vaše čísla') && list.includes('podľa zákona'));
+  assert.doesNotMatch(JSON.stringify(simple), /pozorovan|očakávan|než sa čaká/i);
+  assert.match(JSON.stringify(full), /než sa čaká/);
+  // Podrobný graf má legendu na dva riadky, preto sa porovnáva výška stĺpcov, nie poloha.
+  const shape = ({ svg }) => byClass(svg, 'bf-bar-fill').map(({ attrs: { d } }) =>
+    (Number(/^M[\d.]+,([\d.]+)/.exec(d)[1]) - Number(/Q[\d.]+,([\d.]+)/.exec(d)[1])).toFixed(1));
+  assert.deepEqual(shape(simple), shape(full));
+  const compare = texts(scene({ kind: 'compare', datasets: [DATA, d], testId: 'first' }, { width: 900, theme: base, simple: true }).svg);
+  assert.ok(compare.some((x) => x.endsWith('(1\u00a0000 čísel)')), compare.join(' | '));
+});
+
 test('očakávané rozdelenie má tri podoby a v porovnaní je vždy plocha', () => {
   const mark = (expectedMark) => byClass(scene(digits(DATA), { width: 500, theme: theme(null, { expectedMark }) }).svg, 'bf-expected')[0];
   assert.deepEqual(['line', 'tick', 'step'].map((m) => mark(m).attrs['data-mark']), ['line', 'tick', 'step']);

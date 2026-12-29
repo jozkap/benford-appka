@@ -25,12 +25,13 @@ const DIGITS = {
   first: BF.stats.TESTS.first.labels, second: BF.stats.TESTS.second.labels, first2: BF.stats.TESTS.first2.labels,
 };
 const DETAIL = /^(?:chi2|df|p|mad|mad-chance|level|verdict|skipped)-(first2|first|second)$/;
-const PER_TEST = /^(?:chart|digits|digit|bar)-(first2|first|second)(?:-\d+)?$/;
+// Graf prvej číslice je v základnom pohľade a na voľbu testu nečaká.
+const PER_TEST = /^(?!(?:chart|bar)-first(?:-|$))(?:chart|digits|digit|bar)-(first2|first|second)(?:-\d+)?$/;
 const AREAS = [
-  ['data', /^(?:file-input|drop-zone|paste-|sample-|import-|dataset-)/],
+  ['data', /^(?:intro-card$|samples-|about-|file-input|drop-zone|paste-|sample-|import-|dataset-|sort-)/],
   ['compare', /^compare-/],
   ['explain', /^explain-/],
-  ['result', /^(?:verdict|count-|excluded-|warning-|flags$|test-|chart-|digits-|digit-|bar-|details-|chi2-|df-|p-|mad-|level-|skipped-|rows-|export-)/],
+  ['result', /^(?:verdict|result-|main-warning$|another-file$|count-|excluded-|warning-|flags$|test-|chart-|digits-|digit-|bar-|details-|chi2-|df-|p-|mad-|level-|skipped-|rows-|export-)/],
 ];
 const areaOf = (name) => (AREAS.find(([, pattern]) => pattern.test(name)) || [null])[0];
 
@@ -109,6 +110,14 @@ class App {
     const toggle = await this.show('details-toggle');
     if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  }
+
+  // V Spise je details-toggle záložka: zatvára ju návrat na Zhrnutie, nie druhý klik.
+  async closeDetails() {
+    const summary = this.get('tab-summary');
+    await (await summary.count() ? summary : this.get('details-toggle')).click();
+    await expect(this.get('details-toggle')).toHaveAttribute('aria-expanded', 'false');
+    await expect(this.get('details-panel').filter({ visible: true })).toHaveCount(0);
   }
 
   async selectTest(id) {
@@ -197,7 +206,7 @@ class App {
 
   async expectEmptyState() {
     for (const name of ['drop-zone', 'paste-input', 'paste-submit']) await this.show(name);
-    for (const name of ['verdict', 'count-used', 'flags', 'rows-panel', ...TESTS.map((x) => `chart-${x}`),
+    for (const name of ['verdict', 'result-one', 'count-used', 'main-warning', 'details-panel', 'flags', 'rows-panel', ...TESTS.map((x) => `chart-${x}`),
       ...TESTS.map((x) => `digits-${x}`), 'dataset-1']) {
       await expect(this.get(name).filter({ visible: true }), `${name} bez dát`).toHaveCount(0);
     }
