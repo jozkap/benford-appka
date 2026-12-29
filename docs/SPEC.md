@@ -366,7 +366,7 @@ Každý návrh musí mať všetky. Klik na `nav-*` vždy zviditeľní príslušn
 | Testy | `test-first`, `test-second`, `test-first2`; `chart-<test>`, `digits-<test>`, `digit-<test>-<d>` (tlačidlo v tabuľke), `bar-<test>-<d>` (stĺpec grafu) |
 | Podrobnosti | `details-toggle` (tlačidlo s `aria-expanded`), `details-panel`, `chi2-<test>`, `df-<test>`, `p-<test>`, `mad-<test>`, `mad-chance-<test>`, `level-<test>`, `verdict-<test>`, `skipped-<test>` |
 | Riadky | `rows-panel`, `rows-total`, `rows-item`, `rows-next`, `rows-prev`, `rows-empty`, `rows-close` |
-| Porovnanie | `compare-empty`, `compare-test` (select), `compare-toggle-<n>`, `compare-limit`, `compare-size-warning`, `compare-table`, `compare-chart` |
+| Porovnanie | `compare-empty`, `compare-test` (select), `compare-toggle-<n>` (checkbox), `compare-limit`, `compare-size-warning`, `compare-table`, v nej `compare-row-<n>`, `compare-chart` |
 | Export | `export-png`, `export-csv`, `export-report`, `compare-export-csv` |
 | Vysvetlenie | `explain-rate` (range), `explain-chart`, `explain-text` |
 
@@ -377,6 +377,45 @@ Pravidlá:
 - Kotvy podmienených stavov (`notice`, `import-warning`, `rows-empty`…) sú v DOM len vtedy, keď stav nastal, alebo sú skryté.
 - Kotva je v DOM najviac raz, okrem `notice`, `notice-dismiss`, `rows-item` a prvkov vnútri `dataset-<n>`.
 - `file-input` môže byť vizuálne skrytý, ale musí byť ovládateľný klávesnicou.
+
+### Ako sa ku kotve dostať
+Návrhy nemusia ukazovať všetko naraz, testy však potrebujú jednu spoločnú cestu. Platí v každom stave stránky, v oboch šírkach a pre myš aj klávesnicu:
+
+1. `nav-*` a `lang-*` sú vždy viditeľné a klikateľné, aj počas importu, pri otvorených riadkoch a detaile. Výnimkou je neaktívny `nav-result` bez dát. Import po odchode inam zostáva rozpracovaný a vráti sa k nemu `nav-data`.
+2. Každá kotva patrí jednej navigácii: Vstup, Import a Datasety k `nav-data`; Záver, Testy, Podrobnosti, Riadky a Export k `nav-result`; Porovnanie a `compare-export-csv` k `nav-compare`; Vysvetlenie k `nav-explain`.
+3. Po kliku na navigáciu je kotva viditeľná, alebo je viditeľný práve taký ovládač (záložka, zastávka, rozbaľovacie tlačidlo), ktorý ju ukáže jediným klikom. Ovládač má atribút `data-reveals` so zoznamom kotiev oddelených medzerou; `rows-*` znamená všetky s touto predponou, napr. `data-reveals="export-* details-*"`. Klik naň nikdy neskryje kotvy, ktoré už vidno.
+4. `chart-`, `digits-`, `digit-` a `bar-<test>` a hodnoty podrobností `<test>` smú navyše čakať na klik na `test-<test>`. Podrobnosti čakajú aj na `details-toggle`, ktorý má vždy `aria-expanded`. Iné kroky potrebné byť nesmú.
+5. Bez ďalšieho kliknutia sa ukáže: `import-panel` po výbere, pustení alebo vložení; `verdict` (v zábere obrazovky), `count-used` a všetky `warning-*` po potvrdení posledného importu alebo po ukážke; `rows-panel` (v zábere) po kliku na `digit-*` alebo `bar-*`.
+6. Skryté znamená `display: none`, `visibility: hidden`, `hidden` alebo mimo DOM. Posunutie mimo obrazovky alebo priehľadnosť nestačí, skrytý obsah by dostal fokus.
+
+### Čo majú kotvy obsahovať
+Texty a formát sú z `BF.t`, `BF.msg` a `BF.fmt`, aby sa dali overiť vo všetkých návrhoch rovnako.
+
+- `status`: počas práce viditeľný text `busy.*`, po vyhodnotení `status.done` s názvom datasetu. `notice`: `BF.msg('error', notice)`.
+- `dataset-<n>` obsahuje názov datasetu. Možnosti v `import-column` majú text `import.columnOption`, skrytý hárok `import.sheetHidden`.
+- `import-progress`: `import.progress`. `import-count` má `data-value` s počtom použiteľných čísel. `import-preview` ukazuje pôvodné bunky a `value` cez `BF.fmt.num`. `import-warning` a `import-error` sú jeden prvok so všetkými správami.
+- `verdict` obsahuje všetky vety z `BF.verdictText` v ich poradí.
+- `excluded-<reason>` má `data-value` s počtom a obsahuje dôvod a príklady `excluded.example`.
+- `digits-<test>` je `<table>` s `<thead>`, každá číslica má vlastný `<tr>` s tlačidlom `digit-*`, počtom (`fmt.int`), podielmi (`fmt.pct`) a rozdielom (`fmt.pp`), všetko s predvoleným zaokrúhlením. Riadok nápadnej číslice obsahuje text `flag.high` alebo `flag.low`, viditeľný alebo ako `aria-label` značky. Vybraná číslica má `aria-pressed="true"`.
+- `flags` patrí testu, na ktorý sa naposledy kliklo: `flags.item` a smer pri každej nápadnej číslici, inak `flags.none` alebo `flags.too_few`.
+- Podrobnosti: chí-kvadrát a kritická hodnota na 3 miesta, MAD na 5, p cez `BF.fmt.p`; hodnota, ktorá neexistuje (`null`), má prázdny `data-value` a pomlčku.
+- `rows-item` má `data-row` s číslom riadka a obsahuje ho aj v texte, spolu s pôvodnou hodnotou a ostatnými bunkami. `rows-prev` a `rows-next` sú na kraji neaktívne alebo skryté.
+- `compare-row-<n>` má rovnaké `n` ako `dataset-<n>` a obsahuje názov, n, MAD, MAD náhodou, pásmo, chí-kvadrát, p a `verdictShort.*` testu zvoleného v `compare-test`. `compare-chart` má pre každý vybraný súbor prvky s vlastným `data-slot` (robí to `BF.chart`) a názov v legende.
+- `export-png` ukladá graf testu, na ktorý sa naposledy kliklo; `export-csv` a `export-report` aktívny dataset; `compare-export-csv` porovnanie podľa `compare-test`.
+- `sample-<id>` je tlačidlo. Názov, pôvod a označenie `sample.generated` alebo `sample.real` sú v ňom alebo vo viditeľnom prvku, na ktorý ukazuje jeho `aria-describedby`.
+- `explain-rate` má hodnotu v percentách na krok. `explain-text` obsahuje `explain.live` (500 krokov), `explain.why` a `explain.whenNot`; po zmene posuvníka sa mení hneď.
+- `document.title` sa prekladá tiež.
+
+### Kotvy len pre jeden návrh
+Používa ich iba `model.spec.js` (AK-37).
+
+| Návrh | Kotvy a pravidlá |
+|---|---|
+| 1 Rukopis | žiadne navyše; po načítaní dát sú bez kliknutia viditeľné všetky tri testy pod sebou, `rows-panel` je vpravo od grafu, na mobile pod ním |
+| 2 Laboratórium | `digit-first2-<m>` má `data-linked="true"`, keď je vybraná jeho prvá číslica; šípky vľavo a vpravo na `digit-*` presúvajú fokus aj výber |
+| 3 Výprava | `step-1` až `step-6` (mapa; aktuálna má `aria-current="step"`), `step-prev`, `step-next`; `guess-bar-<d>` (`role="slider"`, šípka nahor pridáva), `guess-reveal`, `guess-skip`. Kým sa odhad neodkryje ani nepreskočí, `explain-chart` nevidno; `guess-skip` má `data-reveals="explain-*"` |
+| 4 Spis | `tab-summary`, `tab-traces`, `tab-records`, `tab-protocol` (`role="tab"`, `aria-selected`); `trace-<test>-<d>`, kartičky od najväčšej absolútnej odchýlky, klik otvorí `tab-records` |
+| 5 Porovnávač | `sort-n`, `sort-mad`, `sort-chi2` (druhý klik otočí poradie); `dataset-<n>` je v riadku tabuľky a obsahuje názov, `n` zostáva poradím pridania aj po triedení; súbor sa dá pustiť aj na `body`; `view-result` je bočný panel, vedľa ktorého tabuľka zostáva viditeľná |
 
 ## 8. Päť návrhov
 

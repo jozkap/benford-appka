@@ -109,12 +109,12 @@ Príkazy fungujú od U-1.
 
 ### Vlna D
 
-- [ ] **U-8 Grafy, vysvetlenie a exporty**
+- [x] **U-8 Grafy, vysvetlenie a exporty**
   - Súbory: `src/core/{chart,explain,exports}.js`, `tests/unit/{chart,explain,exports}.test.js`.
   - Správa na tlač je v `#bf-report`, mimo tlače skrytá. Obsah je spoločný, farby berie z CSS premenných návrhu.
   - AK-27 až AK-30, AK-33 (logika).
 
-- [ ] **U-9 Spoločná sada e2e testov**
+- [x] **U-9 Spoločná sada e2e testov**
   - Súbory: `tests/e2e/*.spec.js` okrem smoke, `tests/e2e/helpers.js`, `tests/fixtures/e2e/`.
   - Jeden súbor testov na oblasť, len cez kotvy zo SPEC, časť 7; žiadne podmienky podľa názvu návrhu okrem samostatného `model.spec.js`, ktorý overí AK-37.
   - Názov každého testu začína číslom AK. Offline sa vynúti cez `context.setOffline(true)` a zlyhaním pri akejkoľvek požiadavke mimo `file:`, `blob:`, `data:`.
