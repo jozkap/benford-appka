@@ -62,6 +62,13 @@ test('AK-5 pretiahnutie súboru do drop-zone', async ({ app }) => {
   await app.expectValue('count-used', 130);
 });
 
+test('AK-5 súbor pustený vedľa nenahradí stránku a nepríde sa o dáta', async ({ app, page }) => {
+  await app.open();
+  await app.add(ucty);
+  // Bez preventDefault by prehliadač otvoril súbor namiesto appky.
+  expect(await drop(page.locator('body'), [file('b.txt', '1\n2')])).toEqual({ over: true, drop: true });
+});
+
 test('AK-5 AK-11 XLSX: predvolený je prvý viditeľný hárok, hárok sa dá zmeniť', async ({ app }) => {
   await app.open();
   await app.import(zositXlsx);
@@ -251,7 +258,31 @@ test('AK-11 súbor uložený v LibreOffice', async ({ app }) => {
   await expect(app.get('import-preview')).toContainText('Suma');
   await app.confirm('libreoffice.xlsx');
   await app.openRows('digit-first-3');
+  await expect(app.get('rows-item').filter({ hasText: '36,3' }).first()).toBeVisible();
+  await app.lang('en');
   await expect(app.get('rows-item').filter({ hasText: '36.3' }).first()).toBeVisible();
+});
+
+test('AK-3 AK-11 číslo z XLSX sa ukáže podľa jazyka, text z CSV tak, ako je v súbore', async ({ app }) => {
+  await app.open();
+  await app.import(zositXlsx);
+  await expect(app.get('import-preview')).toContainText('1234,5');
+  await expect(app.get('import-preview')).toContainText('0,25');
+  await app.lang('en');
+  await expect(app.get('import-preview')).toContainText('1234.5');
+  await expect(app.get('import-preview')).toContainText('0.25');
+  await app.lang('sk');
+  await app.confirm('zošit.xlsx');
+  await app.openRows('digit-first-1');
+  await expect(app.get('rows-item')).toContainText('1234,5');
+  await expect(app.get('rows-item')).toContainText('0,25');
+
+  await app.import(file('bodka.csv', 'suma;iné\n1234.5;0.25\n27.5;0.75'));
+  await expect(app.get('import-preview')).toContainText('1234.5');
+  await app.confirm('bodka.csv');
+  await app.openRows('digit-first-1');
+  await expect(app.get('rows-item')).toContainText('1234.5');
+  await expect(app.get('rows-item')).toContainText('0.25');
 });
 
 const BROKEN = [

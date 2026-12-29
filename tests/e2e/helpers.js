@@ -166,10 +166,12 @@ class App {
     }).toBe('sedí');
   }
 
-  // Klik na číslicu musí riadky ukázať sám, bez ďalšieho kroku.
+  // Klik na číslicu musí riadky ukázať sám, bez ďalšieho kroku. Panel smie byť otvorený skôr, než sa riadky
+  // načítajú; dovtedy rows-total nemá data-value.
   async openRows(anchor) {
     await (await this.show(anchor)).click();
     await expect(this.get('rows-panel')).toBeVisible();
+    await expect(this.get('rows-total')).toHaveAttribute('data-value', /^\d+$/);
   }
 
   // Riadky aktuálnej stránky: [{row, text}]

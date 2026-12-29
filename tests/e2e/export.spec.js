@@ -193,10 +193,12 @@ test('AK-29 AK-34 správa na tlač: obsah, nič navyše a nerozrezané časti', 
   expect((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length).toBeGreaterThanOrEqual(2);
 });
 
-test('AK-29 správa sa zmestí na šírku A4 a graf na jednu stranu', async ({ app, page }) => {
+// Písmo mení návrh. S písmom s pevnou šírkou sú slová najdlhšie, preto sa skúša vždy aj ono.
+for (const font of ['návrhu', 'monospace']) test(`AK-29 správa sa zmestí na šírku A4 a graf na jednu stranu, písmo ${font}`, async ({ app, page }) => {
   await page.addInitScript(() => { globalThis.print = () => { globalThis.bfPrinted = true; }; });
   await app.open();
   await app.add(dataset('faktury'));
+  if (font !== 'návrhu') await page.addStyleTag({ content: `:root, body { --bf-chart-font: ${font} !important; }` });
   await (await app.show('export-report')).click();
   await expect.poll(() => page.evaluate(() => globalThis.bfPrinted)).toBe(true);
   // A4 bez okrajov 15 mm je 180 × 267 mm, pri 96 dpi 680 × 1009 px. Širší obsah by prehliadač zmenšil alebo odrezal.

@@ -31,4 +31,7 @@ test('zdroje návrhov neobsahujú zakázané zápisy', () => {
   const files = fs.readdirSync(dir, { recursive: true }).filter((f) => /\.(?:js|html)$/.test(f));
   assert.ok(files.length >= 15, `nájdených len ${files.length} súborov`);
   assert.deepEqual(files.flatMap((f) => violations(fs.readFileSync(path.join(dir, f), 'utf8'), f)), []);
+  const own = path.join(ROOT, 'tests/kontrolna');
+  assert.deepEqual(fs.readdirSync(own).filter((f) => /\.(?:js|html)$/.test(f))
+    .flatMap((f) => violations(fs.readFileSync(path.join(own, f), 'utf8'), f)), []);
 });

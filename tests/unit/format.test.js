@@ -87,6 +87,11 @@ test('chýbajúca hodnota je pomlčka, nikdy NaN', () => {
   }
 });
 
+test('cell zapíše číslo podľa jazyka a text nechá tak', () => {
+  inLang('sk', () => [[fmt.cell(36.3), '36,3'], [fmt.cell(1234567.89012), '1234567,89012'], [fmt.cell(0), '0'], [fmt.cell('36.3'), '36.3'], [fmt.cell(''), '']]);
+  inLang('en', () => [[fmt.cell(36.3), '36.3'], [fmt.cell('36,3'), '36,3']]);
+});
+
 test('raw drží plnú presnosť a prečíta ho Excel', () => {
   inLang('sk', () => [[fmt.raw(-1234.056789), '-1234,056789'], [fmt.raw(3.13e-73), '3,13e-73']]);
   inLang('en', () => [[fmt.raw(-1234.056789), '-1234.056789']]);

@@ -1,4 +1,4 @@
 {
   "worker": ["ns", "numbers", "stats", "table", "xlsx", "analyze", "engine", "worker"],
-  "ui": ["i18n", "format", "dom", "samples", "chart", "explain", "exports", "session"]
+  "ui": ["i18n", "format", "dom", "samples", "chart", "explain", "exports", "session", "view", "bind"]
 }

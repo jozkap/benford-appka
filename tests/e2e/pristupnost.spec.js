@@ -77,6 +77,46 @@ test('AK-34 celá cesta od vloženia čísel po riadky sa dá prejsť klávesnic
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
+test('AK-34 fokus z klávesnice sa po akcii nestratí', async ({ app, page }) => {
+  await app.open();
+  const press = async (name, area) => {
+    await reach(app, name, area);
+    await tabTo(app, name);
+    await page.keyboard.press('Enter');
+  };
+  // Prvok s fokusom, ktorý po akcii zmizne, by používateľa vrátil na začiatok stránky.
+  const kept = (after) => expect.poll(() => active(page), `fokus po: ${after}`).not.toBeNull();
+  await app.import(ucty);
+  await press('import-confirm', 'data');
+  await app.done('ucty.csv');
+  await kept('potvrdenie importu');
+
+  await press('digit-first-1', 'result');
+  await expect(app.get('rows-total')).toHaveAttribute('data-value', /^\d+$/);
+  await kept('výber číslice');
+  await press('rows-next', 'result');
+  await expect(app.get('rows-item').first()).not.toHaveAttribute('data-row', '2');
+  await kept('ďalšie riadky');
+  await press('rows-close', 'result');
+  await expect(app.get('rows-panel').filter({ visible: true })).toHaveCount(0);
+  await kept('zavretie riadkov');
+
+  await app.upload(fixture('xlsx/hlavicka.xls'));
+  await expect(app.get('notice')).toBeVisible();
+  await tabTo(app, 'notice-dismiss');
+  await page.keyboard.press('Enter');
+  await expect(app.get('notice').filter({ visible: true })).toHaveCount(0);
+  await kept('zavretie oznamu');
+
+  await app.import(file('b.txt', '1\n2'));
+  await press('import-cancel', 'data');
+  await expect(app.get('import-panel').filter({ visible: true })).toHaveCount(0);
+  await kept('zrušenie importu');
+  await press('dataset-remove', 'data');
+  await expect(app.get('dataset-1')).toHaveCount(0);
+  await kept('odstránenie súboru');
+});
+
 test('AK-34 výber súboru sa otvorí klávesnicou', async ({ app, page }) => {
   page.on('filechooser', () => {});     // zachytávanie dialógu sa zapína s oneskorením, preto už tu
   await app.open();

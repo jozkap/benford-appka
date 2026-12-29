@@ -82,5 +82,8 @@
     return isSk() ? String(x).replace('.', ',') : String(x);
   }
 
-  BF.fmt = { num, int, pct, pp, p, pText, date, raw };
+  // Bunka z dát: číslo z XLSX podľa jazyka v plnej presnosti, text presne tak, ako je v súbore.
+  const cell = (value) => (typeof value === 'number' ? raw(value) : value);
+
+  BF.fmt = { num, int, pct, pp, p, pText, date, raw, cell };
 })();

@@ -43,7 +43,7 @@ test('AK-11 AK-23 AK-31 ukážka, XLSX a riadky cez Worker', async ({ page }) =>
     };
   }, xlsx);
   expect(got).toEqual({
-    workers: 1, samples: [got.samples[1], got.samples[1]], label: 'Suma', rows: [got.rows[1], got.rows[1], '36.3'],
+    workers: 1, samples: [got.samples[1], got.samples[1]], label: 'Suma', rows: [got.rows[1], got.rows[1], 36.3],
     notices: [['xlsx_corrupt', { name: 'zly.xlsx' }]],
   });
   expect(page.problems).toEqual([]);

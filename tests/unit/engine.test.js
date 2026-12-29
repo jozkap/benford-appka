@@ -173,7 +173,7 @@ test('XLSX: hárky, typy buniek, vzorce bez hodnoty', async () => {
   assert.equal(s.delimiter, null);
   assert.deepEqual(s.sheets.map((x) => x.hidden), [false, true, true]);
   assert.deepEqual(s.columns.map((c) => c.letter), ['A', 'B', 'C', 'D', 'F']);   // prázdny E chýba
-  assert.deepEqual(s.preview[1].cells, ['Ľubo & Žofia', '1234.5', '0.125', '', '']);
+  assert.deepEqual(s.preview[1].cells, ['Ľubo & Žofia', 1234.5, 0.125, '', '']);
   s = await engine.select('s1', { column: 1 });
   assert.deepEqual(s.warnings.map((w) => w.code), ['formulas_without_values']);
   assert.deepEqual(s.counts, { total: 5, used: 1, excluded: 4 });
@@ -188,6 +188,18 @@ test('XLSX: hárky, typy buniek, vzorce bez hodnoty', async () => {
   assert.deepEqual([s.columns, s.selection.column, s.counts.total, s.error.code], [[], null, 0, 'no_numbers']);
   // Dataset z prvého hárka číta svoje riadky ďalej.
   assert.equal(engine.rows('d1', { testId: 'first', digit: 1 }).items[0].cells[0], 'Ľubo & Žofia');
+});
+
+test('číselná bunka XLSX ide von ako číslo, text a CSV presne ako v súbore', async () => {
+  const engine = BF.createEngine();
+  await engine.open(file('xlsx/libreoffice.xlsx'));
+  await engine.select('s1', { column: 1 });
+  engine.commit('s1', 'd1');
+  assert.equal(engine.rows('d1', { testId: 'first', digit: 3 }).items[0].raw, 36.3);
+  await engine.open({ id: 's2', kind: 'paste', name: 'x', text: 'a\tb\n36.30\t1\n3.5\t2' });
+  assert.deepEqual((await engine.select('s2', { column: 0 })).preview[1].cells, ['36.30', '1']);
+  engine.commit('s2', 'd2');
+  assert.deepEqual(engine.rows('d2', { testId: 'first', digit: 3 }).items.map((r) => r.raw), ['36.30', '3.5']);
 });
 
 test('predvybraný je prvý viditeľný hárok', async () => {

@@ -21,6 +21,8 @@
   const EMPTY = Object.freeze({ t: '', v: '' });
 
   const clip = (text) => (text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT)}…` : text);
+  // Bunka na zobrazenie: číslo z XLSX ako Number, aby ho BF.fmt.cell zapísalo podľa jazyka, ostatné ako text.
+  const shown = (cell) => (cell.t === 'n' ? Number(cell.v) : clip(cell.v));
   const isFilled = (cell) => cell !== undefined && cell.t !== '' && cell.v.trim() !== '';
 
   // 0 -> A, 26 -> AA
@@ -177,7 +179,7 @@
         ? read.sign * Number(`${read.sig[0]}.${read.sig.slice(1) || 0}e${read.exp10}`) : null;
       out.push({
         row: r + 1,
-        cells: columns.map(({ index }) => clip((rows[r][index] || EMPTY).v)),
+        cells: columns.map(({ index }) => shown(rows[r][index] || EMPTY)),
         value: Number.isFinite(value) ? value : null,
         reason: read && !read.ok ? read.reason : null,
       });
@@ -289,8 +291,8 @@
           offset: from,
           items: found.slice(from, from + PAGE).map((r) => ({
             row: r + 1,
-            raw: clip(rows[r][column].v),
-            cells: others.map((c) => clip((rows[r][c] || EMPTY).v)),
+            raw: shown(rows[r][column]),
+            cells: others.map((c) => shown(rows[r][c] || EMPTY)),
           })),
         };
       },

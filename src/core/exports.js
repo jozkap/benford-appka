@@ -245,16 +245,15 @@
   #bf-report .r-facts th { width: 32%; font-weight: 400; color: var(--r-muted); }
   #bf-report .r-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
   #bf-report .r-stats th { width: 58%; }
-  #bf-report .r-pairs { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 4mm; break-inside: avoid; }
+  #bf-report .r-pairs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 3mm; break-inside: avoid; }
   #bf-report .r-pairs table { font-size: 7.5pt; line-height: 1.1; }
-  #bf-report .r-pairs th, #bf-report .r-pairs td { padding: 0.3mm 0.6mm; overflow-wrap: normal; }
-  #bf-report .r-pairs th { font-size: 6pt; }
+  #bf-report .r-pairs th, #bf-report .r-pairs td { padding: 0.3mm 0.4mm; overflow-wrap: normal; }
+  #bf-report .r-pairs th { font-size: 6pt; white-space: normal; }
   #bf-report .r-pairs td { white-space: nowrap; }
   #bf-report .r-keep { margin-top: 8mm; }
 }`;
 
   const ARROW = { high: '▲', low: '▼' };
-  const cut = (text) => ([...text].length > 60 ? `${[...text].slice(0, 59).join('')}…` : text);
 
   const facts = (rows, className = 'r-facts') => BF.el('table', { class: className }, BF.el('tbody', {},
     rows.map(([name, value]) => BF.el('tr', {}, BF.el('th', { scope: 'row' }, name), BF.el('td', {}, value)))));
@@ -270,10 +269,11 @@
     const { fmt } = BF;
     const num = (text) => ({ text, num: true });
     const mark = (d) => `${d.digit}${d.flag ? `\u00a0${ARROW[d.flag]}` : ''}`;
-    // Tri tabuľky vedľa seba nemajú miesto na jednotky v bunkách, preto sú v hlavičke.
+    // Tri tabuľky vedľa seba nemajú miesto na jednotky v bunkách, preto sú v hlavičke. Tá sa musí
+    // smieť zalomiť (r-pairs th), inak tabuľky presiahnu okraj strany.
     if (compact) {
       const share = (x) => (x === null ? '–' : fmt.num(100 * x, 1));
-      return grid([{ text: BF.t('table.pair') }, num(BF.t('table.count')), num(percent('table.observed')), num(percent('table.expected')), num(pointsHeader())],
+      return grid([{ text: BF.t('table.pair') }, num(BF.t('table.count')), num(percent('table.observed')), num(percent('table.expected')), num(pointsHeader().replace('p. b.', 'p.\u00a0b.'))],
         digits.map((d) => [mark(d), fmt.int(d.count), share(d.observed), share(d.expected), fmt.pp(d.diff).replace(/\u00a0.*$/, '')]));
     }
     return grid([{ text: BF.t('table.digit') }, ...['count', 'observed', 'expected', 'diff'].map((key) => num(BF.t(`table.${key}`)))],
@@ -296,7 +296,8 @@
     const test = dataset.tests[id];
     const { chi2, mad } = test;
     const unreliable = chi2.reliable ? '' : ` (${BF.t('details.unreliable')})`;
-    const { svg } = BF.chart.build({ kind: 'digits', dataset, testId: id }, { theme, width: PAGE_WIDTH, height: 250 });
+    const { svg } = BF.chart.build({ kind: 'digits', dataset, testId: id }, { theme, width: PAGE_WIDTH,
+      height: id === 'first2' ? 190 : 250 });      // nižší graf necháva tabuľke dvojíc miesto na tej istej strane
     const thirds = [0, 30, 60].map((from) => test.digits.slice(from, from + 30));
     return BF.el('section', { class: 'r-keep' },
       BF.el('h2', {}, BF.t(`test.${id}`)),
@@ -342,28 +343,23 @@
         ? grid([{ text: BF.t('excluded.reason') }, { text: BF.t('excluded.count'), num: true }, { text: BF.t('excluded.examples') }],
           dataset.excluded.map((e) => [BF.msg('reason', { code: e.reason }), fmt.int(e.count),
             e.examples.map((x) => (x.raw === '' ? `${BF.t('import.row').toLowerCase()} ${x.row}`
-              : BF.t('excluded.example', { row: String(x.row), value: cut(x.raw) }))).join('; ')]))
+              : BF.t('excluded.example', { row: String(x.row), value: BF.view.cut(x.raw) }))).join('; ')]))
         : BF.el('p', {}, BF.t('excluded.none')),
       TEST_IDS.map((id) => testSection(dataset, id, theme)));
   }
 
   function methodSection() {
-    const list = (keys) => BF.el('ul', {}, keys.map((key) => BF.el('li', {}, BF.t(key))));
+    const { method, meaning, formulas, symbols, limits } = BF.view.method();
+    const list = (texts) => BF.el('ul', {}, texts.map((text) => BF.el('li', {}, text)));
     return BF.el('section', { class: 'r-data' },
       BF.el('h2', {}, BF.t('method.title')),
-      list(['digits', 'skipped', 'chi2', 'mad', 'madSecond', 'flags', 'verdict', 'minimum'].map((k) => `method.${k}`)),
-      BF.el('p', {}, BF.t('details.pMeaning')),
-      BF.el('p', {}, BF.t('details.madMeaning')),
+      list(method),
+      meaning.map((text) => BF.el('p', {}, text)),
       BF.el('h3', {}, BF.t('formula.title')),
-      facts([...TEST_IDS.map((id) => [BF.t(`test.${id}`), BF.t(`formula.${id}`)]),
-        [BF.t('details.chi2'), BF.t('formula.chi2')],
-        [BF.t('details.df'), BF.t('formula.df')],
-        [BF.t('column.mad'), BF.t('formula.mad')],
-        [BF.t('details.madChance'), BF.t('formula.madChance')],
-        [BF.t('table.z'), BF.t('formula.z')]]),
-      BF.el('p', { class: 'r-muted' }, BF.t('formula.symbols')),
+      facts(formulas.map(({ label, text }) => [label, text])),
+      BF.el('p', { class: 'r-muted' }, symbols),
       BF.el('h3', {}, BF.t('limits.title')),
-      list(['limits.chance', 'limits.second', 'limits.bounds']));
+      list(limits));
   }
 
   let cleanup = null;

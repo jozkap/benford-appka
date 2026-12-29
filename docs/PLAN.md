@@ -13,6 +13,7 @@ Požiadavky: Node 22+. Na e2e globálny Playwright s Chromiom (v prostredí už 
 | Build všetkého | `npm run build` (`node tools/build.mjs`) |
 | Build jedného návrhu | `node tools/build.mjs --only=4-spis` |
 | Kontrola, že HTML zodpovedá zdrojom | `npm run check` (`node tools/build.mjs --check`) |
+| Kontrolná stránka | `node tools/build.mjs --kontrolna`, potom `npm run test:e2e -- --project="kontrolna*"` |
 | Unit testy | `npm test` (`node --test "tests/unit/**/*.test.js"`) |
 | E2E všetko | `npm run test:e2e` (`playwright test -c tests/e2e/playwright.config.js`) |
 | E2E jeden návrh | `npm run test:e2e -- --project="4-spis-*"` |
@@ -122,10 +123,16 @@ Príkazy fungujú od U-1.
 
 ### Vlna E
 
-- [ ] **U-10 Kontrolná stránka**
+- [x] **U-10 Kontrolná stránka**
   - Súbory: `tests/kontrolna/{index.html,style.css,app.js,i18n.js}`; build ju s `--kontrolna` zloží do `build/kontrolna.html` (ignorované gitom; `test-results/` Playwright pri štarte maže) (vstupný bod pripraví U-1), projekt `kontrolna` v Playwright configu pripraví tiež U-1.
   - Neštylizovaná stránka so všetkými kotvami. Overí API, session a e2e testy skôr, než ich použije päť ľudí naraz. Nie je súčasťou odovzdania a návrhy z nej nekopírujú rozloženie.
   - Hotovo, keď na nej prejdú všetky spoločné e2e testy okrem AK-36 a AK-37. Medzery v API sa opravia tu a zapíšu do SPEC.
+  - Doplnené oproti plánu:
+    - Nové súbory jadra `view.js` a `bind.js` (preto sa zmenil aj `files.json`): obsah a väzby, ktoré by inak každý návrh písal znova. API je v SPEC, časť 6, postup v [NAVRH-NAVOD.md](NAVRH-NAVOD.md).
+    - Projekty `kontrolna-mobil` a `kontrolna-linearna` (`?linearna`, všetko pod sebou naraz); všetky tri spustí `--project="kontrolna*"`.
+    - Bunky z XLSX sú v `preview` a `rows` typu `number` a vypisuje ich `BF.fmt.cell`; nová metóda `s.addNotice`; `BF.fill` zachová fokus.
+    - Nové e2e testy: fokus po akcii, súbor pustený mimo `drop-zone`, čísla z XLSX podľa jazyka, šírka správy aj s písmom s pevnou šírkou. `openRows` čaká na načítané riadky.
+    - `src/core` je týmto pre vlnu F uzavreté; platia pravidlá paralelnej práce vyššie.
 
 ### Vlna F: päť návrhov paralelne
 

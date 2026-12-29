@@ -445,6 +445,11 @@
         set({ lang: BF.getLang(), datasets, pending });
       },
 
+      // Chyba mimo relácie, napríklad nevydarený export; code je zo zoznamu „error“ v SPEC, časť 5.
+      async addNotice(code, params) {
+        notify(code, params);
+      },
+
       async dismissNotice(id) {
         set({ notices: state.notices.filter((n) => n.id !== id) });
       },

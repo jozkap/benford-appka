@@ -3,7 +3,7 @@
 //
 //   BF.el('button', { type: 'button', class: 'x', disabled: false, onclick: fn }, 'Text', [uzol, null])
 //   BF.el('svg:rect', { x: 1, width: 5 })        // prvok SVG
-//   BF.fill(uzol, 'nový obsah')                  // nahradí obsah
+//   BF.fill(uzol, 'nový obsah')                  // nahradí obsah; fokus vráti prvku s tou istou kotvou
 (function () {
   'use strict';
   const BF = globalThis.BF;
@@ -65,9 +65,23 @@
     return node;
   };
 
+  // Kotvy od prvku po node, napr. „dataset-remove dataset-2“; null, ak prvok sám kotvu nemá.
+  function anchorPath(from, node) {
+    const names = [];
+    for (let n = from; n && n !== node; n = n.parentElement) if (n.dataset.testid) names.push(n.dataset.testid);
+    return from.dataset.testid ? names.join(' ') : null;
+  }
+
+  // Prekreslenie zoznamu či tabuľky nesmie používateľovi klávesnice zobrať miesto v stránke.
   BF.fill = function fill(node, ...children) {
+    const active = document.activeElement;
+    const path = active && active !== node && node.contains(active) ? anchorPath(active, node) : null;
     while (node.firstChild) node.removeChild(node.firstChild);
     append(node, children);
+    if (path) {
+      const same = [...node.querySelectorAll('[data-testid]')].find((n) => anchorPath(n, node) === path);
+      if (same) same.focus({ preventScroll: true });
+    }
     return node;
   };
 })();

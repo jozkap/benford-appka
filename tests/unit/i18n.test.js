@@ -227,7 +227,7 @@ test('texty každého návrhu sú úplné a použité kľúče existujú', () =>
   const core = new Set(BF.i18n.keys('sk'));
   const ids = fs.readdirSync(NAVRHY).filter((d) => fs.existsSync(path.join(NAVRHY, d, 'i18n.js')));
   assert.equal(ids.length, 5);
-  for (const id of ids) {
+  for (const id of [...ids, '../../tests/kontrolna']) {
     const read = (f) => fs.readFileSync(path.join(NAVRHY, id, f), 'utf8');
     const own = new Set();
     const context = vm.createContext({ BF: { addMessages(m) { BF.addMessages(m); Object.keys(m.sk).forEach((k) => own.add(k)); } } });

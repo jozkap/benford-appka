@@ -5,6 +5,7 @@
 //   BF.chart.theme(element, overrides)       téma prečítaná z CSS premenných prvku
 //   BF.chart.onBackground(theme, color)      tá istá téma s farbami čitateľnými na inom pozadí
 //   BF.chart.seriesSlots(datasets)           index farby a značky každého súboru v porovnaní
+//   BF.chart.selection({selectedDigit, testId}, digit, linked)   'exact', 'linked' alebo null; pre BF.view
 //
 // Kreslenie má dva kroky: scene() z dát spočíta strom {tag, attrs, children} bez DOM (testy bežia v Node),
 // render() z neho vytvorí prvky cez BF.el, takže názvy súborov sú vždy len text.
@@ -738,5 +739,5 @@
   }
 
   // scene, contrast a cssName sú pre testy.
-  BF.chart = { mount, build, theme, onBackground, seriesSlots, dataTitle, scene, contrast, cssName };
+  BF.chart = { mount, build, theme, onBackground, seriesSlots, selection, dataTitle, scene, contrast, cssName };
 })();
