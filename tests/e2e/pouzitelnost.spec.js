@@ -161,3 +161,32 @@ test('AK-29 Ctrl+P vytlačí správu, pri návrhu s vlastnou tlačou jeho strán
   await expect(report).toContainText('prva.csv');
   await expect(report).not.toContainText('druha.csv');
 });
+
+// Slová, ktoré sa zlomili uprostred. Adresy a zdroje sa lámať smú, preto sa berú len slová z písmen medzi medzerami.
+const brokenWords = (page) => page.evaluate(() => {
+  const broken = new Set();
+  const walker = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const { width, height } = node.parentElement.getBoundingClientRect();
+    if (width <= 2 || height <= 2 || !node.parentElement.checkVisibility() || node.parentElement.closest('option')) continue;
+    for (const { index, 0: word } of node.data.matchAll(/(?<!\S)\p{L}{4,}(?=[\s.,:]|$)/gu)) {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + word.length);
+      if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) broken.add(word);
+    }
+  }
+  return [...broken];
+});
+
+test('AK-35 slová sa nelámu uprostred: výsledok po anglicky pri 320 px, dáta pri 768 px', async ({ app, page }) => {
+  await app.open();
+  await page.setViewportSize({ width: 768, height: 900 });
+  await app.show('drop-zone');
+  expect.soft(await brokenWords(page), 'dáta pri 768 px').toEqual([]);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await app.get('lang-en').click();
+  await (await app.show('sample-platby')).click();
+  await app.show('verdict');
+  expect.soft(await brokenWords(page), 'výsledok pri 320 px').toEqual([]);
+});

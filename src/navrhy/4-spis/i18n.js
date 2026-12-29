@@ -52,7 +52,7 @@
       'ui.tabSummary': 'Summary',
       'ui.tabTraces': 'Leads',
       'ui.tabRecords': 'Records',
-      'ui.tabProtocol': 'Calculation record',
+      'ui.tabProtocol': 'Tests',
       'ui.topTitle': 'Where to look first',
       'ui.topHint': 'First digits with the largest difference. Select one to open its rows.',
       'ui.topTitleCalm': 'Largest differences',

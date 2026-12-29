@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/4-spis/ a src/core/. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-SxprZ9JCvDoi67rlnVCSQMRpsJawMTZldoEkPpfnqg8=' 'sha256-fNJ/S3Knrf2vTZ+s8CWcX+GEXBLvVCF0Cjx+WR2Biz0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-SxprZ9JCvDoi67rlnVCSQMRpsJawMTZldoEkPpfnqg8=' 'sha256-FQqJMH7d6kTIHY/TVAZ+wZYyOA/Wzxhp4NYgNPxUyqU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="ui.title">Spis – Benfordov zákon</title>
 <!-- Vložené písma: Oswald, Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont);
@@ -394,7 +394,7 @@ button.folder-tab::after { content: ""; position: absolute; inset: 0; }
 .import [data-selected] { background: #E6E2C8; }
 [data-testid="import-preview"] > p { margin-bottom: 8px; color: var(--muted); font-size: .9375rem; }
 /* Ukážka má slúžiť na rozpoznanie stĺpca, preto je každý riadok na jeden riadok. */
-.import .frame td { max-width: 236px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import .frame td { max-width: 184px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .import-state { display: grid; gap: 12px; margin: 18px 0; }
 .import-state > p { font-weight: 700; }
 
@@ -6020,7 +6020,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
       'ui.tabSummary': 'Summary',
       'ui.tabTraces': 'Leads',
       'ui.tabRecords': 'Records',
-      'ui.tabProtocol': 'Calculation record',
+      'ui.tabProtocol': 'Tests',
       'ui.topTitle': 'Where to look first',
       'ui.topHint': 'First digits with the largest difference. Select one to open its rows.',
       'ui.topTitleCalm': 'Largest differences',

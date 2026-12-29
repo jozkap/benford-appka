@@ -228,8 +228,7 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; flex: none;
 .import h3 { margin-top: 0; }
 [data-testid="import-preview"] [data-selected] { background: #dfe9f3; }
 /* Jeden riadok dát je jeden riadok ukážky, inak by dlhý text odtlačil zvyšok stránky. */
-[data-testid="import-preview"] :is(th, td) { max-width: 10rem; padding-left: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-[data-testid="import-preview"] tr > [data-selected] { max-width: 18rem; }
+[data-testid="import-preview"] :is(th, td) { max-width: 8.5rem; padding-left: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-testid="import-preview"] tr > :is(:first-child, :last-child) { max-width: none; }
 /* Počet nezobrazených stĺpcov stojí na mieste, aj keď sa široká tabuľka posúva. */
 [data-testid="import-preview"] { width: max-content; min-width: 100%; }
@@ -478,6 +477,9 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
 }
 
 /* Tlač samotného článku cez Ctrl+P; správu má vlastnú jadro. */
+@media (max-width: 22rem) {
+  .contents button { font-size: 0.875rem; }
+}
 @media print {
   .rail, .notices, .add, .exports, .row-actions, .aside, .rows-actions, [data-part="png-note"], [data-part="input"], .import,
   [data-testid="details-toggle"], .compare-setup { display: none; }

@@ -188,7 +188,7 @@ button.folder-tab::after { content: ""; position: absolute; inset: 0; }
 .import [data-selected] { background: #E6E2C8; }
 [data-testid="import-preview"] > p { margin-bottom: 8px; color: var(--muted); font-size: .9375rem; }
 /* Ukážka má slúžiť na rozpoznanie stĺpca, preto je každý riadok na jeden riadok. */
-.import .frame td { max-width: 236px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import .frame td { max-width: 184px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .import-state { display: grid; gap: 12px; margin: 18px 0; }
 .import-state > p { font-weight: 700; }
 

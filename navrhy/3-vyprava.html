@@ -415,6 +415,7 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
 .import-count { font: 700 21px/1.2 var(--head); }
 .import td[data-selected], .import th[data-selected] { background: #E3EDFC; color: var(--ink); }
 .import td:last-child { font-weight: 700; }
+.import td { max-width: 156px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .warn:empty, .error:empty { display: none; }
 .warn > *, .error > * { padding-left: 30px; position: relative; margin-top: 8px; }
 .warn > *::before, .error > *::before {
@@ -536,7 +537,8 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
   .brand h1 { font-size: 19px; }
   .brand p { display: none; }
   .map { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; padding: 7px 4px max(3px, env(safe-area-inset-bottom)); background: var(--paper); border-top: 2px solid var(--ink); }
-  .map button { font-size: 11.5px; line-height: 1.1; min-height: 60px; padding: 0 1px; overflow-wrap: normal; }
+  .map button { font-size: 11.5px; line-height: 1.1; min-height: 60px; padding: 0 4px; overflow-wrap: normal; }
+  .map li { flex: 1 1 min-content; min-width: min-content; }
   .map li:nth-child(even) { transform: none; }
   .dot { width: 28px; height: 28px; font-size: 16px; line-height: 26px; }
   .map [aria-current] .dot { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
@@ -565,6 +567,7 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
   .answer-main { font-size: 23px; }
   .why-more { columns: 1; }
   .drop { padding: 20px 12px; }
+  .import td { max-width: 120px; }
   .samples ul { grid-template-columns: 1fr; }
   .result-head { display: grid; }
   .tests { align-self: stretch; }

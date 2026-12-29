@@ -116,7 +116,7 @@
     const empty = !state.datasets.length;
     document.body.toggleAttribute('data-empty', empty);
     part('input').hidden = state.pending.length > 0;
-    part('lead-text').hidden = !empty;
+    part('lead-text').hidden = !empty || state.pending.length > 0;
     part('openers').hidden = empty;
     part('scope').hidden = state.datasets.length < 2;
     for (const [key, reveals] of [['paste', 'paste-*'], ['samples', 'sample-*']]) {

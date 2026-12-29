@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/5-porovnavac/ a src/core/. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-SxprZ9JCvDoi67rlnVCSQMRpsJawMTZldoEkPpfnqg8=' 'sha256-lShygK4Ouic1KeEuobqf+96ocWF7qIyZlY0UVNDRN1Y='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-SxprZ9JCvDoi67rlnVCSQMRpsJawMTZldoEkPpfnqg8=' 'sha256-AP+9jGd/uiWxjPsnkwkCVJrMDplQaGa/ZbwOeskeTcs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="ui.title">Porovnávač – Benfordov zákon</title>
 <style>
@@ -169,6 +169,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .frame [data-selected] { background: var(--tint); }
 .frame thead [data-selected] { color: var(--act); font-weight: 700; }
 .import .frame { align-self: start; }
+.import .frame td { max-width: 208px; }
 [data-testid="import-preview"] > p { padding: 8px 12px 0; color: var(--muted); font-size: 13px; }
 [data-testid="import-preview"] td:last-child, [data-testid="import-preview"] th:last-child { text-align: right; border-left: 1px solid var(--line); }
 
@@ -347,6 +348,13 @@ dt { color: var(--muted); font-size: 13px; line-height: 18px; }
   .rows { scroll-margin-top: 72px; }
 }
 
+/* Bez dát: ukážky pod vstupom, vedľa neho by na ich popis nezostalo miesto */
+@media (max-width: 1023px) {
+  [data-empty] .input { grid-template: "drop paste" "samples samples" / minmax(0, 1fr) minmax(0, 1fr); }
+  [data-empty] .paste { grid-area: paste; }
+  [data-empty] .samples { grid-area: samples; }
+}
+
 /* Mobil: riadky sú karty, hlavička tabuľky je lišta triedenia */
 @media (max-width: 719px) {
   :root { --stick: 49px; }
@@ -373,6 +381,10 @@ dt { color: var(--muted); font-size: 13px; line-height: 18px; }
   .samples li { display: block; }
   .samples li > button { min-height: 44px; }
   .import { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
+  .import .frame td { max-width: 140px; }
+  /* Dve krátke voľby vedľa seba, aby bolo Vyhodnotiť vidno bez posunu. */
+  .import-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .import-form > :not(.field), .import-form > .field:not(:has(#im-format, #im-delimiter)), .import-form > .field:has(+ [hidden]) { grid-column: 1 / -1; }
   .check { min-height: 44px; }
   .import .actions .button { flex: 1 1 auto; }
   .compare-chart { padding: 12px 8px; }
@@ -5887,7 +5899,7 @@ dt { color: var(--muted); font-size: 13px; line-height: 18px; }
     const empty = !state.datasets.length;
     document.body.toggleAttribute('data-empty', empty);
     part('input').hidden = state.pending.length > 0;
-    part('lead-text').hidden = !empty;
+    part('lead-text').hidden = !empty || state.pending.length > 0;
     part('openers').hidden = empty;
     part('scope').hidden = state.datasets.length < 2;
     for (const [key, reveals] of [['paste', 'paste-*'], ['samples', 'sample-*']]) {

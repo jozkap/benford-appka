@@ -1,16 +1,168 @@
-# benford-appka
+# Benfordov zákon: appka na kontrolu číslic
 
-Webová appka na analýzu dát podľa Benfordovho zákona. Zatiaľ je tu pripravený tím agentov pre Claude Code, kód appky ešte nie.
+V mnohých skupinách čísel začína jednotkou asi 30 % hodnôt, ale deviatkou menej než 5 %. Hovorí o tom Benfordov zákon. Táto appka prečíta tvoj súbor s číslami, spočíta v ňom číslice a ukáže, či sa zákonu podobajú. Vznikla ako praktická časť práce SOČ.
 
-## Agenti
+Je v piatich návrhoch. Všetky počítajú rovnako, líšia sa vzhľadom a ovládaním. Texty sa dajú prepnúť do angličtiny.
 
-| Agent | Úloha |
+## Ako ju spustiť
+
+Nič sa neinštaluje a netreba ani internet.
+
+1. Hore na stránke repozitára na GitHube klikni na **Code** a potom **Download ZIP**. Repozitár je súkromný, preto musíš byť prihlásený a mať k nemu prístup.
+2. ZIP rozbaľ. Nestačí ho iba otvoriť, odkazy medzi stránkami by nefungovali.
+3. V rozbalenom priečinku dvakrát klikni na `index.html`. Otvorí sa v prehliadači a vyberieš si návrh.
+
+Môžeš otvoriť aj priamo niektorý súbor z priečinka `navrhy/`. **Každý návrh je jeden samostatný súbor**, takže ho môžeš poslať aj sám, napríklad porote. Má menej než 1 MB.
+
+Najrýchlejšie appku spoznáš cez ukážkové dáta: stačí na niektoré kliknúť a výsledok sa hneď zobrazí.
+
+## Päť návrhov
+
+| Návrh | Ako funguje | Pre koho |
+|---|---|---|
+| **1 Rukopis**<br>`navrhy/1-rukopis.html` | Vedecký článok, ktorý sa napíše z tvojich dát: záver, metódy, výsledky, diskusia. | pre autora, ktorý výsledky vkladá do práce, a pre porotu |
+| **2 Laboratórium**<br>`navrhy/2-laboratorium.html` | Panel, na ktorom je všetko naraz. Vybraná číslica sa zvýrazní všade. | pre toho, kto s dátami pracuje opakovane |
+| **3 Výprava**<br>`navrhy/3-vyprava.html` | Sprievodca so šiestimi zastávkami. Najprv nakreslíš vlastný odhad, potom odkryješ zákon. | pre toho, kto o zákone počuje prvý raz, a na živú ukážku |
+| **4 Spis**<br>`navrhy/4-spis.html` | Číslice sú zoradené od najväčšej odchýlky a každá otvorí svoje riadky z dát. | pre toho, kto chce vidieť konkrétne záznamy, napríklad vo faktúrach |
+| **5 Porovnávač**<br>`navrhy/5-porovnavac.html` | Tabuľka, v ktorej je každý súbor jeden riadok. | pre toho, kto má veľa súborov |
+
+| | |
 |---|---|
-| `architekt` | špecifikácia, technológie, plán úloh |
-| `matematik` | vzorce a referenčné hodnoty, nezávislý prepočet výsledkov |
-| `vyvojar` | implementácia, unit testy, opravy |
-| `tester` | end-to-end testy v prehliadači |
-| `reviewer` | správnosť, bezpečnosť, prístupnosť |
-| `release` | čistá inštalácia, produkčný build, dokumentácia |
+| ![Rukopis: článok s grafom prvých číslic a riadkami na okraji](docs/obrazky/1-rukopis.webp) | ![Laboratórium: tmavý panel s grafom, tabuľkou a maticou číslic](docs/obrazky/2-laboratorium.webp) |
+| ![Výprava: zastávka Čo vyšlo so záverom a grafom](docs/obrazky/3-vyprava.webp) | ![Spis: kartičky číslic zoradené podľa odchýlky](docs/obrazky/4-spis.webp) |
+| ![Porovnávač: graf a tabuľka viacerých súborov](docs/obrazky/5-porovnavac.webp) | |
 
-Celý postup spustí v Claude Code príkaz `/postav-appku` so zadaním.
+## Ako nahrať vlastný súbor
+
+1. V časti s dátami vyber súbor alebo ho pretiahni do vyznačeného poľa. Funguje Excel (`.xlsx`, `.xlsm`), `.csv` a `.txt` do 50 MB. Čísla môžeš aj skopírovať z Excelu a vložiť. Starý `.xls` a súbory s heslom najprv ulož ako `.xlsx` bez hesla.
+2. Appka ukáže prvé riadky. **Skontroluj, či vybrala správny stĺpec** a či sedí voľba „Prvý riadok obsahuje názvy stĺpcov“.
+3. Klikni na **Vyhodnotiť**.
+
+Súčtový riadok (napríklad „Spolu“) pred nahraním zmaž, inak sa započíta ako ďalšie číslo.
+
+Kliknutím na číslicu uvidíš riadky, z ktorých pochádza. Výsledok sa dá uložiť ako obrázok PNG, tabuľka CSV alebo cez tlač ako PDF. Viac súborov sa dá porovnať.
+
+## Čo znamená výsledok
+
+Hlavný záver vychádza z prvých číslic. Druhá číslica a prvé dve číslice ho dopĺňajú.
+
+| Záver | Čo to znamená |
+|---|---|
+| v súlade so zákonom | Rozdiely sú malé a dajú sa vysvetliť náhodou. |
+| mierna odchýlka | Rozdiel je malý, ale náhodou sa dá vysvetliť len ťažko. |
+| nejednoznačný výsledok | Rozdiely vyzerajú väčšie, ale pri tomto počte čísel môžu byť náhodné. |
+| výrazná odchýlka | Rozdiel je veľký a náhodou sa dá vysvetliť len ťažko. Oplatí sa pozrieť, prečo. |
+| málo čísel | Na spoľahlivý záver treba aspoň 110 čísel. |
+
+**Odchýlka nie je dôkaz podvodu a zhoda nie je dôkaz pravosti údajov.** Častým dôvodom odchýlky je, že sa zákon na dané dáta vôbec nehodí.
+
+V podrobnostiach sú dve hodnoty, z ktorých záver vzniká:
+
+- **MAD** hovorí, aká veľká je priemerná odchýlka.
+- **Chí-kvadrát a p-hodnota** hovoria, či by taká odchýlka bola pri náhodnom výbere nezvyčajná. Vyššia p-hodnota neznamená lepšie dáta.
+
+Vzorce, hranice a zdroje sú v [docs/MATH.md](docs/MATH.md).
+
+## Aké dáta sú vhodné
+
+| Zvyčajne vhodné | Zvyčajne nevhodné |
+|---|---|
+| čísla od malých po veľmi veľké, napríklad počty obyvateľov alebo sumy platieb | čísla podobnej veľkosti, napríklad výšky ľudí |
+| veličiny, ktoré vznikli rastom, násobením alebo spojením rôznych zdrojov | pridelené čísla: telefóny, PSČ, poradové čísla, letopočty |
+| aspoň 1000 čísel | čísla s umelou hranicou, napríklad iba faktúry nad 100 € |
+
+Od 110 do 999 čísel appka výsledok ukáže, ale upozorní, že náhoda má naň väčší vplyv. Na niektoré nevhodné dáta upozorní tiež. Je to len orientačná kontrola a umelú hranicu spoľahlivo nespozná.
+
+## Súkromie
+
+Súbory zostávajú v tvojom počítači. Appka nič neposiela na internet a stránka má pripojenie na sieť zakázané. Dáta sa neukladajú, **po zatvorení alebo obnovení stránky ich treba nahrať znova**. Prehliadač si pamätá len zvolený jazyk.
+
+## Ukážkové dáta
+
+Skutočná je iba prvá ukážka. Ostatné sú vypočítané alebo vymyslené počítačom a appka to pri nich uvádza.
+
+| Ukážka | Pôvod | Čo ukazuje |
+|---|---|---|
+| Obyvateľstvo krajín (2023) | **skutočné dáta**, 217 krajín a území | nejednoznačný výsledok, čísel je málo |
+| Mocniny čísla 2 | **vypočítané**, 2¹ až 2¹⁰⁰⁰ | takmer presná zhoda |
+| Simulované platby | **vymyslené**, 3000 súm | súlad so zákonom |
+| Simulované faktúry s hranicou 500 | **vymyslené**, 3000 súm a 150 zámerne pridaných tesne pod 500 | nápadné dvojice 47, 48 a 49 |
+| Náhodné čísla 1 až 9999 | **vymyslené**, 2000 čísel | výrazná odchýlka |
+| Simulované výšky ľudí v cm | **vymyslené**, 1000 výšok | nevhodné dáta |
+
+Zdroj skutočných dát: World Bank, World Development Indicators, počet obyvateľov (SP.POP.TOTL), cez balík DataHub `datasets/population`, licencia CC BY 4.0. Vybraný je rok 2023 a vynechané sú súhrnné skupiny, napríklad svet a regióny. Ak tieto dáta použiješ v práci, uveď zdroj, licenciu aj túto úpravu.
+
+Ukážky sú dočasné, neskôr ich nahradí vlastný Excel autora. Postup je v [docs/UKAZKY.md](docs/UKAZKY.md).
+
+## Obmedzenia
+
+**Čo ešte nikto nevyskúšal**
+
+- Appka je overená len v prehliadači Chromium. Vo Firefoxe a Safari overená nebola.
+- Úzka obrazovka je overená len ako zmenšené okno, nie na skutočnom telefóne.
+- Nebola vyskúšaná s čítačkou obrazovky ani so súborom uloženým skutočným Excelom. Súbory `.xlsx` sa skúšali z LibreOffice a z testovacích skriptov.
+
+**Na čo si dať pozor pri nahrávaní**
+
+- Riadok „Spolu“ sa započíta ako číslo.
+- Tabuľka bez názvov stĺpcov, ktorej prvý riadok obsahuje text a číslo od 1800 do 2100 (napríklad `Nitra; 1950`), sa môže prečítať tak, že prvý riadok sú názvy. Potom v ňom jedno číslo chýba. Opraví to vypnutie voľby „Prvý riadok obsahuje názvy stĺpcov“.
+
+**Čo treba overiť pred citovaním v práci**
+
+- Hranice MAD sa pripisujú knihe M. J. Nigriniho *Benford's Law* (2012). Priamo v knihe overené neboli.
+- Pri druhej číslici sa zdroje v poslednej hranici líšia: 0,012 alebo 0,011. Appka používa 0,012. Hlavný záver to neovplyvní.
+- Licencia dát World Bank je prevzatá z popisu balíka DataHub, priamo u Svetovej banky overená nebola.
+
+**Čo výsledok nehovorí**
+
+- Neodhalí podvod a nepotvrdí pravosť. Ukáže len, kde sa oplatí pozrieť bližšie.
+- Aj z dát, ktoré zákon spĺňajú, vyjde približne každý dvadsiaty súbor náhodou s p < 0,05.
+
+---
+
+## Pre toho, kto upravuje kód
+
+Na používanie appky nič z tejto časti netreba.
+
+Treba Node.js 22 alebo novší. Projekt nemá žiadne závislosti, `npm install` sa nespúšťa. Nepoužíva premenné prostredia ani server. Nasadenie nie je pripravené ani potrebné, appka sú obyčajné HTML súbory.
+
+Súbory v `navrhy/` sa neupravujú ručne, skladá ich build zo `src/`. Príkazy sa spúšťajú v hlavnom priečinku projektu:
+
+| Príkaz | Čo urobí |
+|---|---|
+| `npm run build` | zloží všetkých päť návrhov |
+| `node tools/build.mjs --only=4-spis` | zloží jeden návrh |
+| `npm run check` | overí, že hotové súbory zodpovedajú zdrojom |
+| `npm test` | spustí testy výpočtov a čítania súborov |
+| `node tests/reference/crosscheck.mjs` | nezávisle prepočíta referenčné výsledky |
+
+Testy v prehliadači potrebujú globálne nainštalovaný Playwright s Chromiom (vyskúšané s verziou 1.63). Príkazy sú pre terminál bash:
+
+```
+NODE_PATH="$(npm root -g)" npm run test:e2e -- spustenie.spec.js index.spec.js
+NODE_PATH="$(npm root -g)" node tools/nahlady.cjs
+```
+
+Prvý spustí testy spustenia a rozcestníka, bez názvov súborov by spustil všetky. Druhý obnoví snímky návrhov v `index.html`, treba ho po zmene vzhľadu alebo ukážok. Obrázky v `docs/obrazky/` sú kópie týchto snímok a menia sa ručne.
+
+### Štruktúra
+
+| Cesta | Obsah |
+|---|---|
+| `index.html` | rozcestník, píše sa ručne |
+| `navrhy/` | hotové návrhy |
+| `src/core/` | spoločné výpočty, čítanie súborov, grafy a texty |
+| `src/navrhy/` | vzhľad a ovládanie jednotlivých návrhov |
+| `data/ukazky/` | ukážkové dáta |
+| `tests/` | testy, testovacie súbory a referenčné hodnoty |
+| `tools/` | build a snímky návrhov |
+| `docs/` | dokumentácia |
+| `.claude/` | nastavenie pomocných agentov, s ktorými appka vznikala; na spustenie netreba |
+
+Dokumentácia: [SPEC.md](docs/SPEC.md) opisuje správanie, [MATH.md](docs/MATH.md) výpočty, [PLAN.md](docs/PLAN.md) priebeh stavby, [UKAZKY.md](docs/UKAZKY.md) výmenu ukážok a [NAVRH-NAVOD.md](docs/NAVRH-NAVOD.md) tvorbu návrhu.
+
+### Licencie
+
+- Písma majú licenciu SIL Open Font License 1.1: Source Serif 4 (Rukopis), IBM Plex Sans a Mono (Laboratórium), Baloo 2 a Nunito (Výprava), Oswald a Courier Prime (Spis). Texty licencií sú v `src/navrhy/<návrh>/fonts/` aj v hotových súboroch. Porovnávač používa písmo počítača.
+- Dáta World Bank majú licenciu CC BY 4.0, pozri [Ukážkové dáta](#ukážkové-dáta).
+- Samotný kód zatiaľ licenciu nemá.
