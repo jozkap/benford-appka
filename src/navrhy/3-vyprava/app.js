@@ -399,7 +399,8 @@
   const parts = [
     bind.intro(document, s, { chart: { height: innerWidth < 900 ? 150 : 270 } }), bind.samples(document, s),
     bind.lang(document, s), bind.status(document, s), bind.notices(document, s), bind.input(document, s),
-    bind.import(document, s), bind.rows(document, s), bind.details(document, s), bind.exports(document, s),
+    bind.import(document, s), bind.rows(document, s),
+    bind.details(document, s, { onToggle(open) { get(open ? 'details-toggle' : 'verdict').scrollIntoView(); } }), bind.exports(document, s),
     compare, bind.explain(document, s),
   ];
   const guess = createGuess();
@@ -446,6 +447,8 @@
     if (heading) heading.focus({ preventScroll: true });
   }
 
+  const importing = () => stop === 2 && s.state.pending.length > 0;
+
   function renderWalk() {
     for (const button of buttons) {
       const n = Number(button.dataset.stop);
@@ -459,14 +462,15 @@
     const set = (name, step, key) => {
       const n = neighbour(step);
       const wanted = n || (step > 0 && stop < LAST ? stop + 1 : null);
-      get(name).disabled = !n;
+      // Pri rozpracovanom súbore by Ďalej ukázalo výsledok predošlého.
+      get(name).disabled = !n || (step > 0 && importing());
       get(name).hidden = !wanted;
       if (wanted) fill(get(name), t(key, { name: t(STOPS[wanted - 1].name) }));
     };
     set('step-prev', -1, 'ui.prev');
     set('step-next', 1, 'ui.next');
     // Hlavné tlačidlo je na každej zastávke jedno; Ďalej ním je, len keď už sú dáta a treba ísť na výsledok.
-    get('step-next').className = stop === 2 && neighbour(1) ? 'main' : 'second';
+    get('step-next').className = stop === 2 && neighbour(1) && !importing() ? 'main' : 'second';
     part('walk-hint').hidden = stop === LAST || Boolean(neighbour(1)) || s.state.pending.length > 0;
   }
 

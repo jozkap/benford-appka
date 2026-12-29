@@ -214,10 +214,10 @@ thead th { font-size: 14px; line-height: 1.2; color: var(--muted); border-bottom
 .loaded button { background: none; border: 0; padding: 6px 2px; font-weight: 700; text-decoration: underline; text-decoration-color: #93A3C6; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .loaded [data-testid="dataset-select"] { flex: 0 1 auto; text-align: left; font: 700 19px/1.2 var(--head); }
 
-.import { display: grid; gap: 16px; padding-top: 24px; }
+.import { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 24px; }
 .import > :not(.import-options) { max-width: 620px; }
 .import-options { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px 40px; align-items: start; }
-.import-set { display: grid; gap: 14px; }
+.import-set { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .import-file span { color: var(--muted); }
 .import label { display: grid; gap: 4px; font-weight: 700; }
 .import select { font-weight: 400; }

@@ -127,7 +127,7 @@
     part('listing').hidden = !datasets.length;
     fill(part('listing'), datasets.length ? el('table', { class: 'data' },
       el('caption', {}, t('ui.data.caption')),
-      el('thead', {}, el('tr', {}, ['compare.name', 'column.n', 'column.verdict'].map((k) => el('th', { scope: 'col' }, t(k))))),
+      el('thead', {}, el('tr', {}, ['compare.name', 'compare.count', 'column.verdict'].map((k) => el('th', { scope: 'col' }, t(k))))),
       el('tbody', {}, datasets.map((d, i) => {
         const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: () => go('view-result') });
         const active = d.id === activeId;

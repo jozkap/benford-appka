@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/5-porovnavac/ a src/core/. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-aENd6QL+701N99UnVtxvh4/GP80vJPQFn+O7Ycd1tBQ=' 'sha256-5vKVry/lQnATA3MmbHo90Xj3+5rz5C/fDhJs3gwEbs0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-aENd6QL+701N99UnVtxvh4/GP80vJPQFn+O7Ycd1tBQ=' 'sha256-PtYBK9mxbmkm6qi9EsknltVymbiivOF7adcL6yeUMzs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="ui.title">Porovnávač – Benfordov zákon</title>
 <style>
@@ -6094,7 +6094,7 @@ dt { color: var(--muted); font-size: 13px; line-height: 18px; }
   const s = BF.createSession({ onChange: render });
   // Tabuľka súborov je zároveň tabuľkou porovnania, preto ju kreslí návrh.
   const compare = bind.compare(document, s, { table: false, chart: { get height() { return phone.matches ? null : 260; } } });
-  const details = bind.details(document, s);
+  const details = bind.details(document, s, { onToggle(open) { if (open) get('details-toggle').scrollIntoView(); } });
   const parts = [
     bind.intro(document, s, { chart: { get height() { return phone.matches ? null : 220; } } }), bind.samples(document, s),
     bind.lang(document, s), bind.status(document, s), bind.notices(document, s),
@@ -6147,6 +6147,15 @@ dt { color: var(--muted); font-size: 13px; line-height: 18px; }
     if (!onScreen(line.getBoundingClientRect())) line.scrollIntoView({ block: 'center' });
   }
 
+  // Malý posun by nechal nadpis napoly pod hlavičkou; ak je riadok vidno aj zhora, stránka začne od začiatku.
+  function showHeading() {
+    const y = scrollY;
+    if (!y || y > 200) return;
+    scrollTo(0, 0);
+    const line = activeRow();
+    if (line && !onScreen(line.getBoundingClientRect())) scrollTo(0, y);
+  }
+
   function go(name) {
     const n = s.state.datasets.findIndex((d) => d.id === s.state.activeId) + 1;
     const row = get(`dataset-${n}`);
@@ -6163,7 +6172,7 @@ dt { color: var(--muted); font-size: 13px; line-height: 18px; }
     if (name === 'compare') get('view-compare').scrollIntoView();
     else if (name !== 'result') scrollTo(0, 0);
     else if (narrow.matches) scrollTo(0, 0);
-    else { get('view-result').scrollTop = 0; keepRow(before); }
+    else { get('view-result').scrollTop = 0; keepRow(before); showHeading(); }
   }
 
   function closeDetail() {

@@ -14,7 +14,7 @@
   const s = BF.createSession({ onChange: render });
   // Tabuľka súborov je zároveň tabuľkou porovnania, preto ju kreslí návrh.
   const compare = bind.compare(document, s, { table: false, chart: { get height() { return phone.matches ? null : 260; } } });
-  const details = bind.details(document, s);
+  const details = bind.details(document, s, { onToggle(open) { if (open) get('details-toggle').scrollIntoView(); } });
   const parts = [
     bind.intro(document, s, { chart: { get height() { return phone.matches ? null : 220; } } }), bind.samples(document, s),
     bind.lang(document, s), bind.status(document, s), bind.notices(document, s),
@@ -67,6 +67,15 @@
     if (!onScreen(line.getBoundingClientRect())) line.scrollIntoView({ block: 'center' });
   }
 
+  // Malý posun by nechal nadpis napoly pod hlavičkou; ak je riadok vidno aj zhora, stránka začne od začiatku.
+  function showHeading() {
+    const y = scrollY;
+    if (!y || y > 200) return;
+    scrollTo(0, 0);
+    const line = activeRow();
+    if (line && !onScreen(line.getBoundingClientRect())) scrollTo(0, y);
+  }
+
   function go(name) {
     const n = s.state.datasets.findIndex((d) => d.id === s.state.activeId) + 1;
     const row = get(`dataset-${n}`);
@@ -83,7 +92,7 @@
     if (name === 'compare') get('view-compare').scrollIntoView();
     else if (name !== 'result') scrollTo(0, 0);
     else if (narrow.matches) scrollTo(0, 0);
-    else { get('view-result').scrollTop = 0; keepRow(before); }
+    else { get('view-result').scrollTop = 0; keepRow(before); showHeading(); }
   }
 
   function closeDetail() {

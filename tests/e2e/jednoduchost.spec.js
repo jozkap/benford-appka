@@ -198,3 +198,31 @@ test('AK-23 klik na stĺpec v základnom pohľade ukáže riadky bez otvorenia p
   await app.expectValue('rows-total', 10);
   await expect(app.get('details-toggle')).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('AK-35 nastavenia importu so širokou tabuľkou neroztiahnu stránku', async ({ app, page }) => {
+  const line = (i) => ['Stavebná spoločnosť Novák a synovia', 'Predmet zmluvy s dlhým názvom', 'Bratislava', '2024', `${1.07 ** i}`].join(';');
+  await app.open();
+  await app.import(file('siroka.csv', `dodávateľ;predmet;mesto;rok;suma\n${Array.from({ length: 120 }, (_, i) => line(i + 1)).join('\n')}`));
+  await app.show('import-preview');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  const box = await app.get('import-column').boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
+test('AK-40 po otvorení podrobností je hneď vidno ich začiatok', async ({ app, page }) => {
+  await app.open();
+  await app.sample('faktury');
+  await (await app.show('details-toggle')).click();
+  await expect(app.get('details-panel')).toBeVisible();
+  await expect.poll(async () => page.viewportSize().height - (await app.get('details-panel').boundingBox()).y,
+    'viditeľná výška podrobností').toBeGreaterThan(200);
+});
+
+test('AK-41 pri kontrole ďalšieho súboru nevedie iné tlačidlo na výsledok predošlého', async ({ app }) => {
+  const numbers = Array.from({ length: 200 }, (_, i) => 1.05 ** (i + 1)).join('\n');
+  await app.open();
+  await app.add(file('prvy.csv', `suma\n${numbers}`));
+  await app.import(file('druhy.csv', `suma\n${numbers}`));
+  const next = app.get('step-next');
+  if (await next.count()) await expect(next).toBeDisabled();
+});
