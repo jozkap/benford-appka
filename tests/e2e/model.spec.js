@@ -1,12 +1,14 @@
 'use strict';
 // AK-37 (a časť AK-18): každý návrh sa ovláda podľa SPEC, časť 8. Jediný súbor s podmienkou podľa návrhu;
 // kotvy, ktoré patria len jednému návrhu, sú v SPEC, časť 7.
-const { test, expect, fmt, drop, TESTS } = require('./helpers');
-const { reference, file, dataset, ucty } = require('../fixtures/e2e/data');
+const { test, expect, t, msg, fmt, drop, TESTS } = require('./helpers');
+const { reference, file, dataset, powers, ucty } = require('../fixtures/e2e/data');
 
 const visibleNow = (app, names) => app.page.evaluate((list) => list.filter((name) =>
   !document.querySelector(`[data-testid="${name}"]`)?.checkVisibility({ visibilityProperty: true })), names);
 const top = async (locator) => (await locator.boundingBox()).y;
+// Rastúca postupnosť v tvare 3,70: dosť rôznych čísel, žiadne upozornenie na opakovanie.
+const growing = (n) => Array.from({ length: n }, (_, i) => (3.7 * 1.013 ** i).toFixed(2).replace('.', ',')).join('\n');
 const only = (id) => test.beforeEach(({ app }) => test.skip(app.id !== id, `len ${id}`));
 
 test('AK-18 AK-37 podrobnosti sú na začiatku zbalené, okrem návrhov 2 a 5 od 1024 px', async ({ app }) => {
@@ -45,8 +47,75 @@ test.describe('1 Rukopis', () => {
   });
 });
 
+test.describe('1 Rukopis: tabuľky', () => {
+  only('1-rukopis');
+
+  test('AK-35 slovo „Nejednoznačný“ sa v tabuľkách nezalomí', async ({ app }) => {
+    await app.open();
+    await app.add(dataset('obyvatelstvo'));
+    expect(reference.datasets.obyvatelstvo.results.first.state).toBe('inconclusive');
+    await app.show('dataset-1');
+    // Každý výskyt slova na stránke: tabuľka dát aj tabuľka testov.
+    const lines = await app.page.evaluate((word) => {
+      const found = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const at = n.data.indexOf(word);
+        if (at === -1 || !n.parentElement.closest('td') || !n.parentElement.checkVisibility()) continue;
+        const range = document.createRange();
+        range.setStart(n, at);
+        range.setEnd(n, at + word.length);
+        found.push(new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size);
+      }
+      return found;
+    }, 'Nejednoznačný');
+    expect(lines.length, 'tabuľka dát aj testov').toBeGreaterThanOrEqual(2);
+    expect(lines.filter((x) => x !== 1), 'zalomené výskyty').toEqual([]);
+  });
+});
+
 test.describe('2 Laboratórium', () => {
   only('2-laboratorium');
+
+  // Hranice pásiem MAD: docs/MATH.md, časť 4.2.
+  const LIMITS = { first: [0.006, 0.012, 0.015], second: [0.008, 0.01, 0.012], first2: [0.0012, 0.0018, 0.0022] };
+  const scale = (page) => page.locator('.scale').evaluate((root) => {
+    const at = (n) => { const b = n.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
+    const labels = [...root.querySelectorAll('*')].filter((n) => !n.children.length && n.textContent.trim()).map((n) => {
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      return { text: n.textContent, ...at(range) };
+    });
+    return { labels, box: at(root), first: at(root.querySelector('.band')), chance: at(root.querySelector('.chance')) };
+  });
+
+  test('AK-18 popisy hraníc na stupnici MAD sa neprekrývajú v žiadnom teste', async ({ app, page }) => {
+    await app.open();
+    await app.add(dataset('platby'));
+    for (const id of TESTS) {
+      await app.selectTest(id);
+      const texts = LIMITS[id].map((x) => fmt.num(x, id === 'first2' ? 4 : 3));
+      await expect.poll(async () => (await scale(page)).labels.map((x) => x.text), id).toEqual(texts);
+      const { labels, box } = await scale(page);
+      const hits = labels.flatMap((a, i) => labels.slice(i + 1)
+        .filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom - 3 && b.top < a.bottom - 3).map((b) => `${a.text} × ${b.text}`));
+      expect(hits, id).toEqual([]);
+      for (const x of labels) expect(x.right, `${id}: ${x.text} vytŕča zo stupnice`).toBeLessThanOrEqual(box.right + 1);
+    }
+  });
+
+  test('AK-18 značka náhody je pri malom n na správnom mieste stupnice, nie na jej kraji', async ({ app, page }) => {
+    await app.open();
+    await app.add(file('malo.csv', growing(30)));
+    await app.selectTest('first');
+    const chance = await app.value('mad-chance-first');
+    expect(chance, 'skúška potrebuje náhodné MAD za koncom bežnej stupnice').toBeGreaterThan(0.015 * 1.6);
+    await expect.poll(async () => {
+      const { box, first, chance: mark } = await scale(page);
+      const expected = box.left + (first.right - first.left) * (chance / 0.006);
+      return Math.abs((mark.left + mark.right) / 2 - expected);
+    }, 'vzdialenosť značky od správneho miesta v px').toBeLessThan(3);
+  });
 
   test('AK-37 všetky pohľady naraz bez krokov', async ({ app }) => {
     await app.open();
@@ -105,6 +174,55 @@ test.describe('3 Výprava', () => {
     await expect(app.get('view-explain')).toContainText(fmt.pct(Math.log10(2)));
   });
 
+  const guess = (app) => Promise.all([1, 2, 3, 4, 5, 6, 7, 8, 9].map(async (d) => Number(await app.get(`guess-bar-${d}`).getAttribute('aria-valuenow'))));
+  async function draw(app, values) {
+    for (const [i, value] of values.entries()) {
+      await app.get(`guess-bar-${i + 1}`).focus();
+      for (let k = 0; k < Math.floor(value / 5); k++) await app.page.keyboard.press('PageUp');
+      for (let k = 0; k < value % 5; k++) await app.page.keyboard.press('ArrowUp');
+    }
+    expect(await guess(app)).toEqual(values);
+  }
+
+  test('AK-37 dorovnanie na 100 % zachová tvar odhadu, inak sa odmietne', async ({ app, page }) => {
+    await app.open();
+    // 26 zo súčtu 38 by po dorovnaní bolo 68 %, viac než strop stĺpca 40 %.
+    const steep = [26, 4, 4, 4, 0, 0, 0, 0, 0];
+    await draw(app, steep);
+    await page.locator('[data-part="guess-balance"]').click();
+    expect(await guess(app), 'odmietnuté dorovnanie nič nezmení').toEqual(steep);
+    await expect(page.locator('[data-part="guess"]')).toContainText('Takto sa odhad dorovnať nedá');
+
+    await page.reload();
+    const gentle = [9, 6, 6, 3, 3, 3, 0, 0, 0];
+    await draw(app, gentle);
+    await page.locator('[data-part="guess-balance"]').click();
+    await expect.poll(async () => (await guess(app))[0]).toBeGreaterThan(9);
+    const scaled = await guess(app);
+    expect(Math.abs(scaled.reduce((a, b) => a + b, 0) - 100), 'súčet').toBeLessThan(0.01);
+    scaled.forEach((x, i) => expect(Math.abs(x - gentle[i] / 0.3), `číslica ${i + 1}: ${x}`).toBeLessThanOrEqual(0.1));
+  });
+
+  test('AK-34 počas odkrývania zákona sa fokus nestratí a potom je na odpovedi', async ({ app, page }) => {
+    await app.open();
+    await draw(app, [30, 20, 10, 10, 10, 5, 5, 5, 5]);
+    // Vzorka v každej snímke od stlačenia až po dokreslenie odpovede.
+    await page.evaluate(() => {
+      globalThis.bfFocus = [];
+      const look = () => {
+        globalThis.bfFocus.push(document.activeElement.tagName);
+        if (!document.querySelector('[data-part="answer-main"]')) requestAnimationFrame(look);
+      };
+      document.querySelector('[data-testid="guess-reveal"]').addEventListener('click', () => requestAnimationFrame(look));
+    });
+    await app.get('guess-reveal').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-part="answer-main"]')).toBeFocused();
+    const seen = await page.evaluate(() => globalThis.bfFocus);
+    expect(seen.length, 'odkrytie trvá viac snímok').toBeGreaterThan(5);
+    expect(seen.filter((x) => x === 'BODY').length, `snímky bez fokusu z ${seen.length}`).toBe(0);
+  });
+
   test('AK-37 odhad sa dá preskočiť', async ({ app }) => {
     await app.open();
     await app.get('guess-skip').click();
@@ -150,6 +268,23 @@ test.describe('4 Spis', () => {
     await expect(app.get('verdict').filter({ visible: true })).toHaveCount(0);
   });
 
+  test('AK-22 zhrnutie neposiela na číslice, ktoré nie sú nápadné', async ({ app }) => {
+    await app.open();
+    const summary = app.get('view-result');
+    const cases = [
+      ['nahodne.txt', dataset('nahodne'), 'Kam sa pozrieť najprv', 'Prvé číslice s najväčším rozdielom.'],
+      ['mocniny.txt', file('mocniny.txt', powers(400).join('\n')), 'Najväčšie rozdiely', 'Žiadna z týchto číslic nie je nápadná, rozdiely môžu byť náhodné.'],
+      ['malo.txt', file('malo.txt', growing(30)), 'Najväčšie rozdiely', 'Čísel je málo, rozdiely nič nedokazujú.'],
+    ];
+    for (const [name, input, title, hint] of cases) {
+      await app.add(input);
+      await app.show('verdict');
+      await expect(summary, name).toContainText(title);
+      await expect(summary, name).toContainText(hint);
+      for (const [, , other] of cases) if (other !== title) await expect(summary, name).not.toContainText(other);
+    }
+  });
+
   test('AK-37 stopy sú zoradené od najväčšej odchýlky a vedú k záznamom', async ({ app, page }) => {
     const { counts, results } = reference.datasets.nahodne;
     const { n } = results.first;
@@ -191,6 +326,43 @@ test.describe('5 Porovnávač', () => {
       await app.get(`sort-${column}`).click();
       await expect.poll(() => names(app), `${column} opačne`).toEqual([...first].reverse());
     }
+  });
+
+  test('AK-7 rozpísaný text vo vkladaní prežije vyhodnotenie súboru, použitý sa vymaže', async ({ app }) => {
+    await app.open();
+    const input = await app.show('paste-input');
+    await input.fill('12\n25\nešte dopíšem');
+    await app.add(file('a.csv', growing(200)));
+    await expect(await app.show('paste-input')).toHaveValue('12\n25\nešte dopíšem');
+    await app.paste('11\n12\n23');
+    await app.confirm(t('input.pastedName'));
+    await expect(input).toHaveValue('');
+  });
+
+  test('AK-24 orezaný stĺpec má hodnotu aj pri poslednej číslici', async ({ app }) => {
+    await app.open();
+    // Dve tretiny čísel začínajú deviatkou, malý graf tak vysoký stĺpec oreže.
+    await app.add(file('deviatky.csv', Array.from({ length: 300 }, (_, i) => (i % 3 ? `9${i}` : `1${i}`)).join('\n')));
+    const chart = (await app.show('dataset-1')).locator('.c-digits svg, svg:has(.over)').first();
+    const value = (await app.get('dataset-1')).locator('.over');
+    await expect(value).toHaveText('67\u00a0%');
+    const [outer, inner] = [await chart.boundingBox(), await value.boundingBox()];
+    expect(inner.x, 'hodnota je v grafe').toBeGreaterThanOrEqual(outer.x - 1);
+    expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width + 1);
+  });
+
+  test('AK-24 pri málo číslach tabuľka pásmo MAD neukazuje', async ({ app }) => {
+    await app.open();
+    await app.add(file('malo.csv', growing(30)));
+    await app.add(dataset('nahodne'));
+    const levels = ['close', 'acceptable', 'marginal', 'nonconforming'].map((code) => msg('mad', { code }));
+    const shown = async (n) => {
+      const text = await (await app.show(`dataset-${n}`)).textContent();
+      return levels.filter((x) => text.includes(x));
+    };
+    await expect(await app.show('dataset-1')).toContainText(t('verdictShort.too_few'));
+    expect(await shown(1), 'málo čísel').toEqual([]);
+    expect(await shown(2), 'dosť čísel').toEqual([msg('mad', { code: 'nonconforming' })]);
   });
 
   test('AK-37 súbor sa dá pustiť kamkoľvek na stránku', async ({ app, page }) => {

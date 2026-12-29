@@ -330,7 +330,8 @@ s.state = {
 - `title` (predvolene `false`, v PNG `true`) pridá názov dát a test s n, `legend: false` vynechá legendu. `linked: true` zvýrazní aj súvisiace číslice iného testu: pri prvej číslici 4 dvojice 40–49.
 - Kde by na dvojicu zostalo menej než 6,5 px, rozdelí sa 90 dvojíc do troch riadkov (10–39, 40–69, 70–99) s rovnakou mierkou.
 - Stĺpce majú kotvy `bar-<test>-<d>`. S `onDigit` sú to tlačidlá: klik, Enter a medzera ho zavolajú s číslom číslice, aj pri už vybranej; zrušenie výberu rieši návrh. Graf je jedna zastávka tabulátora, chodí sa šípkami, Home a End, pri dvojiciach hore a dole o desať. `selectOnArrow: true` číslicu šípkou aj vyberie. Hodnoty ukáže bublina pri myši, dotyku a fokuse.
-- V porovnaní je očakávané rozdelenie vždy plocha so schodovitým obrysom.
+- V porovnaní je očakávané rozdelenie vždy plocha so schodovitým obrysom. Dlhý názov súboru sa v legende skráti v strede, „(n = …)“ ostane vždy celé a celý názov je v `<title>`.
+- Texty grafu ignorujú `font-variant`, `font-feature-settings`, medzery medzi písmenami a slovami a `text-transform` návrhu: šírka sa meria na plátne, ktoré ich nepozná, a export PNG ich tiež nemá.
 - Návrh môže namiesto `mount` kresliť vlastný graf, ak má tie isté kotvy; export vždy používa `BF.chart`.
 
 Vzhľad sa číta z CSS premenných prvku, do ktorého sa graf vkladá, `opts.theme` ich prepíše (kľúče sú v zátvorke). Definujú sa na `:root` alebo `body`, aby platili aj v exporte a v správe. Po ich zmene treba zavolať `mount` znova. Neplatná hodnota sa ohlási do konzoly a použije sa predvolená.

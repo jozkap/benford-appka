@@ -97,6 +97,66 @@ test('AK-24 upozornenie na rozdielne n len od dvojnásobku', async ({ app }) => 
   await expect(app.get('compare-size-warning').filter({ visible: true })).toHaveCount(0);
 });
 
+const LONG = 'zmluvy-a-faktury-obecneho-uradu-za-rok-2024-konecna-verzia.csv';
+const growing = (n) => `suma\n${Array.from({ length: n }, (_, i) => (3.7 * 1.013 ** i).toFixed(2).replace('.', ',')).join('\n')}`;
+
+// Položky legendy tak, ako sú naozaj vykreslené.
+const legend = (svg) => svg.evaluate((root) => {
+  const edge = root.getBoundingClientRect();
+  return [...root.querySelectorAll('.bf-legend')].map((g) => {
+    const boxes = [...g.children].filter((n) => n.tagName !== 'title').map((n) => n.getBoundingClientRect());
+    const [left, top] = ['left', 'top'].map((k) => Math.min(...boxes.map((b) => b[k])));
+    const [right, bottom] = ['right', 'bottom'].map((k) => Math.max(...boxes.map((b) => b[k])));
+    return { text: g.querySelector('text').textContent, title: g.querySelector('title')?.textContent ?? null,
+      left, right, top, bottom, outside: right > edge.right + 0.5 || left < edge.left - 0.5 };
+  });
+});
+
+function expectLegend(items, names) {
+  const files = items.filter((x) => x.title !== null);
+  expect(files.map((x) => x.title), 'celý názov v <title>').toEqual(names.map(([name]) => name));
+  names.forEach(([name, n], i) => {
+    const count = ` (n = ${fmt.int(n)})`;
+    expect(files[i].text.endsWith(count), `${files[i].text} má končiť na${count}`).toBe(true);
+    const shown = files[i].text.slice(0, -count.length);
+    const [start, end] = shown.split('…');
+    expect(end === undefined ? shown === name : name.startsWith(start) && name.endsWith(end), `skrátený názov ${shown}`).toBe(true);
+  });
+  expect(items.filter((x) => x.outside).map((x) => x.text), 'odrezané na okraji grafu').toEqual([]);
+  const hits = items.flatMap((a, i) => items.slice(i + 1)
+    .filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom - 2 && b.top < a.bottom - 2)
+    .map((b) => `${a.text} × ${b.text}`));
+  expect(hits, 'prekryté položky').toEqual([]);
+}
+
+test('AK-24 dlhý názov v legende sa skráti, počet čísel ostane a položky sa neprekryjú', async ({ app, page }) => {
+  await app.open();
+  await app.add(file(LONG, growing(300)));
+  await app.add(dataset('faktury'));
+  await app.add(file('male.csv', growing(30)));
+  const names = [[LONG, 300], ['faktury.txt', 3150], ['male.csv', 30]];
+  const chart = await app.show('compare-chart');
+  await expect(chart.locator('.bf-legend')).toHaveCount(4);
+  expectLegend(await legend(chart.locator('svg')), names);
+
+  // Export PNG kreslí ten istý obrázok, mimo stránky a jej štýlov. Preto samostatný dokument s písmom návrhu.
+  const drawn = await page.evaluate(async (list) => {
+    const { BF } = globalThis;
+    const datasets = list.map(([name, n], i) => ({ id: `x${i}`, name, columnLabel: '',
+      ...BF.analyze(Array.from({ length: n }, (_, k) => ({ t: 'n', v: String((3.7 * 1.001 ** k).toFixed(2)) })), { numberFormat: 'dot' }) }));
+    const theme = BF.chart.theme(document.body);
+    const { svg } = BF.chart.build({ kind: 'compare', datasets, testId: 'first' }, { title: true, theme, width: 480 });
+    return new XMLSerializer().serializeToString(svg);
+  }, names);
+  await page.evaluate((markup) => {
+    const host = document.body.appendChild(document.createElement('div'));
+    host.style.cssText = 'all: initial; position: fixed; left: 0; top: 0; width: 480px';
+    host.id = 'e2e-png';
+    host.append(document.importNode(new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement, true));
+  }, drawn);
+  expectLegend(await legend(page.locator('#e2e-png svg')), names);
+});
+
 test('AK-25 pri menej než dvoch súboroch porovnanie povie, čo pridať', async ({ app }) => {
   await app.open();
   await expect(await app.show('compare-empty')).toContainText(t('compare.empty', { n: 2 }));

@@ -177,6 +177,9 @@
 
   // ---- text ----
 
+  // Plátno nevie o týchto vlastnostiach návrhu (napr. tabular-nums); v grafe by boli texty širšie, než sa nameralo.
+  const PLAIN_TEXT = { 'font-variant': 'normal', 'font-feature-settings': 'normal', 'letter-spacing': 'normal',
+    'word-spacing': 'normal', 'text-transform': 'none' };
   let ruler = null;
   function textWidth(text, size, font, bold = false) {
     if (!hasDom()) return text.length * size * (bold ? 0.6 : 0.55);
@@ -416,14 +419,17 @@
     if (legend) {
       const keyW = Math.max(24, f * 2);
       const items = series
-        ? series.map((s) => ({
-          text: `${fit(s.name, W - keyW - 6 - measure(` (n = ${BF.fmt.int(s.n)})`))} (n = ${BF.fmt.int(s.n)})`,
-          full: s.name,
-          draw: (x, cy) => [
-            h('line', { x1: r2(x), x2: r2(x + keyW), y1: r2(cy), y2: r2(cy), stroke: t.series[s.slot],
-              'stroke-width': t.lineWidth, 'stroke-dasharray': DASHES[s.slot] }),
-            marker(MARKERS[s.slot], x + keyW / 2, cy, 4.5, { fill: t.series[s.slot], stroke: t.surface, 'stroke-width': 1 })],
-        }))
+        ? series.map((s) => {
+          const count = ` (n = ${BF.fmt.int(s.n)})`;       // počet čísel zostane vždy celý, skracuje sa len názov
+          return {
+            text: `${fit(s.name, W - keyW - 6 - measure(count) - 1)}${count}`,
+            full: s.name,
+            draw: (x, cy) => [
+              h('line', { x1: r2(x), x2: r2(x + keyW), y1: r2(cy), y2: r2(cy), stroke: t.series[s.slot],
+                'stroke-width': t.lineWidth, 'stroke-dasharray': DASHES[s.slot] }),
+              marker(MARKERS[s.slot], x + keyW / 2, cy, 4.5, { fill: t.series[s.slot], stroke: t.surface, 'stroke-width': 1 })],
+          };
+        })
         : [{ text: data.observedText, draw: (x, cy) => h('rect', {
           x: r2(x + 4), y: r2(cy - f / 2), width: r2(keyW - 8), height: f, rx: Math.min(2, t.barRadius), ...paint('observed', true) }) }];
       items.push({ text: BF.t('chart.expected'), draw: (x, cy) => expectedKey(x, cy, keyW, t, kind) });
@@ -436,7 +442,7 @@
       let x = 0;
       y += line * 0.65;
       for (const item of items) {
-        const text = fit(item.text, W - keyW - 6);
+        const text = item.full ? item.text : fit(item.text, W - keyW - 6);
         const w = keyW + 6 + measure(text);
         if (x > 0 && x + w > W) { x = 0; y += line; }
         nodes.push(h('g', { class: 'bf-legend' }, item.draw(x, y - f * 0.35),
@@ -566,7 +572,8 @@
 
     const patterns = t.bar === 'solid' || series ? null
       : ['observed', 'flag'].map((name) => pattern(`${id}-${name}`, t.bar, t[name], t.patternSize));
-    const svg = h('svg', { class: `bf-chart bf-chart-${kind}`, viewBox: `${-pad} ${-pad} ${full} ${H}`, 'font-family': t.font, 'aria-label': data.label },
+    const svg = h('svg', { class: `bf-chart bf-chart-${kind}`, viewBox: `${-pad} ${-pad} ${full} ${H}`, 'font-family': t.font,
+      style: PLAIN_TEXT, 'aria-label': data.label },
       patterns ? h('defs', {}, patterns) : null,
       pad ? h('rect', { class: 'bf-bg', x: -pad, y: -pad, width: full, height: H, fill: t.bg }) : null,
       nodes);

@@ -291,7 +291,10 @@ const overflow = (page) => page.evaluate(() => {
   return out;
 });
 
-test('AK-35 žiadny vodorovný posun stránky, ani pri dlhých názvoch', async ({ app, page }) => {
+// 320 px je najužší bežný telefón a zároveň stránka 1280 px zväčšená na 400 %.
+for (const narrow of [false, true]) test(`AK-35 žiadny vodorovný posun stránky, ani pri dlhých názvoch${narrow ? ', šírka 320 px' : ''}`, async ({ app, page }) => {
+  test.skip(narrow && !app.mobile, 'úzka šírka sa skúša raz, v mobilnom projekte');
+  if (narrow) await page.setViewportSize({ width: 320, height: 640 });
   const long = `${'DlhyNazovBezMedzier'.repeat(8)}.csv`;
   const cells = Array.from({ length: 9 }, (_, i) => `Stlpec${i}${'x'.repeat(40)}`);
   await app.open();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/1-rukopis/ a src/core/. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-mj9xL8xpvadWK1m0jvsKVdyvNUh6fX5ZGa+a04FF7r0=' 'sha256-Fx5/xOUfA7GLjekVGw45pPLQtS1fsApkwM3SM9lzOmI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-vDV4ssIlVBPqvU1WMKHKm9VwZ1xr2BkwlpJoIbPFqYU=' 'sha256-Fx5/xOUfA7GLjekVGw45pPLQtS1fsApkwM3SM9lzOmI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="ui.title">Rukopis – Benfordov zákon</title>
 <!-- Písmo: Source Serif 4, Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif), SIL Open Font License 1.1 -->
@@ -3790,6 +3790,9 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
 
   // ---- text ----
 
+  // Plátno nevie o týchto vlastnostiach návrhu (napr. tabular-nums); v grafe by boli texty širšie, než sa nameralo.
+  const PLAIN_TEXT = { 'font-variant': 'normal', 'font-feature-settings': 'normal', 'letter-spacing': 'normal',
+    'word-spacing': 'normal', 'text-transform': 'none' };
   let ruler = null;
   function textWidth(text, size, font, bold = false) {
     if (!hasDom()) return text.length * size * (bold ? 0.6 : 0.55);
@@ -4029,14 +4032,17 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
     if (legend) {
       const keyW = Math.max(24, f * 2);
       const items = series
-        ? series.map((s) => ({
-          text: `${fit(s.name, W - keyW - 6 - measure(` (n = ${BF.fmt.int(s.n)})`))} (n = ${BF.fmt.int(s.n)})`,
-          full: s.name,
-          draw: (x, cy) => [
-            h('line', { x1: r2(x), x2: r2(x + keyW), y1: r2(cy), y2: r2(cy), stroke: t.series[s.slot],
-              'stroke-width': t.lineWidth, 'stroke-dasharray': DASHES[s.slot] }),
-            marker(MARKERS[s.slot], x + keyW / 2, cy, 4.5, { fill: t.series[s.slot], stroke: t.surface, 'stroke-width': 1 })],
-        }))
+        ? series.map((s) => {
+          const count = ` (n = ${BF.fmt.int(s.n)})`;       // počet čísel zostane vždy celý, skracuje sa len názov
+          return {
+            text: `${fit(s.name, W - keyW - 6 - measure(count) - 1)}${count}`,
+            full: s.name,
+            draw: (x, cy) => [
+              h('line', { x1: r2(x), x2: r2(x + keyW), y1: r2(cy), y2: r2(cy), stroke: t.series[s.slot],
+                'stroke-width': t.lineWidth, 'stroke-dasharray': DASHES[s.slot] }),
+              marker(MARKERS[s.slot], x + keyW / 2, cy, 4.5, { fill: t.series[s.slot], stroke: t.surface, 'stroke-width': 1 })],
+          };
+        })
         : [{ text: data.observedText, draw: (x, cy) => h('rect', {
           x: r2(x + 4), y: r2(cy - f / 2), width: r2(keyW - 8), height: f, rx: Math.min(2, t.barRadius), ...paint('observed', true) }) }];
       items.push({ text: BF.t('chart.expected'), draw: (x, cy) => expectedKey(x, cy, keyW, t, kind) });
@@ -4049,7 +4055,7 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
       let x = 0;
       y += line * 0.65;
       for (const item of items) {
-        const text = fit(item.text, W - keyW - 6);
+        const text = item.full ? item.text : fit(item.text, W - keyW - 6);
         const w = keyW + 6 + measure(text);
         if (x > 0 && x + w > W) { x = 0; y += line; }
         nodes.push(h('g', { class: 'bf-legend' }, item.draw(x, y - f * 0.35),
@@ -4179,7 +4185,8 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
 
     const patterns = t.bar === 'solid' || series ? null
       : ['observed', 'flag'].map((name) => pattern(`${id}-${name}`, t.bar, t[name], t.patternSize));
-    const svg = h('svg', { class: `bf-chart bf-chart-${kind}`, viewBox: `${-pad} ${-pad} ${full} ${H}`, 'font-family': t.font, 'aria-label': data.label },
+    const svg = h('svg', { class: `bf-chart bf-chart-${kind}`, viewBox: `${-pad} ${-pad} ${full} ${H}`, 'font-family': t.font,
+      style: PLAIN_TEXT, 'aria-label': data.label },
       patterns ? h('defs', {}, patterns) : null,
       pad ? h('rect', { class: 'bf-bg', x: -pad, y: -pad, width: full, height: H, fill: t.bg }) : null,
       nodes);

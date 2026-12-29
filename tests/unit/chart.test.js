@@ -168,6 +168,9 @@ test('dlhý názov sa skráti v strede a koniec zostane', () => {
   assert.ok(title.length < 60);
   const compare = scene({ kind: 'compare', datasets: [long], testId: 'first' }, { width: 343, theme: base });
   assertInside(compare);
+  const [text, full] = byClass(compare.svg, 'bf-legend')[0].children.filter((n) => ['text', 'title'].includes(n.tag)).map((n) => n.children.join(''));
+  assert.match(text, /^veľmi.*….*\(2\) \(n = [\d\u00a0]+\)$/);
+  assert.equal(full, long.name);
 });
 
 test('AK-3 AK-33 texty idú z prekladov a názov súboru zostane textom', () => {
