@@ -37,10 +37,13 @@
     }
   }
 
-  // Začiatok spisu do záberu, len ak v ňom ešte nie je.
+  // Začiatok obsahu do záberu, len ak v ňom nie je. Kde sa zmestí aj hlavička s navigáciou, ukáže sa s ňou.
   function bringUp(node) {
     const { top } = node.getBoundingClientRect();
-    if (top < 0 || top > innerHeight * 0.35) node.scrollIntoView();
+    const near = innerHeight * 0.2;
+    if (top >= 0 && top <= near) return;
+    if (top + scrollY <= near) scrollTo(0, 0);
+    else node.scrollIntoView();
   }
 
   function openTab(name) {
@@ -69,7 +72,7 @@
   });
   for (const id of TESTS) get(`test-${id}`).addEventListener('click', () => s.setTest(id));
   const toTab = (name) => () => { openTab(name); get(`tab-${name}`).focus(); };
-  part('all-traces').addEventListener('click', toTab('traces'));
+  part('all-traces').addEventListener('click', () => { s.setTest('first'); toTab('traces')(); });
   part('to-traces').addEventListener('click', toTab('traces'));
   part('to-data').addEventListener('click', () => { go('data'); view.focus('file-input'); });
   part('switch-select').addEventListener('change', (event) => s.setActive(event.target.value));
@@ -81,7 +84,8 @@
     // Tá istá číslica dvakrát alebo výber z inej záložky: riadky sa ukážu vždy.
     if (chosen && chosen.testId === testId && chosen.digit === digit) {
       openTab('records');
-      view.keepFocus('rows-panel');
+      // Bez posunu: vysoký panel by si prehliadač zarovnal hore a nadpis by zakryl pás záložiek.
+      if (!view.keepFocus()) get('rows-panel').focus({ preventScroll: true });
     }
   }
 
@@ -169,6 +173,8 @@
     if (!dataset || !chosen) { fill(part('evidence')); return; }
     const { digits } = dataset.tests[chosen.testId];
     const d = digits.find((x) => x.digit === chosen.digit);
+    if (d.flag) part('evidence').setAttribute('data-flag', d.flag);
+    else part('evidence').removeAttribute('data-flag');
     fill(part('evidence'), d.diff === null ? null : [
       el('p', { class: 'evidence-diff' }, el('strong', {}, fmt.pp(d.diff)), d.flag ? ` ${BF.t(`flag.${d.flag}`)}` : null),
       compareBars(d, mostOf(digits)),
@@ -197,7 +203,8 @@
           el('div', { class: 'profile-tick', style: { bottom: `${(100 * d.expected) / most}%` } })),
         el('span', {}, String(d.digit))))),
       el('div', { class: 'profile-legend' },
-        el('span', { class: 'key-bar' }, BF.t('chart.observed')), el('span', { class: 'key-tick' }, BF.t('chart.expected'))));
+        el('span', { class: 'key-bar' }, BF.t('chart.observed')), el('span', { class: 'key-tick' }, BF.t('chart.expected')),
+        digits.some((d) => d.flag) ? el('span', { class: 'key-flag' }, BF.t('flags.title')) : null));
   }
 
   function renderSummary(dataset) {
@@ -211,6 +218,8 @@
     fill(part('counts'), view.counts(dataset).map((x) => el('div', {}, el('dt', {}, x.label), view.value(x, 'dd'))));
     const list = ranked(dataset, 'first');
     fill(part('top'), list.slice(0, 3).map((d) => card('first', d, mostOf(list), false)));
+    fill(part('also'), (dataset.verdict.params.alsoIn || []).map((id) => el('button', { type: 'button', class: 'btn',
+      onclick: () => { s.setTest(id); toTab('traces')(); } }, BF.t('ui.tracesIn', { test: BF.t(`test.${id}`) }))));
     fill(part('profile'), profile(dataset));
     const warnings = view.warnings(dataset);
     fill(part('warnings'), warnings.map((x) => view.value(x, 'li')));
@@ -248,7 +257,7 @@
   }
 
   function clearResult() {
-    for (const name of ['result-name', 'result-meta', 'stamp', 'counts', 'top', 'profile', 'warnings', 'warnings-note', 'excluded',
+    for (const name of ['result-name', 'result-meta', 'stamp', 'counts', 'top', 'also', 'profile', 'warnings', 'warnings-note', 'excluded',
       'trace-tests', 'traces', 'more-traces']) fill(part(name));
     for (const name of ['verdict', 'flags', 'details-panel']) fill(get(name));
     for (const id of TESTS) document.querySelector(`[data-test="${id}"]`).hidden = true;

@@ -33,34 +33,6 @@
 
 <main>
 <section data-testid="view-data" class="view">
-  <div data-part="input">
-    <div class="intake">
-      <div class="intake-new">
-        <h2 class="on-desk" data-i18n="ui.intakeTitle"></h2>
-        <p class="lead" data-i18n="app.intro"></p>
-        <div class="pocket" data-testid="drop-zone">
-          <div class="pocket-sheet">
-            <input class="visually-hidden" id="soubor" type="file" multiple data-testid="file-input" accept=".csv,.txt,.tsv,.xlsx,.xlsm" aria-describedby="formaty">
-            <label class="btn btn-main" for="soubor" data-i18n="input.choose"></label>
-            <p data-i18n="input.drop"></p>
-            <p class="muted" id="formaty" data-i18n="input.formats"></p>
-          </div>
-          <p class="pocket-front" data-i18n="app.privacy"></p>
-        </div>
-        <div class="slip paste">
-          <label for="vlozit" class="slip-title" data-i18n="input.pasteLabel"></label>
-          <textarea id="vlozit" data-testid="paste-input" rows="4" aria-describedby="vlozit-rada"></textarea>
-          <p id="vlozit-rada" class="muted" data-i18n="input.pasteHint"></p>
-          <button type="button" class="btn" data-testid="paste-submit" data-i18n="input.pasteSubmit"></button>
-        </div>
-      </div>
-      <div class="intake-samples">
-        <h2 class="on-desk" data-i18n="sample.title"></h2>
-        <ul class="drawer" data-part="samples"></ul>
-      </div>
-    </div>
-  </div>
-
   <section class="sheet import" data-testid="import-panel" hidden>
     <h2 data-i18n="import.title" tabindex="-1" data-part="import-heading"></h2>
     <p class="import-file"><strong data-testid="import-name"></strong> <span class="muted" data-testid="import-progress"></span></p>
@@ -89,6 +61,34 @@
     <h2 class="on-desk" data-i18n="ui.filed"></h2>
     <ul class="files" data-part="datasets"></ul>
   </section>
+
+  <div data-part="input">
+    <div class="intake">
+      <div class="intake-new">
+        <h2 class="on-desk" data-i18n="ui.intakeTitle"></h2>
+        <p class="lead" data-i18n="app.intro"></p>
+        <div class="pocket" data-testid="drop-zone">
+          <div class="pocket-sheet">
+            <input class="visually-hidden" id="subor" type="file" multiple data-testid="file-input" accept=".csv,.txt,.tsv,.xlsx,.xlsm" aria-describedby="formaty">
+            <label class="btn btn-main" for="subor" data-i18n="input.choose"></label>
+            <p data-i18n="input.drop"></p>
+            <p class="muted" id="formaty" data-i18n="input.formats"></p>
+          </div>
+          <p class="pocket-front" data-i18n="app.privacy"></p>
+        </div>
+        <div class="slip paste">
+          <label for="vlozit" class="slip-title" data-i18n="input.pasteLabel"></label>
+          <textarea id="vlozit" data-testid="paste-input" rows="4" aria-describedby="vlozit-rada"></textarea>
+          <p id="vlozit-rada" class="muted" data-i18n="input.pasteHint"></p>
+          <button type="button" class="btn" data-testid="paste-submit" data-i18n="input.pasteSubmit"></button>
+        </div>
+      </div>
+      <div class="intake-samples">
+        <h2 class="on-desk" data-i18n="sample.title"></h2>
+        <ul class="drawer" data-part="samples"></ul>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section data-testid="view-result" class="view" hidden>
@@ -117,20 +117,23 @@
         </div>
         <dl class="counts" data-part="counts"></dl>
         <div class="summary-grid">
-          <section>
-            <h3 data-i18n="ui.topTitle"></h3>
-            <p data-i18n="ui.topHint"></p>
-            <div class="top" data-part="top"></div>
-            <button type="button" class="btn btn-main" data-part="all-traces" data-i18n="ui.allTraces"></button>
-          </section>
-          <section>
-            <h3 data-i18n="ui.profileTitle"></h3>
-            <div data-part="profile"></div>
-          </section>
           <section data-part="warnings-box">
             <h3 data-i18n="warnings.title"></h3>
             <ul class="notes" data-part="warnings"></ul>
             <p class="muted" data-part="warnings-note"></p>
+          </section>
+          <section data-part="top-box">
+            <h3 data-i18n="ui.topTitle"></h3>
+            <p data-i18n="ui.topHint"></p>
+            <div class="top" data-part="top"></div>
+            <div class="buttons">
+              <button type="button" class="btn btn-main" data-part="all-traces" data-i18n="ui.allTraces"></button>
+              <div class="buttons" data-part="also"></div>
+            </div>
+          </section>
+          <section>
+            <h3 data-i18n="ui.profileTitle"></h3>
+            <div data-part="profile"></div>
           </section>
           <section>
             <h3 data-i18n="excluded.title"></h3>
