@@ -98,55 +98,69 @@
 </section>
 
 <section class="face" data-testid="view-result" hidden>
-  <section class="panel verdict-panel">
-    <div class="switch"><label for="active" data-i18n="ui.shown"></label><select id="active" data-part="active"></select></div>
-    <div class="verdict" data-testid="verdict" tabindex="-1"></div>
-    <dl class="counts" data-part="counts"></dl>
-    <ul class="warnings" data-part="warnings"></ul>
-  </section>
-
-  <section class="panel gauge" data-part="gauge"></section>
-
-  <div class="panel control">
-    <div class="keys" role="group" data-i18n-attr="aria-label:test.label">
-      <button type="button" data-testid="test-first" data-i18n="test.first"></button>
-      <button type="button" data-testid="test-second" data-i18n="test.second"></button>
-      <button type="button" data-testid="test-first2" data-i18n="test.first2"></button>
-    </div>
-    <div class="reading" data-part="reading"></div>
+  <div class="side">
+    <section class="panel verdict-panel">
+      <div class="switch"><label for="active" data-i18n="ui.shown"></label><select id="active" data-part="active"></select></div>
+      <div class="verdict" data-testid="verdict" tabindex="-1"></div>
+      <dl class="counts" data-part="counts"></dl>
+      <ul class="warnings" data-part="warnings"></ul>
+    </section>
+    <section class="panel gauge" data-part="gauge"></section>
   </div>
 
-  <section class="panel chart-panel" data-i18n-attr="aria-label:ui.chart">
-    <div class="screen">
-      <div data-testid="chart-first"></div>
-      <div data-testid="chart-second" hidden></div>
-      <div data-testid="chart-first2" hidden></div>
-    </div>
-  </section>
-
-  <div class="panel rows-slot">
-    <div class="rows-hint" data-part="rows-hint">
-      <h2 data-i18n="ui.rows"></h2>
-      <p data-i18n="rows.hint"></p>
-      <p class="muted" data-i18n="ui.arrows"></p>
-    </div>
-    <section class="rows" data-testid="rows-panel" hidden>
-      <div class="rows-head">
-        <h2 data-part="rows-title"></h2>
-        <span class="mono" data-testid="rows-total"></span>
-        <button type="button" data-testid="rows-close" data-i18n="rows.close"></button>
+  <div class="bench">
+    <div class="panel control">
+      <div class="keys" role="group" data-i18n-attr="aria-label:test.label">
+        <button type="button" data-testid="test-first" data-i18n="test.first"></button>
+        <button type="button" data-testid="test-second" data-i18n="test.second"></button>
+        <button type="button" data-testid="test-first2" data-i18n="test.first2"></button>
       </div>
-      <p class="rows-empty" data-testid="rows-empty"></p>
-      <div class="frame screen" tabindex="0" role="region" data-i18n-attr="aria-label:ui.rows" data-part="rows-frame"><div data-part="rows-list"></div></div>
-      <div class="pager">
-        <button type="button" data-testid="rows-prev" data-i18n="rows.prev"></button>
-        <span class="mono muted" data-part="rows-range"></span>
-        <button type="button" data-testid="rows-next" data-i18n="rows.next"></button>
+      <div class="reading" data-part="reading"></div>
+    </div>
+
+    <section class="panel chart-panel" data-i18n-attr="aria-label:ui.chart">
+      <div class="screen">
+        <div data-testid="chart-first"></div>
+        <div data-testid="chart-second" hidden></div>
+        <div data-testid="chart-first2" hidden></div>
       </div>
     </section>
-  </div>
 
-  <div class="panel table-panel"><div class="frame" data-part="digits"></div></div>
+    <div class="panel rows-slot">
+      <div class="rows-hint" data-part="rows-hint">
+        <h2 data-i18n="ui.rows"></h2>
+        <p data-i18n="rows.hint"></p>
+        <p class="muted" data-i18n="ui.arrows"></p>
+        <div class="start" data-part="start"></div>
+      </div>
+      <section class="rows" data-testid="rows-panel" hidden>
+        <div class="rows-head">
+          <h2 data-part="rows-title"></h2>
+          <span class="mono" data-testid="rows-total"></span>
+          <button type="button" data-testid="rows-close" data-i18n="rows.close"></button>
+        </div>
+        <p class="rows-empty" data-testid="rows-empty"></p>
+        <div class="frame screen" tabindex="0" role="region" data-i18n-attr="aria-label:ui.rows" data-part="rows-frame"><div data-part="rows-list"></div></div>
+        <div class="pager">
+          <button type="button" data-testid="rows-prev" data-i18n="rows.prev"></button>
+          <span class="mono muted" data-part="rows-range"></span>
+          <button type="button" data-testid="rows-next" data-i18n="rows.next"></button>
+        </div>
+      </section>
+    </div>
+
+    <div class="panel table-panel"><div class="frame" data-part="digits"></div></div>
+
+    <section class="panel flags-panel">
+      <h2 data-part="flags-title"></h2>
+      <div class="flags" data-testid="flags"></div>
+    </section>
+
+    <section class="panel excluded-panel">
+      <h2 data-i18n="excluded.title"></h2>
+      <div class="excluded" data-part="excluded"></div>
+    </section>
+  </div>
 
   <section class="panel matrix-panel">
     <h2 data-i18n="ui.matrix"></h2>
@@ -155,15 +169,7 @@
     <div class="legend" data-part="matrix-legend"></div>
   </section>
 
-  <section class="panel third">
-    <h2><span data-i18n="flags.title"></span> <span class="muted" data-part="flags-test"></span></h2>
-    <div class="flags" data-testid="flags"></div>
-  </section>
-  <section class="panel third">
-    <h2 data-i18n="excluded.title"></h2>
-    <div class="excluded" data-part="excluded"></div>
-  </section>
-  <section class="panel third">
+  <section class="panel export-panel">
     <h2 data-i18n="export.title"></h2>
     <div class="exports">
       <button type="button" data-testid="export-report" data-i18n="export.report"></button>

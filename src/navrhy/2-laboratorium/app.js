@@ -6,7 +6,7 @@
   const { bind, view, fill, el } = BF;
   const TESTS = ['first', 'second', 'first2'];
   const AREAS = ['data', 'result', 'compare', 'explain'];
-  const CHART_HEIGHT = 340;
+  const CHART_HEIGHT = 290;
   const get = (name) => document.querySelector(`[data-testid="${name}"]`);
   const part = (name) => document.querySelector(`[data-part="${name}"]`);
   const wide = matchMedia('(min-width: 1024px)');
@@ -122,7 +122,7 @@
       const { select, reopen, remove } = view.datasetControls(d, s, { onSelect: () => show('result') });
       return el('li', { 'data-testid': `dataset-${i + 1}`, 'data-active': d.id === activeId ? '' : null },
         select,
-        el('p', {}, `${view.columnName(d)}, `, el('span', { class: 'mono' }, BF.t('count.numbers', { n: d.counts.used })), ', ',
+        el('p', {}, `${view.columnName(d)}, `, BF.t('count.numbers', { n: d.counts.used }), ', ',
           BF.t(`verdictShort.${d.verdict.code}`).toLowerCase()),
         el('div', { class: 'actions' }, reopen, remove));
     }));
@@ -197,7 +197,7 @@
   function renderMatrix(dataset) {
     const cells = [];
     const cell = (tag, testId, d, r, c) => {
-      const level = d.z === null ? 0 : Math.min(3, Math.floor(d.z));
+      const level = d.z === null ? 0 : Math.min(3, Math.floor(Math.abs(d.z)));
       const label = d.observed === null ? String(d.digit) : BF.t('chart.bar', {
         digit: String(d.digit), n: d.count, observed: BF.fmt.pct(d.observed), expected: BF.fmt.pct(d.expected) });
       const named = testId === 'first2' ? label : BF.t(testId === 'first' ? 'ui.firstDigit' : 'ui.secondDigit', { label });
@@ -289,24 +289,36 @@
       button.setAttribute('aria-pressed', String(shownIn(state, testId, Number(button.dataset.digit)) === 'exact'));
     }
     part('rows-hint').hidden = Boolean(chosen);
+    if (!chosen) renderStart(dataset, testId);
     renderReading(dataset, chosen);
+  }
+
+  // Kým nie je nič vybrané, miesto na riadky ponúkne číslice, pri ktorých sa oplatí začať.
+  function renderStart(dataset, testId) {
+    const { n, digits } = dataset.tests[testId];
+    const top = n ? [...digits].sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, 3) : [];
+    part('start').hidden = !top.length;
+    fill(part('start'), el('p', {}, BF.t('ui.start')), el('ul', {}, top.map((d) => el('li', {},
+      el('button', { type: 'button', onclick: async () => { await pick(testId, d.digit); view.keepFocus(`digit-${testId}-${d.digit}`); } },
+        el('strong', { class: 'mono' }, String(d.digit)), el('span', { class: 'mono' }, BF.fmt.pp(d.diff)))))));
   }
 
   function renderReading(dataset, chosen) {
     if (!chosen) { fill(part('reading'), el('p', { class: 'muted' }, BF.t('ui.pick'))); return; }
     const { fmt } = BF;
     const d = dataset.tests[chosen.testId].digits.find((x) => x.digit === chosen.digit);
-    const value = (key, text, kind) => el('div', { 'data-kind': kind }, el('dt', {}, BF.t(`table.${key}`)), el('dd', {}, text));
+    const value = (key, kind, ...text) => el('div', { 'data-kind': kind }, el('dt', {}, BF.t(`table.${key}`)), el('dd', {}, text));
     fill(part('reading'),
       el('p', { class: 'reading-digit' }, el('span', {}, BF.t(`test.${chosen.testId}`)), el('strong', { class: 'mono' }, String(d.digit))),
-      el('dl', {}, value('count', fmt.int(d.count)), value('observed', fmt.pct(d.observed), 'observed'),
-        value('expected', fmt.pct(d.expected), 'expected'), value('diff', fmt.pp(d.diff)), value('z', fmt.num(d.z, 2))),
-      d.flag ? el('p', { class: 'reading-flag' }, el('span', { class: `mark ${d.flag}`, 'aria-hidden': 'true' }), BF.t(`flag.${d.flag}`)) : null);
+      el('dl', {}, value('count', null, fmt.int(d.count)), value('observed', 'observed', fmt.pct(d.observed)),
+        value('expected', 'expected', fmt.pct(d.expected)),
+        value('diff', d.flag ? 'flag' : null, fmt.pp(d.diff),
+          d.flag ? el('span', { class: `mark ${d.flag}`, role: 'img', 'aria-label': BF.t(`flag.${d.flag}`) }) : null)));
   }
 
   function renderFlags(dataset, testId) {
     const { message, items } = view.flags(dataset, testId);
-    fill(part('flags-test'), BF.t(`test.${testId}`));
+    fill(part('flags-title'), `${BF.t('flags.title')}: ${BF.t(`testInline.${testId}`)}`);
     fill(get('flags'), el('p', {}, message), items.length ? el('ul', {}, items.map((x) => el('li', {},
       el('button', { type: 'button', 'data-digit': String(x.digit), onclick: () => pick(testId, x.digit) },
         el('span', { class: `mark ${x.flag}`, 'aria-hidden': 'true' }), el('span', { class: 'mono' }, x.text),
@@ -365,6 +377,8 @@
     const changed = (...keys) => !drawn || keys.some((k) => drawn[k] !== state[k]);
     const dataset = activeOf(state);
 
+    // Pohľad sa ukáže pred kreslením: skrytý rám nemá šírku a nedá sa posunúť na začiatok.
+    if (target === 'result') show('result');
     if (changed('lang')) BF.applyI18n(document);
     parts.forEach((p) => p.update(state));
     if (changed('lang')) { renderLaw(); renderSamples(); }
@@ -396,7 +410,6 @@
     drawn = state;
 
     if (target === 'import' || target === 'empty') show('data');
-    if (target === 'result') show('result');
     if (target === 'rows' && !arrows) revealRows();
   }
 
