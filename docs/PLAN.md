@@ -144,15 +144,24 @@ Každá úloha mení iba `src/navrhy/<id>/**` a `navrhy/<id>.html`. Fonty: woff2
 - [x] **U-14 Spis** `4-spis`: Oswald a Courier Prime. Záložky, stopy zoradené podľa odchýlky.
 - [x] **U-15 Porovnávač** `5-porovnavac`: systémové písmo. Triedená tabuľka, bočný panel, pustenie súboru kamkoľvek.
   - Všetky: AK-1 až AK-35 v rozhraní, AK-37.
+  - Odchýlky vo fontoch od pravidla „latin a latin-ext, rezy 400 a 700“:
+    - Rukopis má navyše kurzívu 400 (latin aj latin-ext) a v reze 400 podmnožiny `greek` a `extra` pre vzorce.
+    - Výprava má Baloo 2 len v reze 700, používa sa iba v nadpisoch.
+    - Laboratórium, Výprava a Spis nemajú vo vložených písmach niektoré znaky vzorcov (napr. χ, Σ, √, ᵢ), kreslí ich náhradné písmo. Na snímkach sú čitateľné, preto sa podmnožiny nepridali.
 
 ### Vlna G
 
-- [ ] **U-16 Rozcestník, README a záverečné overenie**
+- [x] **U-16 Rozcestník a záverečné overenie**
   - Súbory: `index.html`, `README.md`, `tests/e2e/index.spec.js`, `tests/e2e/zhoda.spec.js`.
   - `zhoda.spec.js` nahrá tie isté súbory do všetkých piatich a porovná `data-value` a `data-code`.
   - Celý build, `npm run check`, všetky testy. Ručne: súbor z Excelu alebo LibreOffice, otvorenie exportovaného CSV, vytlačené PDF.
   - Skúšobne vymeniť jednu ukážku za `.xlsx` podľa `docs/UKAZKY.md` a vrátiť ju späť.
   - AK-19, AK-32, AK-36.
+  - Doplnené oproti plánu:
+    - `README.md` nie je súčasťou tejto úlohy, píše ho release.
+    - Nový `tools/nahlady.cjs` vloží do `index.html` skutočné snímky návrhov a hash skriptu do CSP. Nie je v builde, lebo snímka závisí od písem počítača. Po zmene vzhľadu alebo ukážok ho treba spustiť ručne (UKAZKY.md, krok 5). Snímky sú slovenské aj v anglickej verzii.
+    - Opravy jadra z vývoja návrhov: nadpisy „Kedy zákon zvyčajne sedí“ a „Kedy zvyčajne nesedí“ vkladá `BF.bind.explain`; medzi číslom a jednotkou je nedeliteľná medzera; vyradená prázdna bunka je „riadok 5“ bez dvojbodky (`BF.view.example`, spoločné so správou); nadpis riadkov a popis tlačidla číslice povedia, či ide o prvú číslicu, druhú alebo dvojicu; stĺpce s rovnakým názvom majú v importe písmeno.
+    - Výmena ukážky za `.xlsx` je vyskúšaná na kópii mimo repozitára, súbor zapísal openpyxl. Import, CSV a PDF sú ručne overené so súborom z LibreOffice; súbor uložený skutočným Excelom ešte nikto nevyskúšal.
 
 Po U-7 a znova po U-16 matematik nezávisle prepočíta výsledky (režim B).
 

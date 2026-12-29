@@ -55,7 +55,7 @@
       'ui.note.first2': 'Dvojíc je 90, preto tento test potrebuje najviac čísel. Môže však ukázať aj odchýlku, ktorú prvá číslica skryje.',
       'ui.details.lead': 'Všetky testové hodnoty, vzorce, metodika a obmedzenia.',
 
-      'ui.discussion.range': 'Najmenšie a najväčšie číslo sú od seba {orders} rádu, prostredných 90 % čísel zaberá {spread} rádu. Zákon zvyčajne potrebuje rozsah cez viac rádov.',
+      'ui.discussion.range': 'Najmenšie a najväčšie číslo sú od seba {orders} rádu, prostredných 90\u00a0% čísel zaberá {spread} rádu. Zákon zvyčajne potrebuje rozsah cez viac rádov.',
       'ui.discussion.flags': 'Nápadné číslice podľa testov: {list}.',
       'ui.discussion.flagsItem': '{test} – {digits}',
       'ui.discussion.none': 'žiadna',

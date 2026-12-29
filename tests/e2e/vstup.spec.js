@@ -144,6 +144,21 @@ test('AK-7 prázdne pole ukáže výzvu', async ({ app }) => {
   }
 });
 
+test('AK-6 stĺpce s rovnakým názvom rozlíši písmeno stĺpca', async ({ app }) => {
+  await app.open();
+  await app.import(file('dvojnici.csv', 'Suma;Kus;Suma\n12;ks;310\n15;ks;420\n18;ks;530\n'));
+  const labels = async () => (await options(app.get('import-column'))).map(([, text]) => text.split(' (')[0]);
+  expect(await labels()).toEqual(['Suma, stĺpec A', 'Kus', 'Suma, stĺpec C']);
+  await app.lang('en');
+  expect(await labels()).toEqual(['Suma, column A', 'Kus', 'Suma, column C']);
+  await app.lang('sk');
+  await app.get('import-column').selectOption('2');
+  await expect(app.get('import-preview')).toContainText('530');
+  await app.confirm('dvojnici.csv');
+  await app.openRows('digit-first-3');
+  await expect(app.get('rows-item').first()).toContainText('310');
+});
+
 const DELIMITERS = [
   ['bodkociarka.csv', ';'], ['ciarka.csv', ','], ['tabulator.txt', '\t'], ['zvislitko.csv', '|'],
 ];

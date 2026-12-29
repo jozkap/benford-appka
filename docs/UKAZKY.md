@@ -132,9 +132,11 @@ npm test
 npm run test:e2e
 ```
 
+Na rozcestníku sú snímky návrhov so starými ukážkami. Obnoví ich `NODE_PATH="$(npm root -g)" node tools/nahlady.cjs`; treba globálny Playwright.
+
 Potom otvor niektorý súbor z `navrhy/`, klikni na novú ukážku a pozri názov, popis, zdroj a počet použitých čísel. Prepni aj angličtinu.
 
-Do gitu patria spolu: `data/ukazky/`, `tests/reference/`, `docs/MATH.md`, tabuľka „Čo je tam teraz“ v tomto súbore a hotové HTML v `navrhy/`.
+Do gitu patria spolu: `data/ukazky/`, `tests/reference/`, `docs/MATH.md`, tabuľka „Čo je tam teraz“ v tomto súbore, hotové HTML v `navrhy/` a `index.html`.
 
 ## Keď niečo zlyhá
 

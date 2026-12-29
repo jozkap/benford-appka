@@ -25,7 +25,7 @@ test('názov stĺpca bez hlavičky a počty s kotvami', () => {
 test('vyradené: príklady s riadkom, dlhá hodnota skrátená', () => {
   const list = view.excluded(dataset(['15', 'x'.repeat(200), '', '27']));
   assert.deepEqual(list.map((x) => [x.anchor, x.value]), [['excluded-empty', 1], ['excluded-text', 1]]);
-  assert.deepEqual(list[0].examples, ['riadok 4:']);
+  assert.deepEqual(list[0].examples, ['riadok 4'], 'prázdna bunka nemá hodnotu, ani dvojbodku');
   assert.equal(list[1].examples[0], `riadok 3: ${'x'.repeat(59)}…`);
 });
 

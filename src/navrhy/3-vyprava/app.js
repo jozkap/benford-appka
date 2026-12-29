@@ -480,14 +480,6 @@
   part('guess-why').addEventListener('click', () => page('why'));
   part('guess-back').addEventListener('click', () => page('guess'));
 
-  // Posledné dva odseky vysvetlenia sú odpovede na otázky, ktoré spoločný text nemá.
-  function nameExplain() {
-    const [when, whenNot] = [...get('explain-text').children].slice(-2);
-    when.prepend(el('strong', {}, t('explain.whenTitle')), ' ');
-    whenNot.prepend(el('strong', {}, t('explain.whenNotTitle')), ' ');
-  }
-  get('explain-rate').addEventListener('input', nameExplain);
-
   // ---- výsledok ----
 
   for (const id of TESTS) get(`test-${id}`).addEventListener('click', () => s.setTest(id));
@@ -611,7 +603,7 @@
     prev = state;
     parts.forEach((p) => p.update(state));
     const changed = (...keys) => !drawn || drawn.lang !== state.lang || keys.some((k) => drawn[k] !== state[k]);
-    if (changed()) { renderSamples(); guess.update(); nameExplain(); }
+    if (changed()) { renderSamples(); guess.update(); }
     if (changed('datasets')) renderDatasets(state);
     if (drawn && drawn.activeId !== state.activeId) excludedOpen = false;
     if (changed('datasets', 'activeId')) renderResult(state);

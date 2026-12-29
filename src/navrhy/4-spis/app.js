@@ -134,7 +134,7 @@
       el('h3', {}, BF.t('ui.moreTraces')),
       el('div', { class: 'chips' }, rest.map((d) => el('button', { type: 'button', class: 'chip', 'data-flag': d.flag,
         'data-testid': `trace-${testId}-${d.digit}`, onclick: () => openRows(testId, d.digit),
-        'aria-label': `${BF.t('table.showRowsPair', { digit: String(d.digit) })}, ${fmt.pp(d.diff)}${d.flag ? `, ${BF.t(`flag.${d.flag}`)}` : ''}` },
+        'aria-label': `${BF.t('table.showRows.first2', { digit: String(d.digit) })}, ${fmt.pp(d.diff)}${d.flag ? `, ${BF.t(`flag.${d.flag}`)}` : ''}` },
       el('strong', {}, String(d.digit)), ` ${fmt.pp(d.diff)}`))),
     ] : null);
     const { message, items } = view.flags(dataset, testId);

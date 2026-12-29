@@ -47,6 +47,10 @@
     };
   }
 
+  // Prázdna bunka nemá čo ukázať, zostane len číslo riadka bez dvojbodky.
+  const example = ({ row, raw }) => (raw.trim() === '' ? BF.t('excluded.exampleEmpty', { row: String(row) })
+    : BF.t('excluded.example', { row: String(row), value: cut(raw) }));
+
   const counts = ({ counts: c }) => ['total', 'used', 'excluded'].map((key) => (
     { key, anchor: `count-${key}`, label: BF.t(`count.${key}`), text: BF.fmt.int(c[key]), value: c[key] }));
 
@@ -55,7 +59,7 @@
 
   const excluded = (dataset) => dataset.excluded.map(({ reason, count, examples }) => ({
     key: reason, anchor: `excluded-${reason}`, label: BF.msg('reason', { code: reason }), text: BF.fmt.int(count), value: count,
-    examples: examples.map(({ row, raw }) => BF.t('excluded.example', { row: String(row), value: cut(raw) }).trim()),
+    examples: examples.map(example),
   }));
 
   function flags(dataset, testId) {
@@ -123,7 +127,7 @@
           type: 'button', onclick: () => onDigit(d.digit),
           'data-testid': `digit-${testId}-${d.digit}`, 'data-count': d.count, 'data-flag': d.flag,
           'data-linked': state === 'linked' ? 'true' : null, 'aria-pressed': String(state === 'exact'),
-          'aria-label': BF.t(pairs ? 'table.showRowsPair' : 'table.showRows', { digit: String(d.digit) }),
+          'aria-label': BF.t(`table.showRows.${testId}`, { digit: String(d.digit) }),
         }, String(d.digit));
         return BF.el('tr', { 'data-flag': d.flag, 'data-state': state },
           BF.el('th', { scope: 'row' }, button),
@@ -204,6 +208,6 @@
 
   BF.view = {
     value, columnName, sample, counts, warnings, excluded, flags, stats, method,
-    digitsTable, compareTable, sizesDiffer, datasetControls, next, focus, keepFocus, cut,
+    digitsTable, compareTable, sizesDiffer, datasetControls, next, focus, keepFocus, cut, example,
   };
 })();

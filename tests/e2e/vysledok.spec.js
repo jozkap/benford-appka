@@ -191,10 +191,26 @@ test('AK-20 počty a vyradené hodnoty podľa dôvodu s príkladmi', async ({ ap
     await app.expectValue(`excluded-${reason}`, examples.length);
     const item = await app.show(`excluded-${reason}`);
     await expect(item).toContainText(msg('reason', { code: reason }));
-    for (const { row, raw } of examples) await expect(item).toContainText(t('excluded.example', { row, value: raw }).trim());
+    for (const { row, raw } of examples) {
+      await expect(item).toContainText(raw === '' ? t('excluded.exampleEmpty', { row }) : t('excluded.example', { row, value: raw }));
+      if (raw === '') await expect(item, 'visiaca dvojbodka').not.toContainText(`${t('excluded.exampleEmpty', { row })}:`);
+    }
   }
   const shown = await page.locator('[data-testid^="excluded-"]').filter({ visible: true }).count();
   expect(shown).toBe(Object.keys(vyradene.excluded).length);
+});
+
+test('AK-23 nadpis riadkov rozlíši prvú číslicu, druhú číslicu a dvojicu', async ({ app }) => {
+  await app.open();
+  await app.add(ucty);
+  for (const lang of ['sk', 'en']) {
+    await app.lang(lang);
+    for (const [id, digit] of [['first', 1], ['second', 0], ['first2', 10]]) {
+      await app.selectTest(id);
+      await app.openRows(`digit-${id}-${digit}`);
+      await expect(app.get('rows-panel')).toContainText(t(`rows.title.${id}`, { digit: String(digit) }));
+    }
+  }
 });
 
 test('AK-23 riadky číslice: počet, obsah, stránkovanie po 50 a zavretie', async ({ app }) => {

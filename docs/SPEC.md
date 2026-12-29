@@ -49,7 +49,7 @@ Overené spikom v Chromiu na `file://`: Worker z Blobu, `deflate-raw`, dekódova
 ### Štruktúra
 
 ```
-index.html                    rozcestník (ručne písaný, samostatný)
+index.html                    rozcestník (ručne písaný, samostatný; náhľady a hash doplní tools/nahlady.cjs)
 navrhy/<id>.html              hotové návrhy, commitujú sa (dist/ a build/ sú v .gitignore)
 src/core/*.js                 spoločné jadro
 src/navrhy/<id>/              index.html, style.css, app.js, i18n.js, fonts/
@@ -385,7 +385,7 @@ Funkcie `BF.bind` sa volajú raz, nájdu si kotvy v `root` a vrátia `{update(st
 | `.status(root, s)` | `status`: práca, vyhodnotené, odstránené |
 | `.notices(root, s)` | `notice` a `notice-dismiss` do `[data-part="notices"]`, ktorý má v HTML `role="alert"` |
 | `.details(root, {open})` | `details-toggle` a skrytie `details-panel`; obsah panela plní návrh |
-| `.rows(root, s, {render})` | `rows-*`. Riadky idú do `[data-part="rows-list"]`, nepovinné sú `rows-title` a `rows-range` (tiež `data-part`). `render(dataset, rows)` nahradí tabuľku vlastnou podobou |
+| `.rows(root, s, {render})` | `rows-*`. Riadky idú do `[data-part="rows-list"]`, nepovinné sú `rows-title` (text `rows.title.<test>` povie, či ide o prvú číslicu, druhú alebo dvojicu) a `rows-range` (tiež `data-part`). `render(dataset, rows)` nahradí tabuľku vlastnou podobou |
 | `.exports(root, s)` | `export-png`, `export-csv`, `export-report` |
 | `.compare(root, s, {table, chart})` | `compare-*`; tabuľka ide do `[data-part="compare-table"]`, s `table: false` ju kreslí návrh. `[data-part="compare-content"]` sa pri menej než dvoch súboroch skryje. Vráti aj `toggle(dataset, n)`: zaškrtávacie pole `compare-toggle-<n>` |
 | `.explain(root, s, {chart})` | `explain-*`; rozsah a začiatok posuvníka určí HTML, `[data-part="explain-rate-value"]` je nepovinný |
@@ -436,10 +436,10 @@ Návrhy nemusia ukazovať všetko naraz, testy však potrebujú jednu spoločnú
 Texty a formát sú z `BF.t`, `BF.msg` a `BF.fmt`, aby sa dali overiť vo všetkých návrhoch rovnako.
 
 - `status`: je v HTML od začiatku; počas práce viditeľný text `busy.*`, po vyhodnotení `status.done` s názvom datasetu. `notice`: `BF.msg('error', notice)`.
-- `dataset-<n>` obsahuje názov datasetu. Možnosti v `import-column` majú text `import.columnOption`, skrytý hárok `import.sheetHidden`.
+- `dataset-<n>` obsahuje názov datasetu. Možnosti v `import-column` majú text `import.columnOption`; stĺpce s rovnakým názvom sa rozlíšia písmenom (`import.columnRepeated`). Skrytý hárok má text `import.sheetHidden`.
 - `import-progress`: `import.progress`. `import-count` má `data-value` s počtom použiteľných čísel. `import-preview` ukazuje pôvodné bunky a `value` cez `BF.fmt.num`. `import-warning` a `import-error` sú jeden prvok so všetkými správami; do `import-warning` patrí aj `import.transposed`.
 - `verdict` obsahuje všetky vety z `BF.verdictText` v ich poradí.
-- `excluded-<reason>` má `data-value` s počtom a obsahuje dôvod a príklady `excluded.example`.
+- `excluded-<reason>` má `data-value` s počtom a obsahuje dôvod a príklady `excluded.example`, pri prázdnej bunke `excluded.exampleEmpty`.
 - `digits-<test>` je `<table>` s `<thead>`, každá číslica má vlastný `<tr>` s tlačidlom `digit-*`, počtom (`fmt.int`), podielmi (`fmt.pct`) a rozdielom (`fmt.pp`), všetko s predvoleným zaokrúhlením. Riadok nápadnej číslice obsahuje text `flag.high` alebo `flag.low`, viditeľný alebo ako `aria-label` značky. Vybraná číslica má `aria-pressed="true"`.
 - `flags` patrí testu, na ktorý sa naposledy kliklo: `flags.item` a smer pri každej nápadnej číslici, inak `flags.none` alebo `flags.too_few`.
 - Podrobnosti: chí-kvadrát a kritická hodnota na 3 miesta, MAD na 5, p cez `BF.fmt.p`; hodnota, ktorá neexistuje (`null`), má prázdny `data-value` a pomlčku.
@@ -448,7 +448,7 @@ Texty a formát sú z `BF.t`, `BF.msg` a `BF.fmt`, aby sa dali overiť vo všetk
 - `compare-table` má všetky súbory; `compare-chart`, `compare-size-warning` a `compare-export-csv` len zaškrtnuté. `compare-test` nezávisí od testu zvoleného vo výsledku.
 - `export-png` ukladá graf testu, na ktorý sa naposledy kliklo; `export-csv` a `export-report` aktívny dataset; `compare-export-csv` porovnanie podľa `compare-test`.
 - `sample-<id>` je tlačidlo. Názov, pôvod a označenie `sample.generated` alebo `sample.real` sú v ňom alebo vo viditeľnom prvku, na ktorý ukazuje jeho `aria-describedby`.
-- `explain-rate` má hodnotu v percentách na krok. `explain-text` obsahuje `explain.live` (500 krokov), `explain.why` a `explain.whenNot`; po zmene posuvníka sa mení hneď.
+- `explain-rate` má hodnotu v percentách na krok. `explain-text` obsahuje `explain.live` (500 krokov), `explain.why`, `explain.when` a `explain.whenNot`, posledné dva s nadpismi `explain.whenTitle` a `explain.whenNotTitle` (vkladá ich `BF.bind.explain`); po zmene posuvníka sa mení hneď.
 - `document.title` sa prekladá tiež.
 
 ### Kotvy len pre jeden návrh

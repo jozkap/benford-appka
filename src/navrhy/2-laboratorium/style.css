@@ -355,6 +355,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
 .rate-scale span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
 .explain-text { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 32px; }
 .explain-text p:first-child { grid-column: 1 / -1; font-size: 17px; }
+.explain-text h3 { margin-bottom: 4px; }
 
 @media (min-width: 1024px) {
   .input[hidden] + .sources :is(.samples, .datasets) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }

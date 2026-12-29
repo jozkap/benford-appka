@@ -104,6 +104,12 @@
         BF.el('td', {}, line.reason ? BF.msg('reason', { code: line.reason }) : line.value === null ? '' : BF.fmt.num(line.value))))));
   }
 
+  // Stĺpce s rovnakým názvom rozlíši písmeno, ktoré majú aj v Exceli a v hlavičke ukážky.
+  function columnLabel({ index, label, letter }, columns) {
+    if (label && columns.some((c) => c.index !== index && c.label === label)) return BF.t('import.columnRepeated', { name: label, letter });
+    return BF.view.columnName({ columnLabel: label, columnLetter: letter });
+  }
+
   function importPanel(root, s) {
     const panel = find(root, 'import-panel');
     const at = anchors(root, 'import', ['name', 'progress', 'sheet', 'column', 'header', 'delimiter', 'format',
@@ -131,7 +137,7 @@
         const pick = (select, list, value) => options(select, list, waiting ? select.value : String(value));
         pick(at.sheet, source.sheets.map((x, i) => [String(i), x.hidden ? BF.t('import.sheetHidden', { name: x.name }) : x.name]), sheet);
         pick(at.column, source.columns.map((c) => [String(c.index),
-          BF.t('import.columnOption', { label: BF.view.columnName({ columnLabel: c.label, columnLetter: c.letter }), n: c.numericCount })]), column ?? '');
+          BF.t('import.columnOption', { label: columnLabel(c, source.columns), n: c.numericCount })]), column ?? '');
         pick(at.delimiter, DELIMITERS.map((x) => [x, BF.t(`delimiter.${x}`)]), delimiter ?? '');
         pick(at.format, FORMATS.map((x) => [x, BF.t(`format.${x}`)]), numberFormat);
         if (!waiting) at.header.checked = header;
@@ -255,7 +261,7 @@
         panel.setAttribute('aria-busy', String(Boolean(chosen) && !page));
         at.empty.hidden = !page || page.total > 0;
         BF.fill(at.empty, BF.t('rows.empty'));
-        if (title && chosen) BF.fill(title, BF.t(chosen.testId === 'first2' ? 'rows.titlePair' : 'rows.title', { digit: String(chosen.digit) }));
+        if (title && chosen) BF.fill(title, BF.t(`rows.title.${chosen.testId}`, { digit: String(chosen.digit) }));
         if (!page) {
           BF.fill(list);
           BF.fill(at.total);
@@ -360,8 +366,9 @@
       if (label) BF.fill(label, rateText);
       BF.fill(at.text, [
         BF.t('explain.live', { rate, share: BF.fmt.pct(shares[0]), steps, expected: BF.fmt.pct(BF.stats.expected('first')[0]) }),
-        note && BF.t(`explain.${note}`), BF.t('explain.why'), BF.t('explain.when'), BF.t('explain.whenNot'),
-      ].filter(Boolean).map((text) => BF.el('p', {}, text)));
+        note && BF.t(`explain.${note}`), BF.t('explain.why'),
+      ].filter(Boolean).map((text) => BF.el('p', {}, text)),
+      ['when', 'whenNot'].map((key) => BF.el('div', {}, BF.el('h3', {}, BF.t(`explain.${key}Title`)), BF.el('p', {}, BF.t(`explain.${key}`)))));
       BF.chart.mount(at.chart, { kind: 'explain', shares, observedLabel: BF.t('chart.sequence') }, chartOptions);
     };
     on(at.rate, 'input', draw);

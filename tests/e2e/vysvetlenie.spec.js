@@ -25,7 +25,18 @@ function shareOfOnes(ratePct) {
 test('AK-30 vysvetlenie bez dát reaguje na posuvník', async ({ app }) => {
   await app.open();
   const text = await app.show('explain-text');
-  for (const key of ['explain.why', 'explain.whenNot']) await expect(text).toContainText(t(key));
+  for (const key of ['explain.why', 'explain.when', 'explain.whenNot']) await expect(text).toContainText(t(key));
+  // Odseky „kedy áno“ a „kedy nie“ majú každý svoj nadpis, práve raz aj po zmene jazyka a posuvníka.
+  const headed = async () => {
+    for (const key of ['explain.when', 'explain.whenNot']) {
+      await expect(text.getByRole('heading', { name: t(`${key}Title`), exact: true })).toHaveCount(1);
+      expect((await text.textContent()).split(t(`${key}Title`)), key).toHaveLength(2);
+    }
+  };
+  await headed();
+  await app.lang('en');
+  await headed();
+  await app.lang('sk');
   const rate = await app.show('explain-rate');
   await expect(rate).toHaveAttribute('type', 'range');
   const range = await rate.evaluate((n) => ({ min: Number(n.min), max: Number(n.max), step: Number(n.step) || 1, value: Number(n.value) }));
@@ -44,6 +55,7 @@ test('AK-30 vysvetlenie bez dát reaguje na posuvník', async ({ app }) => {
     await expect.poll(picture, 'graf sa má zmeniť').not.toBe(seen.at(-1));
     seen.push(await picture());
   }
+  await headed();
   // Ten istý krok klávesnicou
   await app.get('explain-rate').focus();
   await app.page.keyboard.press('ArrowLeft');

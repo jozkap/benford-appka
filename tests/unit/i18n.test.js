@@ -40,6 +40,30 @@ test('SK a EN majú rovnaké kľúče, neprázdne texty a rovnaké parametre', (
   }
 });
 
+test('medzi číslom a jednotkou nie je obyčajná medzera', () => {
+  const loose = /[\d}] (?:%|€|[kM]B\b|cm\b)/;
+  assert.match('30 %', loose);
+  assert.match('asi {share} % čísel', loose);
+  assert.doesNotMatch('30\u00a0%', loose);
+  for (const lang of ['sk', 'en']) {
+    assert.deepEqual(BF.i18n.keys(lang).filter((key) => loose.test(BF.i18n.raw(lang, key))), [], lang);
+  }
+  for (const id of fs.readdirSync(NAVRHY)) {
+    assert.doesNotMatch(fs.readFileSync(path.join(NAVRHY, id, 'i18n.js'), 'utf8'), loose, id);
+  }
+});
+
+test('nadpis riadkov povie, o ktorú číslicu ide', () => {
+  const say = (testId, digit) => ['rows.title', 'table.showRows'].map((key) => BF.t(`${key}.${testId}`, { digit: String(digit) }));
+  assert.deepEqual(say('first', 4), ['Riadky s prvou číslicou 4', 'Ukázať riadky s prvou číslicou 4']);
+  assert.deepEqual(say('second', 0), ['Riadky s druhou číslicou 0', 'Ukázať riadky s druhou číslicou 0']);
+  assert.deepEqual(say('first2', 48), ['Riadky s dvojicou 48', 'Ukázať riadky s dvojicou 48']);
+  inLang('en', () => {
+    assert.deepEqual([say('first', 4)[0], say('second', 0)[0], say('first2', 48)[0]],
+      ['Rows with first digit 4', 'Rows with second digit 0', 'Rows starting with 48']);
+  });
+});
+
 test('tvary po číslovke: slovenčina tri, angličtina dva', () => {
   for (const [lang, count] of [['sk', 3], ['en', 2]]) {
     for (const key of BF.i18n.keys(lang)) {

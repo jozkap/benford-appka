@@ -327,15 +327,6 @@
       el('span', {}, String(i + 1)), el('span', { class: 'share', style: { width: `${(share * 100 / 0.302).toFixed(1)}%` } }), el('span', {}, fmt.pct(share)))));
   }
 
-  // Posledné dva odseky vysvetlenia hovoria, kedy zákon sedí a kedy nie; bez nadpisu by neboli jasné.
-  function headExplanation() {
-    const texts = [...get('explain-text').querySelectorAll('p')];
-    if (get('explain-text').querySelector('h3')) return;
-    texts.at(-2).before(el('h3', {}, t('explain.whenTitle')));
-    texts.at(-1).before(el('h3', {}, t('explain.whenNotTitle')));
-  }
-  get('explain-rate').addEventListener('input', headExplanation);
-
   function render(state) {
     const target = view.next(prev, state);
     prev = state;
@@ -346,7 +337,6 @@
     if (changed('lang')) {
       renderSamples();
       renderLaw();
-      headExplanation();
     }
     if (changed('lang', 'datasets', 'activeId')) renderDatasets(state);
     if (changed('lang', 'datasets', 'activeId', 'pending')) {

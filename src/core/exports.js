@@ -342,8 +342,7 @@
       dataset.excluded.length
         ? grid([{ text: BF.t('excluded.reason') }, { text: BF.t('excluded.count'), num: true }, { text: BF.t('excluded.examples') }],
           dataset.excluded.map((e) => [BF.msg('reason', { code: e.reason }), fmt.int(e.count),
-            e.examples.map((x) => (x.raw === '' ? `${BF.t('import.row').toLowerCase()} ${x.row}`
-              : BF.t('excluded.example', { row: String(x.row), value: BF.view.cut(x.raw) }))).join('; ')]))
+            e.examples.map(BF.view.example).join('; ')]))
         : BF.el('p', {}, BF.t('excluded.none')),
       TEST_IDS.map((id) => testSection(dataset, id, theme)));
   }

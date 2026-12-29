@@ -12,6 +12,7 @@
 // Zápis v texte: {meno} vloží parameter, {n|hodnota|hodnoty|hodnôt} tvar podľa čísla n.
 // Slovenčina má tvary 1 | 2 až 4 | ostatné, angličtina 1 | ostatné. Celé čísla sa formátujú samé,
 // ostatné treba odovzdať už cez BF.fmt. Parameter tests je pole TestId a vypíše sa menami testov.
+// Medzi číslom a jednotkou (%, €, MB) je \u00a0, aby sa na konci riadka neroztrhli; stráži to unit test.
 // Používateľa oslovujeme všade vykaním, ako MATH.md.
 (function () {
   'use strict';
@@ -62,7 +63,7 @@
     'input.title': ['Vložte čísla', 'Add your numbers'],
     'input.choose': ['Vybrať súbory', 'Choose files'],
     'input.drop': ['Súbory môžete pretiahnuť sem.', 'You can also drop files here.'],
-    'input.formats': ['CSV, TXT alebo XLSX, najviac 50 MB', 'CSV, TXT or XLSX, up to 50 MB'],
+    'input.formats': ['CSV, TXT alebo XLSX, najviac 50\u00a0MB', 'CSV, TXT or XLSX, up to 50\u00a0MB'],
     'input.pasteLabel': ['Alebo vložte čísla zo schránky', 'Or paste numbers from the clipboard'],
     'input.pasteHint': [
       'Každé číslo na nový riadok alebo celé stĺpce skopírované z Excelu.',
@@ -84,6 +85,7 @@
     'import.columnOption': [
       '{label} ({n} {n|číslo|čísla|čísel})', '{label} ({n} {n|number|numbers})'],
     'import.columnUntitled': ['Stĺpec {letter}', 'Column {letter}'],
+    'import.columnRepeated': ['{name}, stĺpec {letter}', '{name}, column {letter}'],
     'import.header': ['Prvý riadok obsahuje názvy stĺpcov', 'The first row contains column names'],
     'import.delimiter': ['Oddeľovač stĺpcov', 'Column separator'],
     'import.format': ['Desatinný znak', 'Decimal mark'],
@@ -130,6 +132,7 @@
     'excluded.count': ['Počet', 'Count'],
     'excluded.examples': ['Príklady', 'Examples'],
     'excluded.example': ['riadok {row}: {value}', 'row {row}: {value}'],
+    'excluded.exampleEmpty': ['riadok {row}', 'row {row}'],
     'excluded.none': ['Žiadna hodnota nebola vyradená.', 'No values were excluded.'],
 
     // MATH.md, 3.4
@@ -269,8 +272,8 @@
       'Súbor sa nedá prečítať, pravdepodobne je poškodený. Otvorte ho v Exceli a uložte znova ako .xlsx.',
       'The file cannot be read and is probably damaged. Open it in Excel and save it again as .xlsx.'],
     'error.file_too_large': [
-      'Súbor je väčší než 50 MB. Skopírujte potrebný stĺpec do menšieho súboru.',
-      'The file is larger than 50 MB. Copy the column you need into a smaller file.'],
+      'Súbor je väčší než 50\u00a0MB. Skopírujte potrebný stĺpec do menšieho súboru.',
+      'The file is larger than 50\u00a0MB. Copy the column you need into a smaller file.'],
     'error.sheet_too_large': [
       'Tabuľka je na spracovanie v prehliadači príliš veľká. Skopírujte potrebný stĺpec do nového súboru.',
       'The table is too large to process in the browser. Copy the column you need into a new file.'],
@@ -299,8 +302,9 @@
     'table.flag': ['Nápadnosť', 'Notable'],
     'table.caption': [
       '{test}: pozorované a očakávané podiely', '{test}: observed and expected shares'],
-    'table.showRows': ['Ukázať riadky s číslicou {digit}', 'Show rows with digit {digit}'],
-    'table.showRowsPair': ['Ukázať riadky s dvojicou {digit}', 'Show rows starting with {digit}'],
+    'table.showRows.first': ['Ukázať riadky s prvou číslicou {digit}', 'Show rows with first digit {digit}'],
+    'table.showRows.second': ['Ukázať riadky s druhou číslicou {digit}', 'Show rows with second digit {digit}'],
+    'table.showRows.first2': ['Ukázať riadky s dvojicou {digit}', 'Show rows starting with {digit}'],
     'flags.title': ['Nápadné číslice', 'Notable digits'],
     'flags.intro': [
       'Tieto číslice sa od očakávania líšia viac, než by sa dalo ľahko vysvetliť náhodou. Oplatí sa preveriť, prečo.',
@@ -332,7 +336,7 @@
     'details.skipped': ['Preskočené krátke čísla', 'Short numbers skipped'],
     'details.minExpected': ['Najmenšia očakávaná početnosť', 'Smallest expected count'],
     'details.range': ['Najmenšia a najväčšia veľkosť čísla', 'Smallest and largest magnitude'],
-    'details.spread': ['90 % čísel je v rozpätí (rády)', '90% of numbers span (orders of magnitude)'],
+    'details.spread': ['90\u00a0% čísel je v rozpätí (rády)', '90% of numbers span (orders of magnitude)'],
     'details.unreliable': ['orientačne, málo dát', 'approximate, too few data'],
     'details.significant': [
       'Náhodou sa taký rozdiel ľahko vysvetliť nedá (p < 0,05).',
@@ -399,12 +403,13 @@
       'Druhá číslica je slabý test. Aj celkom rovnomerné druhé číslice môžu mať MAD v pásme prijateľnej zhody.',
       'The second digit is a weak test. Even perfectly uniform second digits can have an acceptable MAD.'],
     'limits.bounds': [
-      'Umelé minimum alebo maximum, napríklad iba faktúry nad 100 €, appka spoľahlivo nespozná.',
+      'Umelé minimum alebo maximum, napríklad iba faktúry nad 100\u00a0€, appka spoľahlivo nespozná.',
       'The app cannot reliably recognise an artificial minimum or maximum, such as only invoices above €100.'],
 
     // Riadky z dát
-    'rows.title': ['Riadky s číslicou {digit}', 'Rows with digit {digit}'],
-    'rows.titlePair': ['Riadky s dvojicou {digit}', 'Rows starting with {digit}'],
+    'rows.title.first': ['Riadky s prvou číslicou {digit}', 'Rows with first digit {digit}'],
+    'rows.title.second': ['Riadky s druhou číslicou {digit}', 'Rows with second digit {digit}'],
+    'rows.title.first2': ['Riadky s dvojicou {digit}', 'Rows starting with {digit}'],
     'rows.total': ['{n} {n|riadok|riadky|riadkov}', '{n} {n|row|rows}'],
     'rows.range': ['{from} až {to} z {total}', '{from} to {to} of {total}'],
     'rows.row': ['Riadok', 'Row'],
@@ -480,7 +485,7 @@
     // Vysvetlenie zákona
     'explain.title': ['Prečo je jednotka najčastejšia', 'Why 1 is the most common first digit'],
     'explain.law': [
-      'V mnohých súboroch čísel sa prvé číslice nevyskytujú rovnako často. Jednotkou začína asi 30 % čísel, deviatkou len necelých 5 %. Tomu hovoríme Benfordov zákon.',
+      'V mnohých súboroch čísel sa prvé číslice nevyskytujú rovnako často. Jednotkou začína asi 30\u00a0% čísel, deviatkou len necelých 5\u00a0%. Tomu hovoríme Benfordov zákon.',
       "In many collections of numbers, first digits are not equally common. About 30% of the numbers start with 1 and fewer than 5% with 9. This is called Benford's law."],
     'explain.why': [
       'Predstavte si číslo, ktoré stále rastie rovnakým tempom. Aby sa z 1 dostalo na 2, musí sa zdvojnásobiť. Z 9 na 10 mu stačí narásť o devätinu. Preto začína jednotkou najdlhšie a deviatkou najkratšie.',
@@ -505,7 +510,7 @@
       'Pri pridelených číslach, ako sú telefóny, PSČ a poradové čísla. Ani pri dátach s úzkym rozsahom, ako je výška ľudí, alebo s umelým minimom či maximom.',
       'With assigned numbers such as phone numbers, postcodes and serial numbers. Nor with data in a narrow range, such as human height, or with an artificial minimum or maximum.'],
     'explain.askBounds': [
-      'Majú vaše dáta umelú hranicu, napríklad iba faktúry nad 100 €? Odchýlka potom môže pochádzať z nej.',
+      'Majú vaše dáta umelú hranicu, napríklad iba faktúry nad 100\u00a0€? Odchýlka potom môže pochádzať z nej.',
       'Do your data have an artificial limit, such as only invoices above €100? A deviation may then come from that limit.'],
   };
 

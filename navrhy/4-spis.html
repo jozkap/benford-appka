@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/4-spis/ a src/core/. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m0wf1xQx3dBsOJJn2Vxk8Ty+T3ypUsJFI78FeYsUGWo=' 'sha256-lxvMPM+DaEcKtHXvuKpG2Hlqx+jhToLOqOtnlikW4qs=' 'sha256-aUiAIVnzIL1uAUSRzSn3Uyv8SBt5rLE3Bn04gpS+TbU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m0wf1xQx3dBsOJJn2Vxk8Ty+T3ypUsJFI78FeYsUGWo=' 'sha256-O7KHJRUER/nDp/TJcTHjB+RIehi2k5i6o7XeL/a4RXM=' 'sha256-cIcw28TIk1odAJ9aohd0rIbXXhyIbTVLkbAUm8U2oMw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="ui.title">Spis – Benfordov zákon</title>
 <!-- Vložené písma: Oswald, Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont);
@@ -344,6 +344,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
 .rate output { font-weight: 700; }
 .rate input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; accent-color: var(--blue); }
 [data-testid="explain-text"] { display: grid; gap: 14px; }
+[data-testid="explain-text"] h3 { margin-bottom: 4px; }
 [data-testid="explain-text"] p:first-child { padding: 12px 16px; background: #F6E9C8; }
 
 /* pečiatka dopadne raz, keď sa otvorí zhrnutie */
@@ -2600,6 +2601,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
 // Zápis v texte: {meno} vloží parameter, {n|hodnota|hodnoty|hodnôt} tvar podľa čísla n.
 // Slovenčina má tvary 1 | 2 až 4 | ostatné, angličtina 1 | ostatné. Celé čísla sa formátujú samé,
 // ostatné treba odovzdať už cez BF.fmt. Parameter tests je pole TestId a vypíše sa menami testov.
+// Medzi číslom a jednotkou (%, €, MB) je \u00a0, aby sa na konci riadka neroztrhli; stráži to unit test.
 // Používateľa oslovujeme všade vykaním, ako MATH.md.
 (function () {
   'use strict';
@@ -2650,7 +2652,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
     'input.title': ['Vložte čísla', 'Add your numbers'],
     'input.choose': ['Vybrať súbory', 'Choose files'],
     'input.drop': ['Súbory môžete pretiahnuť sem.', 'You can also drop files here.'],
-    'input.formats': ['CSV, TXT alebo XLSX, najviac 50 MB', 'CSV, TXT or XLSX, up to 50 MB'],
+    'input.formats': ['CSV, TXT alebo XLSX, najviac 50\u00a0MB', 'CSV, TXT or XLSX, up to 50\u00a0MB'],
     'input.pasteLabel': ['Alebo vložte čísla zo schránky', 'Or paste numbers from the clipboard'],
     'input.pasteHint': [
       'Každé číslo na nový riadok alebo celé stĺpce skopírované z Excelu.',
@@ -2672,6 +2674,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
     'import.columnOption': [
       '{label} ({n} {n|číslo|čísla|čísel})', '{label} ({n} {n|number|numbers})'],
     'import.columnUntitled': ['Stĺpec {letter}', 'Column {letter}'],
+    'import.columnRepeated': ['{name}, stĺpec {letter}', '{name}, column {letter}'],
     'import.header': ['Prvý riadok obsahuje názvy stĺpcov', 'The first row contains column names'],
     'import.delimiter': ['Oddeľovač stĺpcov', 'Column separator'],
     'import.format': ['Desatinný znak', 'Decimal mark'],
@@ -2718,6 +2721,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
     'excluded.count': ['Počet', 'Count'],
     'excluded.examples': ['Príklady', 'Examples'],
     'excluded.example': ['riadok {row}: {value}', 'row {row}: {value}'],
+    'excluded.exampleEmpty': ['riadok {row}', 'row {row}'],
     'excluded.none': ['Žiadna hodnota nebola vyradená.', 'No values were excluded.'],
 
     // MATH.md, 3.4
@@ -2857,8 +2861,8 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
       'Súbor sa nedá prečítať, pravdepodobne je poškodený. Otvorte ho v Exceli a uložte znova ako .xlsx.',
       'The file cannot be read and is probably damaged. Open it in Excel and save it again as .xlsx.'],
     'error.file_too_large': [
-      'Súbor je väčší než 50 MB. Skopírujte potrebný stĺpec do menšieho súboru.',
-      'The file is larger than 50 MB. Copy the column you need into a smaller file.'],
+      'Súbor je väčší než 50\u00a0MB. Skopírujte potrebný stĺpec do menšieho súboru.',
+      'The file is larger than 50\u00a0MB. Copy the column you need into a smaller file.'],
     'error.sheet_too_large': [
       'Tabuľka je na spracovanie v prehliadači príliš veľká. Skopírujte potrebný stĺpec do nového súboru.',
       'The table is too large to process in the browser. Copy the column you need into a new file.'],
@@ -2887,8 +2891,9 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
     'table.flag': ['Nápadnosť', 'Notable'],
     'table.caption': [
       '{test}: pozorované a očakávané podiely', '{test}: observed and expected shares'],
-    'table.showRows': ['Ukázať riadky s číslicou {digit}', 'Show rows with digit {digit}'],
-    'table.showRowsPair': ['Ukázať riadky s dvojicou {digit}', 'Show rows starting with {digit}'],
+    'table.showRows.first': ['Ukázať riadky s prvou číslicou {digit}', 'Show rows with first digit {digit}'],
+    'table.showRows.second': ['Ukázať riadky s druhou číslicou {digit}', 'Show rows with second digit {digit}'],
+    'table.showRows.first2': ['Ukázať riadky s dvojicou {digit}', 'Show rows starting with {digit}'],
     'flags.title': ['Nápadné číslice', 'Notable digits'],
     'flags.intro': [
       'Tieto číslice sa od očakávania líšia viac, než by sa dalo ľahko vysvetliť náhodou. Oplatí sa preveriť, prečo.',
@@ -2920,7 +2925,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
     'details.skipped': ['Preskočené krátke čísla', 'Short numbers skipped'],
     'details.minExpected': ['Najmenšia očakávaná početnosť', 'Smallest expected count'],
     'details.range': ['Najmenšia a najväčšia veľkosť čísla', 'Smallest and largest magnitude'],
-    'details.spread': ['90 % čísel je v rozpätí (rády)', '90% of numbers span (orders of magnitude)'],
+    'details.spread': ['90\u00a0% čísel je v rozpätí (rády)', '90% of numbers span (orders of magnitude)'],
     'details.unreliable': ['orientačne, málo dát', 'approximate, too few data'],
     'details.significant': [
       'Náhodou sa taký rozdiel ľahko vysvetliť nedá (p < 0,05).',
@@ -2987,12 +2992,13 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
       'Druhá číslica je slabý test. Aj celkom rovnomerné druhé číslice môžu mať MAD v pásme prijateľnej zhody.',
       'The second digit is a weak test. Even perfectly uniform second digits can have an acceptable MAD.'],
     'limits.bounds': [
-      'Umelé minimum alebo maximum, napríklad iba faktúry nad 100 €, appka spoľahlivo nespozná.',
+      'Umelé minimum alebo maximum, napríklad iba faktúry nad 100\u00a0€, appka spoľahlivo nespozná.',
       'The app cannot reliably recognise an artificial minimum or maximum, such as only invoices above €100.'],
 
     // Riadky z dát
-    'rows.title': ['Riadky s číslicou {digit}', 'Rows with digit {digit}'],
-    'rows.titlePair': ['Riadky s dvojicou {digit}', 'Rows starting with {digit}'],
+    'rows.title.first': ['Riadky s prvou číslicou {digit}', 'Rows with first digit {digit}'],
+    'rows.title.second': ['Riadky s druhou číslicou {digit}', 'Rows with second digit {digit}'],
+    'rows.title.first2': ['Riadky s dvojicou {digit}', 'Rows starting with {digit}'],
     'rows.total': ['{n} {n|riadok|riadky|riadkov}', '{n} {n|row|rows}'],
     'rows.range': ['{from} až {to} z {total}', '{from} to {to} of {total}'],
     'rows.row': ['Riadok', 'Row'],
@@ -3068,7 +3074,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
     // Vysvetlenie zákona
     'explain.title': ['Prečo je jednotka najčastejšia', 'Why 1 is the most common first digit'],
     'explain.law': [
-      'V mnohých súboroch čísel sa prvé číslice nevyskytujú rovnako často. Jednotkou začína asi 30 % čísel, deviatkou len necelých 5 %. Tomu hovoríme Benfordov zákon.',
+      'V mnohých súboroch čísel sa prvé číslice nevyskytujú rovnako často. Jednotkou začína asi 30\u00a0% čísel, deviatkou len necelých 5\u00a0%. Tomu hovoríme Benfordov zákon.',
       "In many collections of numbers, first digits are not equally common. About 30% of the numbers start with 1 and fewer than 5% with 9. This is called Benford's law."],
     'explain.why': [
       'Predstavte si číslo, ktoré stále rastie rovnakým tempom. Aby sa z 1 dostalo na 2, musí sa zdvojnásobiť. Z 9 na 10 mu stačí narásť o devätinu. Preto začína jednotkou najdlhšie a deviatkou najkratšie.',
@@ -3093,7 +3099,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
       'Pri pridelených číslach, ako sú telefóny, PSČ a poradové čísla. Ani pri dátach s úzkym rozsahom, ako je výška ľudí, alebo s umelým minimom či maximom.',
       'With assigned numbers such as phone numbers, postcodes and serial numbers. Nor with data in a narrow range, such as human height, or with an artificial minimum or maximum.'],
     'explain.askBounds': [
-      'Majú vaše dáta umelú hranicu, napríklad iba faktúry nad 100 €? Odchýlka potom môže pochádzať z nej.',
+      'Majú vaše dáta umelú hranicu, napríklad iba faktúry nad 100\u00a0€? Odchýlka potom môže pochádzať z nej.',
       'Do your data have an artificial limit, such as only invoices above €100? A deviation may then come from that limit.'],
   };
 
@@ -4561,8 +4567,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
       dataset.excluded.length
         ? grid([{ text: BF.t('excluded.reason') }, { text: BF.t('excluded.count'), num: true }, { text: BF.t('excluded.examples') }],
           dataset.excluded.map((e) => [BF.msg('reason', { code: e.reason }), fmt.int(e.count),
-            e.examples.map((x) => (x.raw === '' ? `${BF.t('import.row').toLowerCase()} ${x.row}`
-              : BF.t('excluded.example', { row: String(x.row), value: BF.view.cut(x.raw) }))).join('; ')]))
+            e.examples.map(BF.view.example).join('; ')]))
         : BF.el('p', {}, BF.t('excluded.none')),
       TEST_IDS.map((id) => testSection(dataset, id, theme)));
   }
@@ -5135,6 +5140,10 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
     };
   }
 
+  // Prázdna bunka nemá čo ukázať, zostane len číslo riadka bez dvojbodky.
+  const example = ({ row, raw }) => (raw.trim() === '' ? BF.t('excluded.exampleEmpty', { row: String(row) })
+    : BF.t('excluded.example', { row: String(row), value: cut(raw) }));
+
   const counts = ({ counts: c }) => ['total', 'used', 'excluded'].map((key) => (
     { key, anchor: `count-${key}`, label: BF.t(`count.${key}`), text: BF.fmt.int(c[key]), value: c[key] }));
 
@@ -5143,7 +5152,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
 
   const excluded = (dataset) => dataset.excluded.map(({ reason, count, examples }) => ({
     key: reason, anchor: `excluded-${reason}`, label: BF.msg('reason', { code: reason }), text: BF.fmt.int(count), value: count,
-    examples: examples.map(({ row, raw }) => BF.t('excluded.example', { row: String(row), value: cut(raw) }).trim()),
+    examples: examples.map(example),
   }));
 
   function flags(dataset, testId) {
@@ -5211,7 +5220,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
           type: 'button', onclick: () => onDigit(d.digit),
           'data-testid': `digit-${testId}-${d.digit}`, 'data-count': d.count, 'data-flag': d.flag,
           'data-linked': state === 'linked' ? 'true' : null, 'aria-pressed': String(state === 'exact'),
-          'aria-label': BF.t(pairs ? 'table.showRowsPair' : 'table.showRows', { digit: String(d.digit) }),
+          'aria-label': BF.t(`table.showRows.${testId}`, { digit: String(d.digit) }),
         }, String(d.digit));
         return BF.el('tr', { 'data-flag': d.flag, 'data-state': state },
           BF.el('th', { scope: 'row' }, button),
@@ -5292,7 +5301,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
 
   BF.view = {
     value, columnName, sample, counts, warnings, excluded, flags, stats, method,
-    digitsTable, compareTable, sizesDiffer, datasetControls, next, focus, keepFocus, cut,
+    digitsTable, compareTable, sizesDiffer, datasetControls, next, focus, keepFocus, cut, example,
   };
 })();
 ;
@@ -5402,6 +5411,12 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
         BF.el('td', {}, line.reason ? BF.msg('reason', { code: line.reason }) : line.value === null ? '' : BF.fmt.num(line.value))))));
   }
 
+  // Stĺpce s rovnakým názvom rozlíši písmeno, ktoré majú aj v Exceli a v hlavičke ukážky.
+  function columnLabel({ index, label, letter }, columns) {
+    if (label && columns.some((c) => c.index !== index && c.label === label)) return BF.t('import.columnRepeated', { name: label, letter });
+    return BF.view.columnName({ columnLabel: label, columnLetter: letter });
+  }
+
   function importPanel(root, s) {
     const panel = find(root, 'import-panel');
     const at = anchors(root, 'import', ['name', 'progress', 'sheet', 'column', 'header', 'delimiter', 'format',
@@ -5429,7 +5444,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
         const pick = (select, list, value) => options(select, list, waiting ? select.value : String(value));
         pick(at.sheet, source.sheets.map((x, i) => [String(i), x.hidden ? BF.t('import.sheetHidden', { name: x.name }) : x.name]), sheet);
         pick(at.column, source.columns.map((c) => [String(c.index),
-          BF.t('import.columnOption', { label: BF.view.columnName({ columnLabel: c.label, columnLetter: c.letter }), n: c.numericCount })]), column ?? '');
+          BF.t('import.columnOption', { label: columnLabel(c, source.columns), n: c.numericCount })]), column ?? '');
         pick(at.delimiter, DELIMITERS.map((x) => [x, BF.t(`delimiter.${x}`)]), delimiter ?? '');
         pick(at.format, FORMATS.map((x) => [x, BF.t(`format.${x}`)]), numberFormat);
         if (!waiting) at.header.checked = header;
@@ -5553,7 +5568,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
         panel.setAttribute('aria-busy', String(Boolean(chosen) && !page));
         at.empty.hidden = !page || page.total > 0;
         BF.fill(at.empty, BF.t('rows.empty'));
-        if (title && chosen) BF.fill(title, BF.t(chosen.testId === 'first2' ? 'rows.titlePair' : 'rows.title', { digit: String(chosen.digit) }));
+        if (title && chosen) BF.fill(title, BF.t(`rows.title.${chosen.testId}`, { digit: String(chosen.digit) }));
         if (!page) {
           BF.fill(list);
           BF.fill(at.total);
@@ -5658,8 +5673,9 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
       if (label) BF.fill(label, rateText);
       BF.fill(at.text, [
         BF.t('explain.live', { rate, share: BF.fmt.pct(shares[0]), steps, expected: BF.fmt.pct(BF.stats.expected('first')[0]) }),
-        note && BF.t(`explain.${note}`), BF.t('explain.why'), BF.t('explain.when'), BF.t('explain.whenNot'),
-      ].filter(Boolean).map((text) => BF.el('p', {}, text)));
+        note && BF.t(`explain.${note}`), BF.t('explain.why'),
+      ].filter(Boolean).map((text) => BF.el('p', {}, text)),
+      ['when', 'whenNot'].map((key) => BF.el('div', {}, BF.el('h3', {}, BF.t(`explain.${key}Title`)), BF.el('p', {}, BF.t(`explain.${key}`)))));
       BF.chart.mount(at.chart, { kind: 'explain', shares, observedLabel: BF.t('chart.sequence') }, chartOptions);
     };
     on(at.rate, 'input', draw);
@@ -5884,7 +5900,7 @@ mark { padding: 1px 1px 0; background: #F3D36B; color: inherit; }
       el('h3', {}, BF.t('ui.moreTraces')),
       el('div', { class: 'chips' }, rest.map((d) => el('button', { type: 'button', class: 'chip', 'data-flag': d.flag,
         'data-testid': `trace-${testId}-${d.digit}`, onclick: () => openRows(testId, d.digit),
-        'aria-label': `${BF.t('table.showRowsPair', { digit: String(d.digit) })}, ${fmt.pp(d.diff)}${d.flag ? `, ${BF.t(`flag.${d.flag}`)}` : ''}` },
+        'aria-label': `${BF.t('table.showRows.first2', { digit: String(d.digit) })}, ${fmt.pp(d.diff)}${d.flag ? `, ${BF.t(`flag.${d.flag}`)}` : ''}` },
       el('strong', {}, String(d.digit)), ` ${fmt.pp(d.diff)}`))),
     ] : null);
     const { message, items } = view.flags(dataset, testId);
