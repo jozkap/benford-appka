@@ -4,13 +4,233 @@
 <meta charset="utf-8">
 <!-- build:csp -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Výprava – Benfordov zákon</title>
+<title data-i18n="ui.title">Výprava za prvou číslicou – Benfordov zákon</title>
 <!-- build:css -->
 </head>
 <body>
-<main data-testid="app">
-<h1>Výprava</h1>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="pastelka" x="-2%" y="-2%" width="104%" height="104%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.55 0.7" numOctaves="2" seed="4" result="zrno"/>
+    <feColorMatrix in="zrno" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 4.4" result="diery"/>
+    <feDisplacementMap in="SourceGraphic" in2="zrno" scale="3" result="kresba"/>
+    <feComposite in="kresba" in2="diery" operator="in"/>
+  </filter>
+</svg>
+<div class="app" data-testid="app">
+<header class="head">
+  <div class="brand">
+    <h1 data-i18n="ui.name">Výprava za prvou číslicou</h1>
+    <p data-i18n="ui.tagline"></p>
+  </div>
+  <nav class="map" data-i18n-attr="aria-label:ui.map">
+    <svg class="trail" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="trail-all" d="M50 14C85 14 115 26 150 26S215 14 250 14S315 26 350 26S415 14 450 14S515 26 550 26"/>
+      <path class="trail-done" data-part="trail-done" d="M50 14C85 14 115 26 150 26S215 14 250 14S315 26 350 26S415 14 450 14S515 26 550 26"/>
+    </svg>
+    <ol>
+      <li data-testid="step-1"><button type="button" data-testid="nav-explain" data-stop="1"><span class="dot">1</span> <span data-i18n="nav.explain"></span></button></li>
+      <li data-testid="step-2"><button type="button" data-testid="nav-data" data-stop="2"><span class="dot">2</span> <span data-i18n="nav.data"></span></button></li>
+      <li data-testid="step-3"><button type="button" data-testid="nav-result" data-stop="3"><span class="dot">3</span> <span data-i18n="ui.stop3"></span></button></li>
+      <li data-testid="step-4"><button type="button" data-stop="4" data-reveals="flags test-* chart-* digits-* digit-* bar-* rows-*"><span class="dot">4</span> <span data-i18n="flags.title"></span></button></li>
+      <li data-testid="step-5"><button type="button" data-testid="nav-compare" data-stop="5"><span class="dot">5</span> <span data-i18n="nav.compare"></span></button></li>
+      <li data-testid="step-6"><button type="button" data-stop="6" data-reveals="export-*"><span class="dot">6</span> <span data-i18n="ui.stop6"></span></button></li>
+    </ol>
+  </nav>
+  <div class="lang" role="group" data-i18n-attr="aria-label:lang.label">
+    <button type="button" data-testid="lang-sk" data-i18n-attr="aria-label:lang.sk">SK</button>
+    <button type="button" data-testid="lang-en" data-i18n-attr="aria-label:lang.en">EN</button>
+  </div>
+</header>
+
+<div class="notes">
+  <p class="status" data-testid="status" role="status" aria-live="polite"></p>
+  <div data-part="notices" role="alert"></div>
+</div>
+
+<main>
+
+<section class="stop" data-testid="view-explain" hidden>
+  <div class="guess" data-part="guess">
+    <div class="guess-ask">
+      <h2 data-i18n="ui.q1" data-part="guess-heading" tabindex="-1"></h2>
+      <p class="lead" data-part="guess-lead" data-i18n="ui.guessLead"></p>
+    </div>
+    <div class="guess-board">
+      <div class="plot" data-part="plot" role="group" data-i18n-attr="aria-label:ui.guessGroup">
+        <canvas data-part="canvas" aria-hidden="true"></canvas>
+        <p class="plot-hint" data-part="plot-hint" data-i18n="ui.guessHint"></p>
+      </div>
+      <div class="plot-digits" data-part="plot-digits" aria-hidden="true"></div>
+      <p class="plot-sum"><span data-part="guess-sum"></span>
+        <button type="button" class="quiet" data-part="guess-balance" data-i18n="ui.balance" hidden></button></p>
+    </div>
+    <div class="guess-act">
+      <div class="answer" data-part="answer" aria-live="polite"></div>
+      <p class="keys" data-part="guess-keys" data-i18n="ui.guessKeys"></p>
+      <p class="actions">
+        <button type="button" class="main" data-testid="guess-reveal" data-i18n="ui.reveal" disabled></button>
+        <button type="button" class="quiet" data-testid="guess-skip" data-reveals="explain-*" data-i18n="ui.skip"></button>
+        <button type="button" class="main" data-part="guess-why" data-reveals="explain-*" data-i18n="ui.why" hidden></button>
+        <button type="button" class="quiet" data-part="guess-again" data-i18n="ui.again" hidden></button>
+      </p>
+    </div>
+  </div>
+  <div class="why" data-part="why" hidden>
+    <div class="why-text">
+      <h2 data-i18n="ui.q1b" data-part="why-heading" tabindex="-1"></h2>
+      <p class="lead" data-i18n="ui.whyLead"></p>
+      <div class="rate">
+        <label for="tempo" data-i18n="explain.rate"></label>
+        <output for="tempo" data-part="explain-rate-value"></output>
+        <input type="range" id="tempo" min="1" max="100" step="1" value="7" data-testid="explain-rate">
+        <p class="rate-ends" aria-hidden="true"><span data-i18n="ui.slow"></span><span data-i18n="ui.fast"></span></p>
+      </div>
+    </div>
+    <div class="sheet"><div data-testid="explain-chart"></div></div>
+    <div class="why-more" data-testid="explain-text"></div>
+    <p class="actions"><button type="button" class="quiet" data-part="guess-back" data-i18n="ui.backToGuess"></button></p>
+  </div>
+</section>
+
+<section class="stop" data-testid="view-data" hidden>
+  <div class="feed" data-part="input">
+    <div class="feed-head">
+      <h2 data-i18n="ui.q2" tabindex="-1"></h2>
+      <p class="lead" data-i18n="app.intro"></p>
+    </div>
+    <div class="loaded" data-part="loaded">
+      <h3 data-i18n="dataset.list"></h3>
+      <ul data-part="datasets"></ul>
+    </div>
+    <div class="own">
+      <div class="drop" data-testid="drop-zone">
+        <label class="file"><span data-i18n="input.choose"></span>
+          <input type="file" multiple data-testid="file-input" accept=".csv,.txt,.tsv,.xlsx,.xlsm"></label>
+        <p data-i18n="input.drop"></p>
+        <p class="small" data-i18n="input.formats"></p>
+      </div>
+      <div class="paste">
+        <label for="vlozit" data-i18n="input.pasteLabel"></label>
+        <textarea id="vlozit" data-testid="paste-input" rows="4" aria-describedby="paste-hint"></textarea>
+        <p id="paste-hint" class="small" data-i18n="input.pasteHint"></p>
+        <button type="button" class="second" data-testid="paste-submit" data-i18n="input.pasteSubmit"></button>
+      </div>
+      <p class="small" data-i18n="app.privacy"></p>
+    </div>
+    <div class="samples">
+      <h3 data-i18n="sample.title"></h3>
+      <ul data-part="samples"></ul>
+    </div>
+  </div>
+  <section class="import" data-testid="import-panel" hidden>
+    <div class="import-set">
+      <h2 data-i18n="import.title" tabindex="-1" data-part="import-heading"></h2>
+      <p class="import-file"><strong data-testid="import-name"></strong> <span data-testid="import-progress"></span></p>
+      <p data-field><label><span data-i18n="import.sheet"></span> <select data-testid="import-sheet"></select></label></p>
+      <p data-field><label><span data-i18n="import.column"></span> <select data-testid="import-column"></select></label></p>
+      <p data-field class="check"><label><input type="checkbox" data-testid="import-header"> <span data-i18n="import.header"></span></label></p>
+      <div class="pair">
+        <p data-field><label><span data-i18n="import.delimiter"></span> <select data-testid="import-delimiter"></select></label></p>
+        <p data-field><label><span data-i18n="import.format"></span> <select data-testid="import-format"></select></label></p>
+      </div>
+      <div aria-live="polite">
+        <p class="import-count" data-testid="import-count"></p>
+        <div class="warn" data-testid="import-warning"></div>
+        <div class="error" data-testid="import-error"></div>
+      </div>
+      <p class="actions">
+        <button type="button" class="main" data-testid="import-confirm" data-i18n="import.confirm"></button>
+        <button type="button" class="quiet" data-testid="import-cancel" data-i18n="import.cancel"></button>
+      </p>
+    </div>
+    <div class="frame sheet" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div data-testid="import-preview"></div></div>
+  </section>
+</section>
+
+<section class="stop result" data-testid="view-result" hidden>
+  <div class="result-head">
+    <h2 data-in="3" data-i18n="ui.q3" tabindex="-1"></h2>
+    <h2 data-in="4" data-i18n="ui.q4" tabindex="-1"></h2>
+    <h2 data-in="6" data-i18n="ui.q6" tabindex="-1"></h2>
+    <p class="which"><label for="ktore" data-i18n="ui.which"></label> <select id="ktore" data-part="which"></select><strong data-part="which-one"></strong></p>
+  </div>
+  <div class="finding" data-in="3">
+    <div data-testid="verdict" tabindex="-1"></div>
+    <dl class="counts" data-part="counts"></dl>
+    <ul class="warn" data-part="warnings"></ul>
+    <p class="actions"><button type="button" class="second" data-part="excluded-open" aria-expanded="false" aria-controls="vyradene"></button></p>
+    <div class="excluded" id="vyradene" data-part="excluded" hidden></div>
+  </div>
+  <div class="tests" role="group" data-in="4 6" data-i18n-attr="aria-label:test.label">
+    <button type="button" data-testid="test-first" data-i18n="test.first"></button>
+    <button type="button" data-testid="test-second" data-i18n="test.second"></button>
+    <button type="button" data-testid="test-first2" data-i18n="test.first2"></button>
+  </div>
+  <div class="flags" data-in="4" data-testid="flags"></div>
+  <div class="charts" data-in="3 4 6">
+    <div class="sheet" data-chart="first"><div data-testid="chart-first"></div></div>
+    <div class="sheet" data-chart="second"><div data-testid="chart-second"></div></div>
+    <div class="sheet" data-chart="first2"><div data-testid="chart-first2"></div></div>
+    <p class="small" data-i18n="rows.hint"></p>
+  </div>
+  <div class="rows-slot" data-in="4">
+    <section class="rows" data-testid="rows-panel" hidden>
+      <div class="rows-head">
+        <h3 data-part="rows-title"></h3>
+        <button type="button" class="quiet" data-testid="rows-close" data-i18n="rows.close"></button>
+      </div>
+      <p data-testid="rows-empty"></p>
+      <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:rows.value"><div data-part="rows-list"></div></div>
+      <div class="rows-foot">
+        <p><span data-testid="rows-total"></span><span data-part="rows-range"></span></p>
+        <button type="button" class="second" data-testid="rows-prev" data-i18n="rows.prev"></button>
+        <button type="button" class="second" data-testid="rows-next" data-i18n="rows.next"></button>
+      </div>
+    </section>
+  </div>
+  <div class="table-slot" data-in="4">
+    <div class="frame sheet" tabindex="0" role="region" data-part="digits" data-i18n-attr="aria-label:ui.digitsTable"></div>
+  </div>
+  <div class="how" data-in="3">
+    <button type="button" class="second" data-testid="details-toggle"></button>
+    <div class="details" data-testid="details-panel"></div>
+  </div>
+  <div class="exports" data-in="6">
+    <div><button type="button" class="main" data-testid="export-report" data-i18n="export.report"></button><p data-i18n="ui.aboutReport"></p></div>
+    <div><button type="button" class="second" data-testid="export-png" data-i18n="export.png"></button><p data-part="about-png"></p></div>
+    <div><button type="button" class="second" data-testid="export-csv" data-i18n="export.csv"></button><p data-i18n="ui.aboutCsv"></p></div>
+    <p><button type="button" class="quiet" data-part="more-data" data-i18n="ui.moreData"></button></p>
+  </div>
+</section>
+
+<section class="stop compare" data-testid="view-compare" hidden>
+  <div class="compare-head">
+    <h2 data-i18n="ui.q5" tabindex="-1"></h2>
+    <p class="lead" data-testid="compare-empty"></p>
+    <p class="actions" data-part="compare-add"><button type="button" class="main" data-part="to-data" data-i18n="ui.addData"></button></p>
+  </div>
+  <div class="compare-body" data-part="compare-content">
+    <div class="compare-set">
+      <p><label><span data-i18n="compare.test"></span> <select data-testid="compare-test"></select></label></p>
+      <ul data-part="toggles"></ul>
+      <div class="error" data-testid="compare-limit" role="status"></div>
+      <div class="warn" data-testid="compare-size-warning"></div>
+    </div>
+    <div class="sheet"><div data-testid="compare-chart"></div></div>
+    <div class="frame sheet" tabindex="0" role="region" data-i18n-attr="aria-label:compare.title"><div data-part="compare-table"></div></div>
+    <p class="small" data-i18n="compare.scope"></p>
+    <p class="actions"><button type="button" class="second" data-testid="compare-export-csv" data-i18n="export.compareCsv"></button></p>
+  </div>
+</section>
+
 </main>
+
+<footer class="walk">
+  <button type="button" class="second" data-testid="step-prev"></button>
+  <p class="walk-hint" data-part="walk-hint" data-i18n="ui.needData"></p>
+  <button type="button" class="main" data-testid="step-next"></button>
+</footer>
+</div>
 <!-- build:js -->
 </body>
 </html>

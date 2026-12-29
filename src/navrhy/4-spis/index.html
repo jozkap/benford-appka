@@ -4,13 +4,243 @@
 <meta charset="utf-8">
 <!-- build:csp -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spis – Benfordov zákon</title>
+<title data-i18n="ui.title">Spis – Benfordov zákon</title>
+<!-- Vložené písma: Oswald, Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont);
+     Courier Prime, Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime).
+     Obe pod licenciou SIL Open Font License, Version 1.1 (https://openfontlicense.org). -->
 <!-- build:css -->
 </head>
 <body>
-<main data-testid="app">
-<h1>Spis</h1>
+<div data-testid="app">
+<header class="desk-head">
+  <div class="brand">
+    <h1 data-i18n="ui.heading">Spis</h1>
+    <p data-i18n="ui.tagline"></p>
+  </div>
+  <nav class="areas" data-i18n-attr="aria-label:nav.label">
+    <button type="button" data-testid="nav-data" data-i18n="nav.data"></button>
+    <button type="button" data-testid="nav-result" data-i18n="nav.result"></button>
+    <button type="button" data-testid="nav-compare" data-i18n="nav.compare"></button>
+    <button type="button" data-testid="nav-explain" data-i18n="nav.explain"></button>
+  </nav>
+  <div class="langs" role="group" data-i18n-attr="aria-label:lang.label">
+    <button type="button" data-testid="lang-sk" data-i18n-attr="aria-label:lang.sk">SK</button>
+    <button type="button" data-testid="lang-en" data-i18n-attr="aria-label:lang.en">EN</button>
+  </div>
+</header>
+<p class="status" data-testid="status" role="status" aria-live="polite"></p>
+<div class="notices" data-part="notices" role="alert"></div>
+
+<main>
+<section data-testid="view-data" class="view">
+  <div data-part="input">
+    <div class="intake">
+      <div class="intake-new">
+        <h2 class="on-desk" data-i18n="ui.intakeTitle"></h2>
+        <p class="lead" data-i18n="app.intro"></p>
+        <div class="pocket" data-testid="drop-zone">
+          <div class="pocket-sheet">
+            <input class="visually-hidden" id="soubor" type="file" multiple data-testid="file-input" accept=".csv,.txt,.tsv,.xlsx,.xlsm" aria-describedby="formaty">
+            <label class="btn btn-main" for="soubor" data-i18n="input.choose"></label>
+            <p data-i18n="input.drop"></p>
+            <p class="muted" id="formaty" data-i18n="input.formats"></p>
+          </div>
+          <p class="pocket-front" data-i18n="app.privacy"></p>
+        </div>
+        <div class="slip paste">
+          <label for="vlozit" class="slip-title" data-i18n="input.pasteLabel"></label>
+          <textarea id="vlozit" data-testid="paste-input" rows="4" aria-describedby="vlozit-rada"></textarea>
+          <p id="vlozit-rada" class="muted" data-i18n="input.pasteHint"></p>
+          <button type="button" class="btn" data-testid="paste-submit" data-i18n="input.pasteSubmit"></button>
+        </div>
+      </div>
+      <div class="intake-samples">
+        <h2 class="on-desk" data-i18n="sample.title"></h2>
+        <ul class="drawer" data-part="samples"></ul>
+      </div>
+    </div>
+  </div>
+
+  <section class="sheet import" data-testid="import-panel" hidden>
+    <h2 data-i18n="import.title" tabindex="-1" data-part="import-heading"></h2>
+    <p class="import-file"><strong data-testid="import-name"></strong> <span class="muted" data-testid="import-progress"></span></p>
+    <div class="import-grid">
+      <div class="fields">
+        <p data-field><label><span data-i18n="import.sheet"></span> <select data-testid="import-sheet"></select></label></p>
+        <p data-field><label><span data-i18n="import.column"></span> <select data-testid="import-column"></select></label></p>
+        <p data-field><label><span data-i18n="import.delimiter"></span> <select data-testid="import-delimiter"></select></label></p>
+        <p data-field><label><span data-i18n="import.format"></span> <select data-testid="import-format"></select></label></p>
+        <p data-field><label class="check"><input type="checkbox" data-testid="import-header"> <span data-i18n="import.header"></span></label></p>
+      </div>
+      <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:import.preview"><div data-testid="import-preview"></div></div>
+    </div>
+    <div aria-live="polite" class="import-state">
+      <p data-testid="import-count"></p>
+      <div class="memo" data-testid="import-warning"></div>
+      <div class="memo memo-bad" data-testid="import-error"></div>
+    </div>
+    <div class="buttons">
+      <button type="button" class="btn btn-main" data-testid="import-confirm" data-i18n="import.confirm"></button>
+      <button type="button" class="btn" data-testid="import-cancel" data-i18n="import.cancel"></button>
+    </div>
+  </section>
+
+  <section class="filed" data-part="filed">
+    <h2 class="on-desk" data-i18n="ui.filed"></h2>
+    <ul class="files" data-part="datasets"></ul>
+  </section>
+</section>
+
+<section data-testid="view-result" class="view" hidden>
+  <div class="case" data-part="case">
+    <div class="case-label">
+      <h2 data-part="result-name"></h2>
+      <p data-part="result-meta"></p>
+      <label class="switch" data-part="switch"><span data-i18n="ui.switchFile"></span> <select data-part="switch-select"></select></label>
+    </div>
+    <div class="tabs" role="tablist" data-i18n-attr="aria-label:ui.tabs">
+      <button type="button" role="tab" id="tab-summary" aria-controls="panel-summary" data-testid="tab-summary" data-i18n="ui.tabSummary"
+        data-reveals="verdict count-* warning-* excluded-*"></button>
+      <button type="button" role="tab" id="tab-traces" aria-controls="panel-traces" data-testid="tab-traces" data-i18n="ui.tabTraces"
+        data-reveals="flags trace-*"></button>
+      <button type="button" role="tab" id="tab-records" aria-controls="panel-records" data-testid="tab-records" data-i18n="ui.tabRecords"
+        data-reveals="rows-*"></button>
+      <button type="button" role="tab" id="tab-protocol" aria-controls="panel-protocol" data-testid="tab-protocol" data-i18n="ui.tabProtocol"
+        data-reveals="test-* chart-* digits-* digit-* bar-* details-* chi2-* df-* p-* mad-* level-* verdict-* skipped-* export-*"></button>
+    </div>
+
+    <div class="paper">
+      <section id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" data-panel="summary">
+        <div class="finding">
+          <div data-testid="verdict" tabindex="-1"></div>
+          <div class="stamp-place"><p class="stamp" data-part="stamp"></p></div>
+        </div>
+        <dl class="counts" data-part="counts"></dl>
+        <div class="summary-grid">
+          <section>
+            <h3 data-i18n="ui.topTitle"></h3>
+            <p data-i18n="ui.topHint"></p>
+            <div class="top" data-part="top"></div>
+            <button type="button" class="btn btn-main" data-part="all-traces" data-i18n="ui.allTraces"></button>
+          </section>
+          <section>
+            <h3 data-i18n="ui.profileTitle"></h3>
+            <div data-part="profile"></div>
+          </section>
+          <section data-part="warnings-box">
+            <h3 data-i18n="warnings.title"></h3>
+            <ul class="notes" data-part="warnings"></ul>
+            <p class="muted" data-part="warnings-note"></p>
+          </section>
+          <section>
+            <h3 data-i18n="excluded.title"></h3>
+            <div data-part="excluded"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-traces" role="tabpanel" aria-labelledby="tab-traces" data-panel="traces" hidden>
+        <h3 class="panel-title" data-i18n="ui.tracesTitle"></h3>
+        <p class="measure" data-i18n="ui.tracesHint"></p>
+        <div class="tests" role="group" data-part="trace-tests" data-i18n-attr="aria-label:test.label"></div>
+        <div class="traces" data-part="traces"></div>
+        <div data-part="more-traces"></div>
+        <section class="flags">
+          <h3 data-i18n="flags.title"></h3>
+          <div data-testid="flags"></div>
+        </section>
+      </section>
+
+      <section id="panel-records" role="tabpanel" aria-labelledby="tab-records" data-panel="records" hidden>
+        <div class="empty" data-part="no-rows">
+          <h3 class="panel-title" data-i18n="ui.noRowsTitle"></h3>
+          <p class="measure" data-i18n="ui.noRows"></p>
+          <button type="button" class="btn btn-main" data-part="to-traces" data-i18n="ui.toTraces"></button>
+        </div>
+        <section data-testid="rows-panel" tabindex="-1" aria-labelledby="nazov-riadkov" hidden>
+          <div class="records-head">
+            <h3 class="panel-title" id="nazov-riadkov" data-part="rows-title"></h3>
+            <div class="buttons">
+              <button type="button" class="btn" data-part="next-trace" data-i18n="ui.nextTrace"></button>
+              <button type="button" class="btn" data-testid="rows-close" data-i18n="rows.close"></button>
+            </div>
+          </div>
+          <div class="evidence" data-part="evidence"></div>
+          <div class="pager">
+            <p><strong data-testid="rows-total"></strong> <span class="muted" data-part="rows-range"></span></p>
+            <div class="buttons">
+              <button type="button" class="btn" data-testid="rows-prev" data-i18n="rows.prev"></button>
+              <button type="button" class="btn" data-testid="rows-next" data-i18n="rows.next"></button>
+            </div>
+          </div>
+          <p class="memo" data-testid="rows-empty"></p>
+          <div class="frame ledger" tabindex="0" role="region" data-i18n-attr="aria-label:ui.recordsTable"><div data-part="rows-list"></div></div>
+        </section>
+      </section>
+
+      <section id="panel-protocol" role="tabpanel" aria-labelledby="tab-protocol" data-panel="protocol" hidden>
+        <div class="protocol-head">
+          <h3 class="panel-title" data-i18n="ui.protocolTitle"></h3>
+          <button type="button" class="btn btn-main" data-testid="export-report" data-i18n="export.report"></button>
+        </div>
+        <div class="tests" role="group" data-i18n-attr="aria-label:test.label">
+          <button type="button" data-testid="test-first" data-i18n="test.first"></button>
+          <button type="button" data-testid="test-second" data-i18n="test.second"></button>
+          <button type="button" data-testid="test-first2" data-i18n="test.first2"></button>
+        </div>
+        <section data-test="first"><div data-testid="chart-first"></div><div class="frame digits"></div></section>
+        <section data-test="second"><div data-testid="chart-second"></div><div class="frame digits"></div></section>
+        <section data-test="first2"><div data-testid="chart-first2"></div><div class="frame digits digits-long"></div></section>
+        <div class="buttons">
+          <button type="button" class="btn" data-testid="export-png" data-i18n="export.png"></button>
+          <button type="button" class="btn" data-testid="export-csv" data-i18n="export.csv"></button>
+          <button type="button" class="btn" data-testid="details-toggle"></button>
+        </div>
+        <div class="details" data-testid="details-panel"></div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section data-testid="view-compare" class="view" hidden>
+  <h2 class="on-desk" data-i18n="compare.title"></h2>
+  <div class="slip compare-none" data-part="compare-none">
+    <p data-testid="compare-empty"></p>
+    <button type="button" class="btn btn-main" data-part="to-data" data-i18n="ui.toData"></button>
+  </div>
+  <div data-part="compare-content">
+    <ul class="files side" data-part="toggles"></ul>
+    <div class="memo" data-testid="compare-limit" role="status"></div>
+    <div class="sheet">
+      <p class="compare-by"><label><span data-i18n="compare.test"></span> <select data-testid="compare-test"></select></label></p>
+      <div class="memo" data-testid="compare-size-warning"></div>
+      <div data-testid="compare-chart"></div>
+      <div class="frame" tabindex="0" role="region" data-i18n-attr="aria-label:compare.title"><div data-part="compare-table"></div></div>
+      <p class="muted measure" data-i18n="compare.scope"></p>
+      <button type="button" class="btn" data-testid="compare-export-csv" data-i18n="export.compareCsv"></button>
+    </div>
+  </div>
+</section>
+
+<section data-testid="view-explain" class="view" hidden>
+  <div class="sheet explain">
+    <h2 data-i18n="explain.title"></h2>
+    <p class="measure" data-i18n="explain.law"></p>
+    <div class="explain-grid">
+      <div>
+        <div class="slip rate">
+          <label for="tempo" data-i18n="explain.rate"></label>
+          <output for="tempo" data-part="explain-rate-value"></output>
+          <input id="tempo" type="range" min="1" max="100" step="1" value="7" data-testid="explain-rate">
+        </div>
+        <div data-testid="explain-chart"></div>
+      </div>
+      <div data-testid="explain-text"></div>
+    </div>
+  </div>
+</section>
 </main>
+</div>
 <!-- build:js -->
 </body>
 </html>
