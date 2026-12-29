@@ -39,8 +39,10 @@ test('AK-36 každý návrh má jednu vetu o sebe, náhľad a odkaz na existujúc
   for (const [i, [id, name]] of DESIGNS.entries()) {
     const item = page.getByTestId(`design-${i + 1}`);
     await expect(item.getByRole('heading', { level: 2 })).toHaveText(new RegExp(`${i + 1}\\s*${name}`));
-    await expect(item.locator('p')).toHaveCount(1);
-    expect(await item.locator('p').innerText()).toMatch(/^[^.]{20,100}\.$/);
+    await expect(item.locator('p.gist')).toHaveCount(1);
+    expect(await item.locator('p.gist').innerText()).toMatch(/^[^.]{20,100}\.$/);
+    await expect(item.locator('p[data-t^="who"]')).toHaveText(/^Pre vás, ak [^.]{10,80}\.$/);
+    await expect(item.locator('p.tip')).toHaveCount(id === '3-vyprava' ? 1 : 0);
     const image = item.getByRole('img');
     await expect(image).toHaveAttribute('alt', new RegExp(name));
     expect(await image.evaluate(async (n) => { await n.decode(); return [n.naturalWidth, n.naturalHeight]; }), 'náhľad')

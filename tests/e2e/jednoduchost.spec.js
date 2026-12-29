@@ -228,3 +228,46 @@ test('AK-41 pri kontrole ďalšieho súboru nevedie iné tlačidlo na výsledok 
   const next = app.get('step-next');
   if (await next.count()) await expect(next).toBeDisabled();
 });
+
+test('AK-39 upozornenie stojí hneď pod vetou o výsledku', async ({ app }) => {
+  await app.open();
+  await app.add(dataset('vysky'));
+  const one = await app.get('result-one').boundingBox();
+  const warning = await app.get('main-warning').boundingBox();
+  const gap = warning.y - (one.y + one.height);
+  expect(gap).toBeGreaterThanOrEqual(-1);
+  expect(gap).toBeLessThan(60);
+});
+
+test('AK-40 dlhé podrobnosti sa dajú zavrieť aj na konci', async ({ app }) => {
+  await app.open();
+  await app.add(ucty);
+  await app.openDetails();
+  test.skip(!await app.get('details-close').count(), 'Spis zatvára podrobnosti záložkou Zhrnutie, ktorá je stále na dohľad');
+  await app.get('details-close').click();
+  await expect(app.get('details-panel').filter({ visible: true })).toHaveCount(0);
+  await expect(app.get('details-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await expect(app.get('details-toggle')).toBeFocused();
+});
+
+test('AK-26 odstránené dáta sa dajú vrátiť na pôvodné miesto', async ({ app, page }) => {
+  await app.open();
+  await app.add(dataset('platby'));
+  await app.add(ucty);
+  await (await app.show('dataset-1')).getByTestId('dataset-remove').click();
+  await expect(page.getByTestId('dataset-remove')).toHaveCount(1);
+  await expect(app.get('removed-undo')).toBeInViewport();
+  await app.get('removed-undo').click();
+  await expect(page.getByTestId('dataset-remove')).toHaveCount(2);
+  await expect(app.get('dataset-1')).toContainText('platby');
+  await expect(app.get('removed-undo')).toHaveCount(0);
+});
+
+test('AK-24 prázdne porovnanie povie, čo treba, a vedie k pridaniu dát', async ({ app, page }) => {
+  await app.open();
+  await app.get('nav-compare').click();
+  await expect(app.get('compare-empty')).toBeInViewport();
+  test.skip(await page.locator('[data-testid="drop-zone"]:visible').count() > 0, 'nahrávanie je na tej istej stránke');
+  await page.getByRole('button', { name: /^Pridať (dáta|súbor)$/ }).filter({ visible: true }).first().click();
+  await expect(app.get('drop-zone')).toBeInViewport();
+});

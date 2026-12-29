@@ -321,6 +321,11 @@ test.describe('5 Porovnávač', () => {
     for (const name of list) await app.add(dataset(name));
     await app.show('dataset-1');
     const value = { n: (x) => reference.datasets[x].n, mad: (x) => reference.datasets[x].results.first.mad, chi2: (x) => reference.datasets[x].results.first.chi2 };
+    // Kým je otvorený detail, tabuľka má málo miesta a ďalšie stĺpce neponúka.
+    if (!app.mobile) {
+      await expect(app.get('columns-toggle')).toBeHidden();
+      await app.page.getByRole('button', { name: 'Zavrieť detail' }).click();
+    }
     // Technické stĺpce zapne jedno tlačidlo.
     await expect(app.get('columns-toggle')).toHaveAttribute('aria-expanded', 'false');
     for (const name of ['sort-mad', 'sort-chi2']) await expect(app.get(name).filter({ visible: true }), name).toHaveCount(0);
