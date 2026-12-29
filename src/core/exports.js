@@ -364,14 +364,17 @@
 
   let cleanup = null;
 
-  // Naplní správu. Hotovú (z tlačidla) nechá: prehliadač hlási beforeprint aj pri window.print().
+  let printing = false;
+
+  // Naplní správu pred tlačou z prehliadača. Počas print() ju nechá: prehliadač hlási beforeprint aj vtedy.
   function prepare(datasets) {
-    if (!cleanup) fillReport(datasets);
+    if (!printing) fillReport(datasets);
   }
 
   function print(datasets) {
     fillReport(datasets);
-    window.print();
+    printing = true;
+    try { window.print(); } finally { printing = false; }
   }
 
   function fillReport(datasets) {

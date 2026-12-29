@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/5-porovnavac/ a src/core/. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-vDV4ssIlVBPqvU1WMKHKm9VwZ1xr2BkwlpJoIbPFqYU=' 'sha256-lShygK4Ouic1KeEuobqf+96ocWF7qIyZlY0UVNDRN1Y='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-SxprZ9JCvDoi67rlnVCSQMRpsJawMTZldoEkPpfnqg8=' 'sha256-lShygK4Ouic1KeEuobqf+96ocWF7qIyZlY0UVNDRN1Y='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="ui.title">Porovnávač – Benfordov zákon</title>
 <style>
@@ -4543,14 +4543,17 @@ dt { color: var(--muted); font-size: 13px; line-height: 18px; }
 
   let cleanup = null;
 
-  // Naplní správu. Hotovú (z tlačidla) nechá: prehliadač hlási beforeprint aj pri window.print().
+  let printing = false;
+
+  // Naplní správu pred tlačou z prehliadača. Počas print() ju nechá: prehliadač hlási beforeprint aj vtedy.
   function prepare(datasets) {
-    if (!cleanup) fillReport(datasets);
+    if (!printing) fillReport(datasets);
   }
 
   function print(datasets) {
     fillReport(datasets);
-    window.print();
+    printing = true;
+    try { window.print(); } finally { printing = false; }
   }
 
   function fillReport(datasets) {

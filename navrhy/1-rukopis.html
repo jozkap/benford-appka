@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/1-rukopis/ a src/core/. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-vDV4ssIlVBPqvU1WMKHKm9VwZ1xr2BkwlpJoIbPFqYU=' 'sha256-Fx5/xOUfA7GLjekVGw45pPLQtS1fsApkwM3SM9lzOmI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-SxprZ9JCvDoi67rlnVCSQMRpsJawMTZldoEkPpfnqg8=' 'sha256-Fx5/xOUfA7GLjekVGw45pPLQtS1fsApkwM3SM9lzOmI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="ui.title">Rukopis – Benfordov zákon</title>
 <!-- Písmo: Source Serif 4, Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif), SIL Open Font License 1.1 -->
@@ -4763,14 +4763,17 @@ figcaption { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
 
   let cleanup = null;
 
-  // Naplní správu. Hotovú (z tlačidla) nechá: prehliadač hlási beforeprint aj pri window.print().
+  let printing = false;
+
+  // Naplní správu pred tlačou z prehliadača. Počas print() ju nechá: prehliadač hlási beforeprint aj vtedy.
   function prepare(datasets) {
-    if (!cleanup) fillReport(datasets);
+    if (!printing) fillReport(datasets);
   }
 
   function print(datasets) {
     fillReport(datasets);
-    window.print();
+    printing = true;
+    try { window.print(); } finally { printing = false; }
   }
 
   function fillReport(datasets) {

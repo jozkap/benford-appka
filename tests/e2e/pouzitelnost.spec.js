@@ -155,4 +155,9 @@ test('AK-29 Ctrl+P vytlačí správu, pri návrhu s vlastnou tlačou jeho strán
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
   await expect(report).toContainText('druha.csv');
   await expect(report).not.toContainText('prva.csv');
+  // Dáta sa môžu zmeniť aj bez dotyku stránky, napríklad keď dobehne výpočet počas tlače z ponuky.
+  await page.evaluate(() => document.querySelector('[data-testid="dataset-1"] [data-testid="dataset-select"]').click());
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  await expect(report).toContainText('prva.csv');
+  await expect(report).not.toContainText('druha.csv');
 });
