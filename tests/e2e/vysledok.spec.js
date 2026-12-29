@@ -11,6 +11,8 @@ const TOLERANCE = {
 };
 // MATH.md, časť 8: pravdepodobne nevhodné dáta
 const UNSUITABLE = ['narrow_range', 'sequential', 'same_length', 'years', 'leading_zeros'];
+// Poradie hlavného upozornenia: presnejší dôvod prvý (SPEC, AK-21).
+const MAIN_ORDER = ['years', 'sequential', 'leading_zeros', 'narrow_range', 'same_length', 'many_excluded'];
 const flat = (text) => text.replace(/\s+/g, ' ').trim();
 
 // Celý záver, aký má podľa referencie vyjsť.
@@ -44,7 +46,7 @@ for (const name of ['platby', 'obyvatelstvo', 'faktury', 'nahodne', 'vysky']) {
     await expect(app.get('result-note')).toHaveText(t('verdictNote.always'));
     const unsuitable = ref.heuristics.warnings.filter((x) => UNSUITABLE.includes(x));
     expect(unsuitable.length > 0).toBe(ref.verdict.suitabilityWarning);
-    const main = unsuitable[0] || (ref.n < 1000 && !['too_few', 'inconclusive'].includes(code) ? 'small_sample' : null);
+    const main = MAIN_ORDER.find((x) => ref.heuristics.warnings.includes(x)) || (ref.n < 1000 && !['too_few', 'inconclusive'].includes(code) ? 'small_sample' : null);
     if (main) await expect(app.get('main-warning')).toHaveText(t(`mainWarning.${main}`));
     else await expect(app.get('main-warning').filter({ visible: true })).toHaveCount(0);
     await expect(app.page.locator('[data-testid^="warning-"]').filter({ visible: true })).toHaveCount(0);

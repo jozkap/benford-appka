@@ -377,7 +377,7 @@ Rozmery sú číslo, `px`, `rem` alebo `%`. Triedy v SVG (`bf-bar`, `bf-expected
 |---|---|
 | `.columnName(dataset)` | názov stĺpca, bez hlavičky „Stĺpec B“ |
 | `.summary(dataset)` | základ výsledku: `verdict` (`BF.verdictPlain`), `one`, `used`, `warning`, `note`, posledné štyri sú `Item` pre `result-one`, `count-used`, `main-warning` (alebo `null`) a `result-note` |
-| `.mainWarning(dataset)` | jediné upozornenie základu ako `Item`, alebo `null`: najprv nevhodné dáta, potom málo čísel, ak to už nepovedal záver |
+| `.mainWarning(dataset)` | jediné upozornenie základu ako `Item`, alebo `null`: `years`, `sequential`, `leading_zeros`, `narrow_range`, `same_length`, `many_excluded`, potom málo čísel, ak to už nepovedal záver |
 | `.sample(sample)` | `{id, name, short, about, source, kind, generated}` v jazyku appky |
 | `.counts(dataset)`, `.warnings(dataset)` | `Item[]` pre `count-*` a `warning-*` |
 | `.excluded(dataset)` | `Item[]` pre `excluded-*`, navyše `examples: [string]` |

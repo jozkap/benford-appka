@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Vygeneroval tools/build.mjs. Neupravovať, zdroj je src/navrhy/2-laboratorium/ a src/core/. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-kxpVqJYBeF92gCQxUguhb1tRsG/WecdhzGTlFJQnrJI=' 'sha256-I9oeOrzN/amm831EpOvOIfaKStJHxbMvkTlR0SviJfI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UttxcdpNef95oB2jasvTvoyPcrQ4Kt23j36QNdN0JA0=' 'sha256-aENd6QL+701N99UnVtxvh4/GP80vJPQFn+O7Ycd1tBQ=' 'sha256-I9oeOrzN/amm831EpOvOIfaKStJHxbMvkTlR0SviJfI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <!-- Písma IBM Plex Sans a IBM Plex Mono: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex".
      Licencia SIL Open Font License 1.1, https://openfontlicense.org -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2810,11 +2810,11 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
       'Vezmite veľa čísel zo života, napríklad počty obyvateľov miest alebo sumy platieb. Pozrite sa iba na prvú číslicu každého z nich.',
       'Take many real-life numbers, such as city populations or payment amounts. Look only at the first digit of each.'],
     'intro.surprise': [
-      'Jednotkou začína asi 30 čísel zo 100, deviatkou len asi 5.',
-      'About 30 numbers in 100 start with 1, but only about 5 start with 9.'],
+      'Jednotkou ich často začína asi 30 zo 100, deviatkou len asi 5.',
+      'Often about 30 in 100 start with 1, but only about 5 start with 9.'],
     'intro.why': [
-      'Predstavte si mesto s 1\u00a0000 obyvateľmi, ktoré stále rovnako rýchlo rastie. Kým začne dvojkou, musí sa zdvojnásobiť. Z 9\u00a0000 na 10\u00a0000 mu stačí narásť o devätinu. Jednotkou preto začína najdlhšie.',
-      'Imagine a town of 1,000 people growing at a steady rate. To start with 2, it must double. From 9,000 to 10,000 it only needs to grow by a ninth. So it spends the longest time starting with 1.'],
+      'Predstavte si mesto s 1\u00a0000 obyvateľmi, ktoré každý rok narastie o rovnaké percento. Kým začne dvojkou, musí sa zdvojnásobiť. Z 9\u00a0000 na 10\u00a0000 mu stačí narásť o devätinu. Jednotkou preto začína najdlhšie.',
+      'Imagine a town of 1,000 people that grows by the same percentage every year. To start with 2, it must double. From 9,000 to 10,000 it only needs to grow by a ninth. So it spends the longest time starting with 1.'],
     'lang.label': ['Jazyk', 'Language'],
     'lang.sk': ['Slovenčina', 'Slovak'],
     'lang.en': ['Angličtina', 'English'],
@@ -3021,18 +3021,21 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     'warnings.none': ['Bez upozornení.', 'No warnings.'],
     // Najviac jedno pri výsledku, vyberá BF.view.mainWarning; úplné znenie je v podrobnostiach.
     'mainWarning.narrow_range': [
-      'Čísla sú si veľkosťou podobné. Na také dáta sa zákon asi nehodí.',
-      'The numbers are similar in size. The law probably does not fit such data.'],
+      'Čísla majú príliš malý rozsah. Na také dáta sa zákon asi nehodí.',
+      'The numbers cover too small a range. The law probably does not fit such data.'],
     'mainWarning.sequential': [
       'Vyzerá to na poradové čísla. Na tie sa zákon asi nehodí.',
       'These look like sequential numbers. The law probably does not fit them.'],
     'mainWarning.same_length': [
-      'Vyzerá to na kódy. Na tie sa zákon asi nehodí.', 'These look like codes. The law probably does not fit them.'],
+      'Môže ísť o kódy. Na tie sa zákon asi nehodí.', 'These may be codes. The law probably does not fit them.'],
     'mainWarning.years': [
       'Vyzerá to na letopočty. Na tie sa zákon asi nehodí.', 'These look like calendar years. The law probably does not fit them.'],
     'mainWarning.leading_zeros': [
       'Môže ísť o PSČ alebo iné kódy. Na tie sa zákon asi nehodí.',
       'These may be postal or other codes. The law probably does not fit them.'],
+    'mainWarning.many_excluded': [
+      'Časť hodnôt sme nepoužili. Skontrolujte, či je vybraný správny stĺpec.',
+      'Some values were not used. Check that the right column is selected.'],
     'mainWarning.small_sample': [
       'Čísel je menej než 1\u00a0000, výsledok preto viac ovplyvní náhoda.',
       'There are fewer than 1,000 numbers, so chance affects the result more.'],
@@ -3336,7 +3339,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
     'explain.whenNotTitle': ['Kedy zvyčajne nesedí', 'When it usually does not fit'],
     'explain.whenNot1': ['telefónne čísla, PSČ a poradové čísla', 'phone numbers, postcodes and serial numbers'],
     'explain.whenNot2': ['výška alebo vek ľudí', 'human height or age'],
-    'explain.whenNot3': ['ceny typu 9,99', 'prices such as 9.99'],
+    'explain.whenNot3': ['bežné ceny v obchode, napríklad 9,99', 'everyday shop prices, such as 9.99'],
     'explain.askBounds': [
       'Majú vaše dáta umelú hranicu, napríklad iba faktúry nad 100\u00a0€? Odchýlka potom môže pochádzať z nej.',
       'Do your data have an artificial limit, such as only invoices above €100? A deviation may then come from that limit.'],
@@ -5454,13 +5457,14 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
   const warnings = (dataset) => dataset.warnings.map((w) => (
     { key: w.code, anchor: `warning-${w.code}`, text: BF.msg('warning', w) }));
 
-  // Najviac jedno upozornenie k výsledku: najprv nevhodné dáta (MATH.md, časť 8), potom málo čísel.
+  // Najviac jedno upozornenie k výsledku: najprv nevhodné dáta (MATH.md, časť 8), potom veľa
+  // vyradených hodnôt a málo čísel. Presnejší dôvod má prednosť pred úzkym rozsahom, ktorý platí zvyčajne s ním.
   // Pri týchto záveroch o počte čísel hovorí už samotný záver.
-  const UNSUITABLE = ['narrow_range', 'sequential', 'same_length', 'years', 'leading_zeros'];
+  const BY_PRIORITY = ['years', 'sequential', 'leading_zeros', 'narrow_range', 'same_length', 'many_excluded'];
   const SAYS_FEW = ['too_few', 'inconclusive'];
   function mainWarning({ warnings: list, verdict }) {
     const has = (code) => list.some((w) => w.code === code);
-    const code = UNSUITABLE.find(has) || (has('small_sample') && !SAYS_FEW.includes(verdict.code) ? 'small_sample' : null);
+    const code = BY_PRIORITY.find(has) || (has('small_sample') && !SAYS_FEW.includes(verdict.code) ? 'small_sample' : null);
     return code && { key: 'main-warning', anchor: 'main-warning', text: BF.t(`mainWarning.${code}`), code };
   }
 

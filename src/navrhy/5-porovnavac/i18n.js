@@ -23,7 +23,7 @@
       'ui.miniEmpty': 'Prvá číslica: žiadne použiteľné čísla.',
       'ui.columnsShow': 'Zobraziť ďalšie stĺpce',
       'ui.columnsHide': 'Skryť ďalšie stĺpce',
-      'ui.columnsHint': 'MAD je priemerný rozdiel od zákona: čím menší, tým bližšie. Chí-kvadrát rastie aj s počtom čísel.',
+      'ui.columnsHint': 'MAD je priemerný rozdiel od zákona: čím menší, tým bližšie. Chí-kvadrát pri rovnakom rozdiele rastie s počtom čísel.',
       'ui.close': 'Zavrieť detail',
     },
     en: {
@@ -47,7 +47,7 @@
       'ui.miniEmpty': 'First digit: no usable numbers.',
       'ui.columnsShow': 'Show more columns',
       'ui.columnsHide': 'Hide extra columns',
-      'ui.columnsHint': 'MAD is the average difference from the law: smaller means closer. Chi-square also grows with the count of numbers.',
+      'ui.columnsHint': 'MAD is the average difference from the law: smaller means closer. For the same difference, chi-square grows with the count of numbers.',
       'ui.close': 'Close detail',
     },
   });

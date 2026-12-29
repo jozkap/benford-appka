@@ -40,11 +40,11 @@
       'Vezmite veľa čísel zo života, napríklad počty obyvateľov miest alebo sumy platieb. Pozrite sa iba na prvú číslicu každého z nich.',
       'Take many real-life numbers, such as city populations or payment amounts. Look only at the first digit of each.'],
     'intro.surprise': [
-      'Jednotkou začína asi 30 čísel zo 100, deviatkou len asi 5.',
-      'About 30 numbers in 100 start with 1, but only about 5 start with 9.'],
+      'Jednotkou ich často začína asi 30 zo 100, deviatkou len asi 5.',
+      'Often about 30 in 100 start with 1, but only about 5 start with 9.'],
     'intro.why': [
-      'Predstavte si mesto s 1\u00a0000 obyvateľmi, ktoré stále rovnako rýchlo rastie. Kým začne dvojkou, musí sa zdvojnásobiť. Z 9\u00a0000 na 10\u00a0000 mu stačí narásť o devätinu. Jednotkou preto začína najdlhšie.',
-      'Imagine a town of 1,000 people growing at a steady rate. To start with 2, it must double. From 9,000 to 10,000 it only needs to grow by a ninth. So it spends the longest time starting with 1.'],
+      'Predstavte si mesto s 1\u00a0000 obyvateľmi, ktoré každý rok narastie o rovnaké percento. Kým začne dvojkou, musí sa zdvojnásobiť. Z 9\u00a0000 na 10\u00a0000 mu stačí narásť o devätinu. Jednotkou preto začína najdlhšie.',
+      'Imagine a town of 1,000 people that grows by the same percentage every year. To start with 2, it must double. From 9,000 to 10,000 it only needs to grow by a ninth. So it spends the longest time starting with 1.'],
     'lang.label': ['Jazyk', 'Language'],
     'lang.sk': ['Slovenčina', 'Slovak'],
     'lang.en': ['Angličtina', 'English'],
@@ -251,18 +251,21 @@
     'warnings.none': ['Bez upozornení.', 'No warnings.'],
     // Najviac jedno pri výsledku, vyberá BF.view.mainWarning; úplné znenie je v podrobnostiach.
     'mainWarning.narrow_range': [
-      'Čísla sú si veľkosťou podobné. Na také dáta sa zákon asi nehodí.',
-      'The numbers are similar in size. The law probably does not fit such data.'],
+      'Čísla majú príliš malý rozsah. Na také dáta sa zákon asi nehodí.',
+      'The numbers cover too small a range. The law probably does not fit such data.'],
     'mainWarning.sequential': [
       'Vyzerá to na poradové čísla. Na tie sa zákon asi nehodí.',
       'These look like sequential numbers. The law probably does not fit them.'],
     'mainWarning.same_length': [
-      'Vyzerá to na kódy. Na tie sa zákon asi nehodí.', 'These look like codes. The law probably does not fit them.'],
+      'Môže ísť o kódy. Na tie sa zákon asi nehodí.', 'These may be codes. The law probably does not fit them.'],
     'mainWarning.years': [
       'Vyzerá to na letopočty. Na tie sa zákon asi nehodí.', 'These look like calendar years. The law probably does not fit them.'],
     'mainWarning.leading_zeros': [
       'Môže ísť o PSČ alebo iné kódy. Na tie sa zákon asi nehodí.',
       'These may be postal or other codes. The law probably does not fit them.'],
+    'mainWarning.many_excluded': [
+      'Časť hodnôt sme nepoužili. Skontrolujte, či je vybraný správny stĺpec.',
+      'Some values were not used. Check that the right column is selected.'],
     'mainWarning.small_sample': [
       'Čísel je menej než 1\u00a0000, výsledok preto viac ovplyvní náhoda.',
       'There are fewer than 1,000 numbers, so chance affects the result more.'],
@@ -566,7 +569,7 @@
     'explain.whenNotTitle': ['Kedy zvyčajne nesedí', 'When it usually does not fit'],
     'explain.whenNot1': ['telefónne čísla, PSČ a poradové čísla', 'phone numbers, postcodes and serial numbers'],
     'explain.whenNot2': ['výška alebo vek ľudí', 'human height or age'],
-    'explain.whenNot3': ['ceny typu 9,99', 'prices such as 9.99'],
+    'explain.whenNot3': ['bežné ceny v obchode, napríklad 9,99', 'everyday shop prices, such as 9.99'],
     'explain.askBounds': [
       'Majú vaše dáta umelú hranicu, napríklad iba faktúry nad 100\u00a0€? Odchýlka potom môže pochádzať z nej.',
       'Do your data have an artificial limit, such as only invoices above €100? A deviation may then come from that limit.'],

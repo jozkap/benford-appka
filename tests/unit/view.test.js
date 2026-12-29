@@ -37,10 +37,17 @@ test('AK-16 základ výsledku: krátky záver, veta o jednotke, počet a stála 
 test('AK-21 najviac jedno upozornenie: nevhodné dáta, potom málo čísel, bez opakovania záveru', () => {
   const pick = (codes, verdict = 'deviation') => view.mainWarning({ warnings: codes.map((code) => ({ code, params: {} })), verdict: { code: verdict } });
   assert.equal(pick([]), null);
-  assert.equal(pick(['duplicates', 'low_expected', 'many_excluded', 'price_endings', 'mixed_signs']), null, 'ostatné sú len v podrobnostiach');
+  assert.equal(pick(['duplicates', 'low_expected', 'price_endings', 'mixed_signs']), null, 'ostatné sú len v podrobnostiach');
   assert.equal(pick(['small_sample', 'low_expected']).code, 'small_sample');
   for (const code of ['narrow_range', 'sequential', 'same_length', 'years', 'leading_zeros']) {
     assert.deepEqual(pick(['small_sample', code]), { key: 'main-warning', anchor: 'main-warning', text: BF.t(`mainWarning.${code}`), code });
+  }
+  // Presnejší dôvod má prednosť pred úzkym rozsahom; zle vybraný stĺpec pred počtom čísel.
+  for (const code of ['years', 'sequential', 'leading_zeros']) assert.equal(pick(['narrow_range', 'same_length', code]).code, code);
+  assert.equal(pick(['narrow_range', 'same_length']).code, 'narrow_range');
+  assert.equal(pick(['many_excluded', 'narrow_range']).code, 'narrow_range');
+  for (const verdict of ['consistent', 'too_few', 'inconclusive']) {
+    assert.equal(pick(['small_sample', 'many_excluded'], verdict).code, 'many_excluded', verdict);
   }
   for (const verdict of ['too_few', 'inconclusive']) {
     assert.equal(pick(['small_sample'], verdict), null, verdict);
@@ -49,7 +56,7 @@ test('AK-21 najviac jedno upozornenie: nevhodné dáta, potom málo čísel, bez
   // Zoznam nevhodných dát je ten istý, z ktorého výpočet určuje unsuitable.
   const years = dataset(Array.from({ length: 200 }, (_, i) => String(1900 + (i * 7) % 100)));
   assert.equal(years.verdict.params.unsuitable, true);
-  assert.notEqual(view.mainWarning(years).code, 'small_sample');
+  assert.equal(view.mainWarning(years).code, 'years');
 });
 
 test('vyradené: príklady s riadkom, dlhá hodnota skrátená', () => {

@@ -60,13 +60,14 @@
   const warnings = (dataset) => dataset.warnings.map((w) => (
     { key: w.code, anchor: `warning-${w.code}`, text: BF.msg('warning', w) }));
 
-  // Najviac jedno upozornenie k výsledku: najprv nevhodné dáta (MATH.md, časť 8), potom málo čísel.
+  // Najviac jedno upozornenie k výsledku: najprv nevhodné dáta (MATH.md, časť 8), potom veľa
+  // vyradených hodnôt a málo čísel. Presnejší dôvod má prednosť pred úzkym rozsahom, ktorý platí zvyčajne s ním.
   // Pri týchto záveroch o počte čísel hovorí už samotný záver.
-  const UNSUITABLE = ['narrow_range', 'sequential', 'same_length', 'years', 'leading_zeros'];
+  const BY_PRIORITY = ['years', 'sequential', 'leading_zeros', 'narrow_range', 'same_length', 'many_excluded'];
   const SAYS_FEW = ['too_few', 'inconclusive'];
   function mainWarning({ warnings: list, verdict }) {
     const has = (code) => list.some((w) => w.code === code);
-    const code = UNSUITABLE.find(has) || (has('small_sample') && !SAYS_FEW.includes(verdict.code) ? 'small_sample' : null);
+    const code = BY_PRIORITY.find(has) || (has('small_sample') && !SAYS_FEW.includes(verdict.code) ? 'small_sample' : null);
     return code && { key: 'main-warning', anchor: 'main-warning', text: BF.t(`mainWarning.${code}`), code };
   }
 
