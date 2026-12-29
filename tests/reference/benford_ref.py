@@ -1,6 +1,7 @@
 """Referencna implementacia pravidiel z docs/MATH.md. Zamerne nezavisla od kodu appky."""
 import math
 import re
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 from mpmath import mp, mpf, log10 as mlog10, gammainc, erfc, sqrt as msqrt
 
 mp.dps = 40
@@ -23,9 +24,11 @@ P = {t: probs(t) for t in LABELS}
 
 # ---------------------------------------------------------------- parsovanie
 CUR = r"(?:€|\$|£|¥|₹|zł|Kč|Ft|EUR|USD|GBP|CHF|CZK|SKK|PLN|HUF|Sk)"
-DATES = [r"\d{1,2}\. ?\d{1,2}\.(?: ?\d{2}(?:\d{2})?)?(?: .*)?", r"\d{4}-\d{1,2}-\d{1,2}(?:[T ].*)?",
-         r"\d{1,2}/\d{1,2}/\d{2}(?:\d{2})?(?: .*)?", r"\d{4}/\d{1,2}/\d{1,2}(?: .*)?",
-         r"\d{1,2}:\d{2}(?::\d{2})?"]
+TIME = r"[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?"
+# za datumom smie byt len cas (zlomok sekundy, AM/PM, pasmo); iny text robi z bunky text
+AFTER = rf"(?:[ T]{TIME}(?:[.,][0-9]+)?(?: ?[AP]M)?(?: ?(?:Z|[+-][0-9]{{2}}:?[0-9]{{2}}))?)?"
+DATES = [rf"[0-9]{{1,2}}\. ?[0-9]{{1,2}}\.(?: ?[0-9]{{2}}(?:[0-9]{{2}})?)?{AFTER}", rf"[0-9]{{4}}-[0-9]{{1,2}}-[0-9]{{1,2}}{AFTER}",
+         rf"[0-9]{{1,2}}/[0-9]{{1,2}}/[0-9]{{2}}(?:[0-9]{{2}})?{AFTER}", rf"[0-9]{{4}}/[0-9]{{1,2}}/[0-9]{{1,2}}{AFTER}", TIME]
 
 
 def clean(raw):
@@ -35,7 +38,7 @@ def clean(raw):
     s = re.sub(r"[\u2212\u2013\u2014]", "-", s).replace("\u2019", "'").strip()
     if s == "":
         return "empty", 1, ""
-    if any(re.fullmatch(d, s) for d in DATES):
+    if any(re.fullmatch(d, s, re.I) for d in DATES):
         return "date", 1, s
     sign = 1
     m = re.fullmatch(r"\((.*)\)", s)
@@ -48,9 +51,9 @@ def clean(raw):
             return s[1:].strip(), (-sign if s[0] == "-" else sign), signs + 1
         return s, sign, signs
     s, sign, signs = take_sign(s, sign, signs)
-    s = re.sub(rf"^{CUR} ?", "", s, flags=re.I)
+    s = re.sub(rf"^{CUR} *", "", s, flags=re.I)
     s, sign, signs = take_sign(s, sign, signs)
-    s = re.sub(rf" ?(?:{CUR}|%|‰)$", "", s, flags=re.I)
+    s = re.sub(rf" *(?:{CUR}|%|‰)$", "", s, flags=re.I)
     s = re.sub(r"[.,]-$", "", s)              # 5,-
     if s.endswith("-"):                       # 123-
         s, sign, signs = s[:-1].strip(), -sign, signs + 1
@@ -122,6 +125,8 @@ def from_plain(s, sign=1):
     if sig == "":
         return {"status": "zero"}
     exp10 = len(i) - 1 - lead + e
+    if abs(exp10) > 2 ** 53 - 1:                 # rad by v JavaScripte nebol presny
+        return {"status": "text"}
     if (f or e < 0) and len(sig) > 15:           # sum pohyblivej ciarky v texte
         n = int(sig[:15]) + (sig[15] >= "5")
         sig = str(n)
@@ -149,7 +154,14 @@ def parse_double(x):
     """Ciselna bunka XLSX: IEEE 754 -> 15 platnych cislic ako Excel."""
     if not math.isfinite(x):
         return {"status": "text"}
-    return from_plain(format(abs(x), ".14e"), -1 if x < 0 else 1)
+    if x == 0:
+        return {"status": "zero"}
+    d = Decimal(abs(x))                          # presna hodnota double
+    q = Decimal(1).scaleb(d.adjusted() - 14)
+    with localcontext() as c:
+        c.prec = 1100
+        r = d.quantize(q, rounding=ROUND_HALF_UP)   # presna polovica nahor, ako toExponential v ECMAScripte
+    return from_plain(f"{r:E}", -1 if x < 0 else 1)
 
 
 def first_digit(v): return int(v["sig"][0])

@@ -9,7 +9,7 @@
 //     index.first[i]   prvá číslica bunky i, 0 = vyradená
 //     index.first2[i]  prvé dve číslice bunky i, 0 = vyradená alebo preskočená
 //
-// BF.analyze.readCell, detectFormat a digitMatcher sú vnútorné, pre engine; návrhy ich nepoužívajú.
+// BF.analyze.readCell, detectFormat, isOrdinal a digitMatcher sú vnútorné, pre engine; návrhy ich nepoužívajú.
 (function () {
   'use strict';
   const BF = globalThis.BF;
@@ -18,6 +18,7 @@
   const TEST_IDS = ['first', 'second', 'first2'];
   const MAX_EXAMPLES = 5;
   const MIN_FOR_HEURISTICS = 20;
+  const MIN_FOR_ORDINAL = 3;
   const NARROW_ORDERS = 1.5;
   const UNSUITABLE = new Set(['narrow_range', 'sequential', 'same_length', 'years', 'leading_zeros']);
   // Dlhšie celé čísla sa pri kontrole poradových čísel nerozpisujú: exponent v texte môže byť 999999999.
@@ -102,8 +103,8 @@
       ? BigInt(v.sign) * BigInt(v.sig.padEnd(v.exp10 + 1, '0')) : null));
   }
 
-  function isSequential(values, distinct) {
-    const x = toIntegers(values);
+  // x sú Number, alebo BigInt a null z toIntegers.
+  function isSequential(x, countDistinct = () => new Set(x).size) {
     const n = x.length;
     const step = (i) => (x[i] === null || x[i - 1] === null ? null : x[i] - x[i - 1]);
 
@@ -121,23 +122,43 @@
       if (same * 10 >= (n - 1) * 9) return true;
     }
 
-    if (distinct * 100 < n * 95 || x.includes(null)) return false;
+    if (x.includes(null)) return false;
     let min = x[0];
     let max = x[0];
     for (const v of x) {
       if (v < min) min = v;
       if (v > max) max = v;
     }
-    return Number(max - min) + 1 <= 1.1 * n;
+    return Number(max - min) + 1 <= 1.1 * n && countDistinct() * 100 >= n * 95;
   }
 
-  function isYear(v) {
-    if (v.exp10 !== 3 || v.sign < 0) return false;
-    const year = Number(v.sig.padEnd(4, '0'));
-    return year >= 1800 && year <= 2100;
-  }
+  const isYearNumber = (x) => x >= 1800 && x <= 2100;
+  const isYear = (v) => v.exp10 === 3 && v.sign > 0 && isYearNumber(Number(v.sig.padEnd(4, '0')));
 
   const isPriceEnding = (v) => (v.decimals === 2 && /9[59]$/.test(v.sig)) || (v.decimals === 1 && v.sig.endsWith('9'));
+
+  // Poradové čísla alebo letopočty; len na predvoľbu stĺpca, preto stačí menej čísel než pri upozornení.
+  // Volá sa aj na desiatky stĺpcov: desatinné číslo ukončí čítanie hneď a bežné celé číslo sa nerozoberá.
+  function isOrdinal(cells, format) {
+    const x = [];
+    let hasLong = false;    // číslo nad 15 číslic; bez neho sa počíta v Number
+    for (const cell of cells) {
+      if ((cell.t === 's' || cell.t === 'n') && /^[1-9]\d{0,14}$/.test(cell.v)) {
+        x.push(Number(cell.v));
+        continue;
+      }
+      const value = readCell(cell, format);
+      if (!value.ok) continue;
+      if (value.decimals > 0) return false;
+      const [integer] = toIntegers([value]);
+      if (typeof integer !== 'number') hasLong = true;
+      x.push(integer);
+    }
+    const n = x.length;
+    if (n < MIN_FOR_ORDINAL) return false;
+    if (count(x, isYearNumber) * 100 >= n * 95) return true;
+    return isSequential(hasLong ? x.map((v) => (v === null ? null : BigInt(v))) : x);
+  }
 
   function dataWarnings(values, spread90) {
     const n = values.length;
@@ -156,7 +177,7 @@
 
     if (spread90 < NARROW_ORDERS) found.push('narrow_range');
     if (values.every((v) => v.decimals === 0)) {
-      if (isSequential(values, repeats.size)) found.push('sequential');
+      if (isSequential(toIntegers(values), () => repeats.size)) found.push('sequential');
       const lengths = new Map();
       for (const v of values) lengths.set(v.exp10 + 1, (lengths.get(v.exp10 + 1) || 0) + 1);
       if ([...lengths].some(([length, times]) => length >= 5 && atLeast(times, 95))) found.push('same_length');
@@ -262,5 +283,5 @@
     return (i) => index.first2[i] !== 0 && index.first2[i] % 10 === digit;
   }
 
-  BF.analyze = Object.assign(analyze, { readCell, detectFormat, digitMatcher });
+  BF.analyze = Object.assign(analyze, { readCell, detectFormat, isOrdinal, digitMatcher });
 })();

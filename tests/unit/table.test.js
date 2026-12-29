@@ -149,6 +149,25 @@ test('čiarka je oddeľovač, ak riadok nie je jedno číslo', () => {
   assert.equal(parse('a,1.5\nb,2.5').delimiter, ',');
 });
 
+test('čiarka s medzerou oddeľuje, čiarka medzi číslicami je desatinná', () => {
+  const list = (text) => { const t = parse(text); return [t.delimiter, t.transposed, t.rows.map((r) => r.map((c) => c.v.trim()))]; };
+  assert.deepEqual(list('1,5, 2,5, 3,5'), [',', true, [['1,5'], ['2,5'], ['3,5']]]);
+  assert.deepEqual(list('1,5, 2, -3,25, 4,'), [',', true, [['1,5'], ['2'], ['-3,25'], ['4'], ['']]]);
+  assert.deepEqual(list('1,234.56, 2,500.00, 3'), [',', true, [['1,234.56'], ['2,500.00'], ['3']]]);
+  assert.deepEqual(list('mesto, a, b\nKošice, 1,5, 2,5\nŽilina, 3, 4,5'),
+    [',', false, [['mesto', 'a', 'b'], ['Košice', '1,5', '2,5'], ['Žilina', '3', '4,5']]]);
+  assert.deepEqual(list('Nadpis\n1,5, 2,5\n3,5, 4,5')[2], [['Nadpis'], ['1,5', '2,5'], ['3,5', '4,5']]);
+  assert.deepEqual(parse('1,5, 2,5, 3,5', ','), parse('1,5, 2,5, 3,5'));
+  // zoznamy celých čísel a obyčajné CSV
+  assert.deepEqual(list('1, 2, 3'), [',', true, [['1'], ['2'], ['3']]]);
+  assert.deepEqual(list('1,2,3'), [',', true, [['1'], ['2'], ['3']]]);
+  assert.deepEqual(list('Košice, SR,5,12\nBrno, ČR,7,15')[2], [['Košice', 'SR', '5', '12'], ['Brno', 'ČR', '7', '15']]);
+  assert.deepEqual(list('"Novák, Ján",5,12\n"Malý, Peter",7,15')[2], [['Novák, Ján', '5', '12'], ['Malý, Peter', '7', '15']]);
+  // bodkočiarka
+  assert.deepEqual(list('1,5; 2,5'), [';', false, [['1,5', '2,5']]]);
+  assert.deepEqual(list('1,5; 2,5; 3,5'), [';', true, [['1,5'], ['2,5'], ['3,5']]]);
+});
+
 // ---- Medzery ----
 
 test('čísla oddelené medzerami sa delia v celom súbore rovnako', () => {
@@ -245,6 +264,64 @@ test('detectHeader: roky v hlavičke', () => {
   assert.equal(detectHeader([[s('A'), n('2022')], [s('B'), n('2023')]]), false);
 });
 
+// ---- Nadpis, poznámky a odlišný riadok ----
+
+const { headerRow } = BF.table;
+const head = (t) => t.rows[headerRow(t.rows)].map((c) => c.v);
+
+test('nadpis a poznámky okolo malej tabuľky', () => {
+  let t = read('nadpis-poznamky.csv');
+  assert.deepEqual([t.encoding, t.delimiter, detectHeader(t.rows), headerRow(t.rows)], ['windows-1250', ';', true, 3]);
+  assert.deepEqual(head(t), ['Kraj', '2022', '2023']);
+  t = read('nadpis-ciarka.csv');
+  assert.deepEqual([t.delimiter, detectHeader(t.rows), headerRow(t.rows)], [',', true, 1]);
+  t = parse('Nadpis\nKraj;Suma\nA;5');
+  assert.deepEqual([t.delimiter, detectHeader(t.rows), headerRow(t.rows)], [';', true, 1]);
+  t = parse('Nadpis nad číslami\nx y\n1 20\n3 40\n5 61\nZdroj: vlastný');
+  assert.deepEqual([t.delimiter, detectHeader(t.rows), head(t)], ['space', true, ['x', 'y']]);
+});
+
+test('jeden odlišný riadok v malom súbore', () => {
+  const t = read('kratky-riadok.csv');
+  assert.deepEqual([t.delimiter, detectHeader(t.rows), headerRow(t.rows)], [';', true, 0]);
+  assert.deepEqual(t.values[2], ['FA2', 'Beta']);
+  assert.equal(parse('a|1\nb|2\nc|3|x\nd|4\ne|5').delimiter, '|');
+  assert.equal(parse('a;1\nb\nc\nd;4\ne;5').delimiter, 'none', 'dva odlišné vnútri sú priveľa');
+});
+
+test('miernejšie pravidlo nerozdelí text ani desatinné čísla', () => {
+  assert.equal(read('text-s-ciarkami.txt').delimiter, 'none');
+  for (const text of [
+    'Ahoj, svet.\nDruhá veta.\nTretia, veta.',
+    'Cena bola 12,5 EUR\nPotom 7,5 EUR\nKoniec.',
+    '12,5\ntext a text\nKošice, SR',
+    'Výdavky, EUR\n12,5\n7,25',
+    'Výdavky, obec, v EUR\n12,5\n7,25\n3,5',
+    'Suma\n12,5\n7,25\nPriemer, približne, 9',
+    'Nadpis\n12,5\n7,25\n1 234,5\nZdroj',
+    'Prvá veta\n12 34\nDruhá veta\nTretia veta',
+  ]) assert.equal(parse(text).delimiter, 'none', text);
+  assert.equal(parse('mesto, suma\nKošice, 5\nŽilina, 7').delimiter, ',');
+  assert.equal(parse('Nadpis\nid,suma\n1,5\n2,7').delimiter, ',');
+  assert.equal(parse('Nadpis\n100,200,300\n400,500,600').delimiter, ',');
+});
+
+test('headerRow: širší nadpis, užšia hlavička, riadky bez hlavičky', () => {
+  const row = (text) => { const { rows } = parse(text); return [headerRow(rows), detectHeader(rows)]; };
+  assert.deepEqual(row('Predaj, SR, 2023, v EUR\nkraj,suma\nA,5\nB,6'), [1, true]);
+  assert.deepEqual(row('Nadpis;;\n;;\nKraj;Suma;Kusy\nA;5;1\nB;6;2'), [2, true]);
+  assert.deepEqual(row(';Suma\nA;5\nB;6'), [0, true]);
+  assert.deepEqual(row('Suma;\n5;5\n6;6'), [0, true]);
+  assert.deepEqual(row('Kraj;Suma;Poznámka\nA;5;\nB;6;\nC;7;x'), [0, true]);
+  assert.deepEqual(row('A;5\nB;6'), [0, false]);
+  assert.deepEqual(row('Suma\n5\n6'), [0, true]);
+  assert.equal(headerRow([]), -1);
+  // XLSX: nadpis v A1, diery v riadkoch
+  const s = (v) => ({ t: 's', v }), n = (v) => ({ t: 'n', v });
+  const sheet = [[s('Nadpis')], [], [, s('Kraj'), s('Suma')], [, s('A'), n('5')], [, s('B'), n('6')]];
+  assert.deepEqual([headerRow(sheet), detectHeader(sheet)], [2, true]);
+});
+
 // ---- Strop veľkosti ----
 
 test('strop 5 000 000 buniek platí počas čítania', () => {
@@ -277,6 +354,7 @@ test('100 000 riadkov: žiadny vzor vstupu nie je kvadraticky pomalý', () => {
     'úvodzovky bez páru': make((i) => `"abc;${i}`),
     'zdvojené úvodzovky bez konca': `"${make(() => '""x;1')}`,
     'len text': make((i) => `slovo ${i} a`),
+    'desatinné v zozname': make((i) => `${i},5, ${i},25`),
   };
   for (const [name, text] of Object.entries(cases)) {
     const start = performance.now();

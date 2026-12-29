@@ -44,6 +44,49 @@ test('Source z CSV má presne tvar zo SPEC', async () => {
   assert.deepEqual(structuredClone(source), source);
 });
 
+test('nadpis nad tabuľkou: názov stĺpca, počty a čísla riadkov', async () => {
+  const engine = BF.createEngine();
+  let s = await engine.open(file('csv/nadpis-poznamky.csv'));
+  assert.deepEqual([s.delimiter, s.selection.header, s.selection.column], [';', true, 1]);
+  assert.deepEqual(s.columns.map((c) => [c.label, c.numericCount]), [['Kraj', 0], ['2022', 3], ['2023', 3]]);
+  assert.deepEqual(s.counts, { total: 5, used: 3, excluded: 2 }); // prázdny riadok a zdroj pod tabuľkou
+  assert.equal(s.preview.find((p) => p.value !== null).row, 5);
+  const d = engine.commit('s1', 'd1');
+  assert.deepEqual([d.columnLabel, d.columns], ['2022', ['Kraj', '2023']]);
+  assert.deepEqual(engine.rows('d1', { testId: 'first', digit: 7 }).items, [
+    { row: 5, raw: '728 370', cells: ['Bratislavský', '732 757'] }]);
+  s = await engine.select('s1', { header: false });
+  assert.equal(s.counts.total, 9);
+  s = await engine.select('s1', { header: true });
+  assert.deepEqual([s.columns[1].label, s.counts.total], ['2022', 5]);
+});
+
+test('predvolený stĺpec nie je poradie ani rok, ak je z čoho vybrať', async () => {
+  const pick = async (text) => {
+    const s = await BF.createEngine().open(csv(text));
+    return s.columns.find((c) => c.index === s.selection.column).label;
+  };
+  const table = (head, n, line) => [head, ...Array.from({ length: n }, (_, i) => line(i))].join('\n');
+  assert.equal(await pick(table('Číslo;Čiastka', 40, (i) => `${i + 1};${(1.3 ** i).toFixed(2).replace('.', ',')}`)), 'Čiastka');
+  assert.equal(await pick(table('ID;Suma €', 4, (i) => `${1001 + i};${[120, 85, 1300, 47][i]}`)), 'Suma €', 'malá tabuľka');
+  assert.equal(await pick(table('ID;Suma', 40, (i) => `${i + 1};${i % 4 ? 7 ** (i % 9) : ''}`)), 'Suma', 'niekoľko prázdnych');
+  assert.equal(await pick(table('Rok;ID;Počet', 40, (i) => `${2000 + i % 7};${i + 1};${i * i + 3}`)), 'Počet');
+  // málo čísel v inom stĺpci, alebo sú také všetky: ako doteraz stĺpec s najviac číslami
+  assert.equal(await pick(table('ID;Zľava', 40, (i) => `${i + 1};${i % 4 ? '' : 7 ** (i % 9)}`)), 'ID');
+  assert.equal(await pick(table('Rok;ID', 40, (i) => `${2000 + i % 7};${i + 1}`)), 'Rok');
+  // ručný výber sa rešpektuje aj po zmene hlavičky
+  const engine = BF.createEngine();
+  await engine.open(csv(table('ID;Suma', 9, (i) => `${i + 1};${3 ** i}`)));
+  await engine.select('s1', { column: 0 });
+  assert.equal((await engine.select('s1', { header: false })).selection.column, 0);
+});
+
+test('vložené 1,5, 2,5, 3,5 sú tri desatinné čísla', async () => {
+  const s = await BF.createEngine().open(paste('1,5, 2,5, 3,5'));
+  assert.deepEqual([s.counts.used, s.numberFormat, s.preview.map((p) => p.value)],
+    [3, { used: 'comma', ambiguous: false }, [1.5, 2.5, 3.5]]);
+});
+
 test('Dataset, výpis riadkov a uvoľnenie pamäte', async () => {
   const engine = BF.createEngine();
   await engine.open(csv('Názov;Suma;Mesto\nA;12,5;X\nB;150;Y\nC;x;Z\nD;-1,7;'));

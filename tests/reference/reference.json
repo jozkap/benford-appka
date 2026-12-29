@@ -1136,6 +1136,60 @@
    "sign": null
   },
   {
+   "raw": "2024-02-01 10:30 PM",
+   "convention": "comma",
+   "status": "date",
+   "first": null,
+   "second": null,
+   "exp10": null,
+   "sign": null
+  },
+  {
+   "raw": "2024-02-01 poznamka",
+   "convention": "comma",
+   "status": "text",
+   "first": null,
+   "second": null,
+   "exp10": null,
+   "sign": null
+  },
+  {
+   "raw": "€      12,50",
+   "convention": "comma",
+   "status": "ok",
+   "first": 1,
+   "second": 2,
+   "exp10": 1,
+   "sign": 1
+  },
+  {
+   "raw": "12,50    Kč",
+   "convention": "comma",
+   "status": "ok",
+   "first": 1,
+   "second": 2,
+   "exp10": 1,
+   "sign": 1
+  },
+  {
+   "raw": "1e99999999999999999999",
+   "convention": "dot",
+   "status": "text",
+   "first": null,
+   "second": null,
+   "exp10": null,
+   "sign": null
+  },
+  {
+   "raw": "3e-400",
+   "convention": "dot",
+   "status": "ok",
+   "first": 3,
+   "second": 0,
+   "exp10": -400,
+   "sign": 1
+  },
+  {
    "raw": "0.30000000000000004",
    "convention": "dot",
    "status": "ok",
@@ -1253,6 +1307,18 @@
    "first": 4,
    "second": 9,
    "exp10": -324
+  },
+  {
+   "js": "1000000000000005",
+   "first": 1,
+   "second": 0,
+   "exp10": 15
+  },
+  {
+   "js": "9999999999999995",
+   "first": 1,
+   "second": 0,
+   "exp10": 16
   },
   {
    "js": "1.7976931348623157e308",

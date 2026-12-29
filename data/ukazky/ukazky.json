@@ -53,8 +53,8 @@
     "sheet": null,
     "column": null,
     "name": {
-      "sk": "Simulované faktúry pod 500",
-      "en": "Simulated invoices below 500"
+      "sk": "Simulované faktúry s hranicou 500",
+      "en": "Simulated invoices with a limit of 500"
     },
     "about": {
       "sk": "Simulované dáta: 3000 vymyslených súm a k nim 150 zámerne pridaných súm od 475,00 do 499,99, nie skutočné faktúry. Napodobňujú faktúry, ktoré sa tesne zmestia pod hranicu 500. Pozrite si prvé dve číslice, najmä 47, 48 a 49.",
@@ -89,8 +89,8 @@
       "en": "Simulated human heights in cm"
     },
     "about": {
-      "sk": "Simulované dáta: 1000 vymyslených výšok v centimetroch okolo 172, nikto sa nemeral. Takmer všetky začínajú jednotkou, lebo výšky sú si veľkosťou podobné. Na takéto dáta sa zákon nehodí.",
-      "en": "Simulated data: 1000 made-up heights in centimetres around 172, nobody was measured. Almost all start with 1 because heights are similar in size. The law is not suited to such data."
+      "sk": "Simulované dáta: 1000 vymyslených výšok v centimetroch okolo 172, nikto sa nemeral. Všetky začínajú jednotkou, lebo výšky sú si veľkosťou podobné. Na takéto dáta sa zákon nehodí.",
+      "en": "Simulated data: 1000 made-up heights in centimetres around 172, nobody was measured. All start with 1 because heights are similar in size. The law is not suited to such data."
     },
     "source": "mulberry32, seed 20250104, n = 1000 (tests/reference/datasets.py)",
     "generated": true

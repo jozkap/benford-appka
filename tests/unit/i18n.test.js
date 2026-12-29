@@ -73,7 +73,7 @@ function mathTable(heading) {
 
 test('interpretačné vety sú doslova z MATH.md', () => {
   for (const [heading, group, count] of [['### 3.4', 'reason', 8], ['### 7.2', 'verdict', 5], ['## 8.', 'warning', 11]]) {
-    const rows = mathTable(heading).filter((r) => r.en !== 'áno' && r.en !== 'nie');
+    const rows = mathTable(heading).filter((r) => CODES[group].includes(r.code) && r.en !== 'áno' && r.en !== 'nie');
     assert.equal(rows.length, count, heading);
     for (const row of rows) {
       assert.equal(BF.i18n.raw('sk', `${group}.${row.code}`), row.sk);
@@ -140,8 +140,8 @@ test('záver jedného testu má správny podmet a minimum', () => {
   assert.match(say('first', 'deviation'), /^Prvé číslice sa od/);
   assert.match(say('second', 'deviation'), /^Druhé číslice sa od/);
   assert.match(say('first2', 'consistent'), /^Prvé dve číslice sú v súlade/);
-  assert.match(say('second', 'too_few'), /Použiteľných je 40, treba aspoň 59\.$/);
-  assert.match(say('first2', 'too_few', 0), /Použiteľných je 0, treba aspoň 1\u00a0146\.$/);
+  assert.match(say('second', 'too_few'), /Použiteľné čísla: 40, potrebné minimum: 59\.$/);
+  assert.match(say('first2', 'too_few', 0), /Použiteľné čísla: 0, potrebné minimum: 1\u00a0146\.$/);
 });
 
 test('verdictText skladá vety podľa MATH.md, časť 7', () => {
@@ -150,12 +150,38 @@ test('verdictText skladá vety podľa MATH.md, časť 7', () => {
   assert.deepEqual(BF.verdictText(dataset('consistent', false)),
     { before: [], main: sk('verdict.consistent'), after: [always] });
   assert.deepEqual(BF.verdictText(dataset('too_few', false, { n: 3 })), {
-    before: [], main: 'Na spoľahlivé vyhodnotenie je málo čísel. Použiteľných je 3, treba aspoň 110.', after: [] });
+    before: [], main: 'Na spoľahlivé vyhodnotenie je málo čísel. Použiteľné čísla: 3, potrebné minimum: 110.', after: [] });
   assert.deepEqual(BF.verdictText(dataset('deviation', false, { unsuitable: true })),
     { before: [sk('verdictNote.unsuitable')], main: sk('verdict.deviation'), after: [always] });
   assert.deepEqual(BF.verdictText(dataset('small_deviation', true, { n: 3150, alsoIn: ['second', 'first2'] })).after, [
-    sk('verdictNote.conflict_large'),
-    'Odchýlka sa ukazuje aj inde: druhá číslica, prvé dve číslice. Pozrite si nápadné číslice.', always]);
+    sk('verdictNote.conflict'),
+    'Doplnkové testy ukazujú odchýlku: druhá číslica, prvé dve číslice. Pozrite si v nich číslice s najväčším rozdielom.', always]);
+});
+
+test('ukážka faktury: veta o nepodstatnom rozdiele nezľahčí lokálnu odchýlku', () => {
+  const { verdict } = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/reference/reference.json'), 'utf8')).datasets.faktury;
+  const params = { n: 3150, alsoIn: verdict.extraDeviationIn, unsuitable: verdict.suitabilityWarning };
+  assert.ok(params.alsoIn.length > 0);
+  for (const lang of ['sk', 'en']) {
+    inLang(lang, () => {
+      const { after } = BF.verdictText(dataset(verdict.state, verdict.conflict, params));
+      assert.equal(after[0], BF.i18n.raw(lang, 'verdictNote.conflict'));
+      assert.ok(!after.includes(BF.i18n.raw(lang, 'verdictNote.conflict_large')));
+    });
+  }
+});
+
+test('záver druhej číslice a prvých dvoch sa líši len podmetom z MATH.md', () => {
+  const subjects = mathTable('### 7.2').filter((r) => ['second', 'first2'].includes(r.code));
+  assert.equal(subjects.length, 2);
+  for (const { code: testId, ...subject } of subjects) {
+    for (const [lang, first] of [['sk', 'Prvé číslice'], ['en', 'The first digits']]) {
+      for (const code of ['consistent', 'small_deviation', 'deviation']) {
+        assert.equal(BF.i18n.raw(lang, `verdict.${code}.${testId}`),
+          BF.i18n.raw(lang, `verdict.${code}`).replace(first, subject[lang]));
+      }
+    }
+  }
 });
 
 test('veta o spore testov sa riadi hranicou n = 1000', () => {

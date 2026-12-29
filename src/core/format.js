@@ -57,11 +57,18 @@
     if (!valid(x)) return DASH;
     if (x < 0.0001) return `<${NBSP}${num(0.0001, 4)}`;
     if (x > 0.9999) return `>${NBSP}${num(0.9999, 4)}`;
-    return num(x, 4);
+    // Významné p sa nesmie zaokrúhliť na 0,0500, vyzeralo by ako nevýznamné.
+    for (let places = 4; places <= 15; places++) {
+      if (x >= 0.05 || Number(x.toFixed(places)) < 0.05) return num(x, places);
+    }
+    return `<${NBSP}${num(0.05, 2)}`;
   }
 
   // „p = 0,0312“ alebo „p < 0,0001“
-  const pText = (x) => (valid(x) && (x < 0.0001 || x > 0.9999) ? `p ${p(x)}` : `p = ${p(x)}`);
+  function pText(x) {
+    const text = p(x);
+    return /^[<>]/.test(text) ? `p ${text}` : `p = ${text}`;
+  }
 
   function date(d) {
     return isSk()

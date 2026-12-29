@@ -72,7 +72,7 @@ Ak nie je uvedené inak, platia pre každý z piatich návrhov.
 - **AK-4** Voľba jazyka sa po obnovení zachová, ak prehliadač dovolí `localStorage`. Ak nie, appka funguje ďalej po slovensky.
 
 ### Vstup
-- **AK-5** Po výbere alebo pretiahnutí súboru CSV, TXT či XLSX sa zobrazí import: názov, hárok (ak ich je viac), stĺpec, prepínač hlavičky, ukážka prvých riadkov a počet čísel. Predvybraný je prvý viditeľný hárok a stĺpec s najviac číslami. Po potvrdení sa bez ďalšieho kliknutia zobrazí záver.
+- **AK-5** Po výbere alebo pretiahnutí súboru CSV, TXT či XLSX sa zobrazí import: názov, hárok (ak ich je viac), stĺpec, prepínač hlavičky, ukážka prvých riadkov a počet čísel. Predvybraný je prvý viditeľný hárok a stĺpec s najviac číslami, ktorý nevyzerá ako poradové čísla alebo letopočty (časť 6). Po potvrdení sa bez ďalšieho kliknutia zobrazí záver.
 - **AK-6** Pri viacerých súboroch naraz sa importy ponúknu postupne s poradím („1 z 3“). Zrušenie jedného neovplyvní ostatné. Chybný súbor sa ohlási podľa názvu a ostatné pokračujú.
 - **AK-7** Text vložený zo schránky, aj stĺpce skopírované z Excelu oddelené tabulátorom, prejde tým istým importom. Prázdne pole ukáže výzvu, nie chybu výpočtu.
 - **AK-8** CSV s oddeľovačom `;`, `,`, tabulátorom alebo `|`, s úvodzovkami aj zalomením v bunke sa správne rozdelí. Oddeľovač sa dá v importe zmeniť a ukážka sa obnoví.
@@ -197,6 +197,7 @@ Súbory v `src/core` rozširujú `globalThis.BF`. V Node sa načítajú cez `req
 | `table.js` | `BF.table.decode(Uint8Array)` | `{text, encoding}` |
 | | `BF.table.parse(text, delimiter='auto')` | `{rows: Cell[][], delimiter, transposed}`; prijme aj oddeľovač, ktorý predtým vrátil. Prázdny text dá `rows: []` |
 | | `BF.table.detectHeader(rows)` | boolean |
+| | `BF.table.headerRow(rows)` | index riadka hlavičky (alebo riadka, ktorý ňou bude po ručnom zapnutí), `-1` pri prázdnej tabuľke |
 | `xlsx.js` | `await BF.xlsx.open(Uint8Array)` | `{sheets:[{name, hidden}], readSheet(index): Promise<Cell[][]>}`; chyba je `BF.Err` |
 | `analyze.js` | `BF.analyze(cells, {firstRow, numberFormat, delimiter})` | `counts`, `excluded`, `summary`, `warnings`, `tests`, `verdict` z `Dataset` a vnútorný `index` pre výpis riadkov |
 | `engine.js` | `BF.createEngine()` | `open`, `select`, `commit`, `rows`, `release`; ten istý objekt vo Workeri aj mimo neho |
@@ -230,12 +231,17 @@ Riadky majú rôznu dĺžku; chýbajúca bunka na konci riadka je prázdna.
 **Pravidlá textových tabuliek**
 - Kódovanie: BOM, potom striktné UTF-8, inak windows-1250.
 - Oddeľovač: tabulátor, `;`, `|`, `,` v tomto poradí, ak dá stabilný počet stĺpcov aspoň 2 v ≥ 90 % z prvých 50 neprázdnych riadkov; znaky v úvodzovkách sa nerátajú.
-- Čiarka nie je oddeľovač, ak je každý riadok, ktorý ju obsahuje, jedno číslo s desatinnou čiarkou (`12,5`) alebo bodkou (`1,234.56`), prípadne čísla oddelené medzerami (`12,5 13,7`). Riadky bez čiarky (hlavička `Suma`, `n/a`) sa neposudzujú; `100,200,300` sú tri stĺpce.
-- Bez oddeľovača je riadok jedna bunka (`none`). Delenie medzerami (`space`) sa určuje pre celý súbor z prvých 50 neprázdnych riadkov: aspoň 90 % riadkov (bez hlavičky) tvoria len čísla a riadkov, ktoré sa dajú čítať iba ako viac čísel (`12 34`), je aspoň jeden a nie menej než tých, čo môžu byť jedno číslo s medzerou ako oddeľovačom tisícov (`1 234`). Potom sa delia všetky riadky vrátane hlavičky. Pevná medzera nedelí.
+- Pod 90 % stačí tabuľka s nadpisom, poznámkami alebo odlišným riadkom: rovnaký počet stĺpcov majú aspoň dva riadky a aspoň polovica vzorky, aspoň polovica z nich obsahuje číselnú bunku a medzi prvým a posledným z nich je najviac jeden odlišný riadok alebo 10 %. Čiarka medzi číslicami v texte (`cena 12,5 EUR`) tabuľku netvorí.
+- Čiarka nie je oddeľovač, ak je každý riadok, ktorý ju obsahuje, jedno číslo s desatinnou čiarkou (`12,5`) alebo bodkou (`1,234.56`), prípadne čísla oddelené medzerami (`12,5 13,7`). Riadky bez čiarky (hlavička `Suma`, `n/a`) a pri takých číslach ani text s medzerou za čiarkou (`Výdavky, EUR`) sa neposudzujú; `100,200,300` sú tri stĺpce.
+- Ak sa v riadku strieda čiarka s medzerou a čiarka medzi číslicami (`1,5, 2,5, 3,5`), oddeľuje čiarka s medzerou a čiarka medzi číslicami je desatinná. Platí, len ak je každý kus s čiarkou vnútri jedno číslo; `1, 2, 3`, `1,2,3` a `Košice, SR,5,12` sa delia každou čiarkou. `delimiter` je v oboch prípadoch `,`.
+- Bez oddeľovača je riadok jedna bunka (`none`). Delenie medzerami (`space`) sa určuje pre celý súbor z prvých 50 neprázdnych riadkov: riadky od prvého číselného po posledný tvoria aspoň polovicu vzorky, nečíselný je medzi nimi najviac jeden alebo 10 % a riadkov, ktoré sa dajú čítať iba ako viac čísel (`12 34`), je aspoň jeden a nie menej než tých, čo môžu byť jedno číslo s medzerou ako oddeľovačom tisícov (`1 234`). Potom sa delia všetky riadky vrátane hlavičky. Pevná medzera nedelí.
 - Úvodzovka bez páru alebo taká, za ktorej párom nenasleduje koniec bunky, je obyčajný znak.
 - Strop je 5 000 000 buniek kontrolovaný počas čítania, prázdny riadok sa ráta ako jedna: `sheet_too_large`.
 - Jediný neprázdny riadok s aspoň 3 číselnými bunkami sa zmení na stĺpec (`transposed`). Jediný riadok čísel oddelených medzerou sa delí vždy.
-- Hlavička: prvý neprázdny riadok má aspoň jednu textovú bunku, z čísel najviac celé roky 1800 až 2100 a pod ním sú čísla. Ak v ňom roky sú, v každom stĺpci pod nimi musí byť rokov menej než polovica neprázdnych buniek: `Krajina;2022;2023` je hlavička, `Slovensko;2022;5400` nad ďalšími riadkami s rokmi nie.
+- Riadok hlavičky (`headerRow`) je prvý neprázdny riadok; ak má tabuľka viac stĺpcov, preskočia sa pred ním riadky bez čísel (okrem rokov), ktoré sú užšie než najčastejšia šírka riadka, a širší riadok, ak je hneď pod ním hlavička s touto šírkou. Ak by potom hlavička nevyšla, použije sa posledný preskočený riadok, ak ňou môže byť. Platí aj pre XLSX. Riadky nad hlavičkou sa nerátajú do `total`.
+- Hlavička: tento riadok má aspoň jednu textovú bunku, z čísel najviac celé roky 1800 až 2100 a pod ním sú čísla. Ak v ňom roky sú, v každom stĺpci pod nimi musí byť rokov menej než polovica neprázdnych buniek: `Krajina;2022;2023` je hlavička, `Slovensko;2022;5400` nad ďalšími riadkami s rokmi nie.
+
+**Predvolený stĺpec.** Stĺpec s najviac číslami, pri zhode prvý. Stĺpce, ktoré spĺňajú podmienku `sequential` alebo `years` (MATH.md, časť 8, tu už od 3 čísel), sa preskočia, ak má iný stĺpec aspoň polovicu čísel najplnšieho a aspoň 3 čísla. Ak sú také všetky, zostáva najplnší.
 
 **Pravidlá XLSX**
 - Formát sa určuje podľa obsahu, nie prípony. ZIP musí mať `xl/workbook.xml` (alebo `workbook2.xml` a podobne); bez neho ide o `.docx`, `.ods`, `.xlsb` či iný archív: `type_unsupported`. Podpis `D0 CF 11 E0` je šifrovaný súbor (`password_protected`, má prúd `EncryptedPackage`) alebo `.xls` (`xls_unsupported`).
@@ -300,17 +306,49 @@ s.state = {
 | | `null`, `undefined`, `NaN` a nekonečno sú pomlčka, pri `raw` prázdny text |
 | `BF.el(tag, attrs, ...children)` | bezpečné vytvorenie DOM, text iba ako textový uzol. Udalosť je `onclick: funkcia`, `style` je objekt, `null` atribút alebo dieťa sa vynechá, deti smú byť aj v poliach. Prvok SVG: `BF.el('svg:rect', …)` |
 | `BF.fill(node, ...children)` | nahradí obsah uzla |
-| `BF.chart.mount(container, {kind:'digits', dataset, testId, selectedDigit}, opts)` | vloží SVG |
-| `BF.chart.mount(container, {kind:'compare', datasets, testId}, opts)` | porovnávací graf |
-| `BF.chart.mount(container, {kind:'explain', shares}, opts)` | graf vysvetlenia |
+| `BF.chart.mount(container, {kind:'digits', dataset, testId, selectedDigit}, opts)` | graf jedného testu; `selectedDigit` je `s.state.selectedDigit` (`{testId, digit}` alebo `null`) |
+| `BF.chart.mount(container, {kind:'compare', datasets, testId}, opts)` | porovnávací graf, najviac 4 datasety, viac je `RangeError` |
+| `BF.chart.mount(container, {kind:'explain', shares, observedLabel}, opts)` | graf vysvetlenia; `observedLabel` je popis stĺpcov v legende |
+| `BF.chart.seriesSlots(datasets)` | pre každý dataset index 0–3 farby `--bf-chart-series-<index + 1>` a značky (kruh, štvorec, trojuholník, kosoštvorec); farba zostáva súboru aj po odškrtnutí iného |
 | `BF.verdictText(dataset)` | `{before: [string], main: string, after: [string]}`: celý záver v poradí podľa MATH.md, časť 7; návrh vety neskladá sám |
-| `BF.exports.png(model, opts)`, `.csv(dataset)`, `.compareCsv(datasets, testId)` | stiahne súbor |
-| `BF.exports.print(datasets)` | naplní `#bf-report` a zavolá `window.print()` |
-| `BF.explain.growth({ratePct, steps})` | `{counts, shares}` prvých číslic postupnosti od 1; predvolene 500 krokov |
+| `BF.exports.png(model, opts)` | stiahne graf; `model` ako pri `mount`. `opts`: `background` (`'#ffffff'`, iná farba alebo `'theme'` = pozadie návrhu), `width` 720, `height`, `scale` 3, `theme`, `element` (odkiaľ sa berú CSS premenné, predvolene `body`). Vráti Promise `{name, width, height}`, pri zlyhaní ho odmietne s `BF.Err('internal')` |
+| `BF.exports.csv(dataset)`, `.compareCsv(datasets, testId)` | stiahne súbor |
+| `BF.exports.print(datasets)` | naplní `#bf-report` (chýbajúci vytvorí) a zavolá `window.print()`; volať priamo z kliknutia |
+| `BF.explain.growth({ratePct, steps})` | `{counts, shares, mad, orders, note}` prvých číslic postupnosti od 1; predvolene 500 členov. `note` je `null`, `'slow'` alebo `'repeating'` a k výsledku patrí text `explain.<note>`: MAD > 0,012 a rozsah pod 5 rádov je `slow`, od 5 rádov `repeating` |
 | `BF.samples` | `[{id, name:{sk,en}, about:{sk,en}, source, generated}]` |
 | `BF.sampleFile(id)`, `BF.loadSamples(block)` | len pre reláciu a testy: `{file, bytes, sheet, column}` ukážky; načítanie bloku, v stránke prebehne samo |
 
-`opts` grafu: `{width, height, theme, onDigit(digit)}`. `theme = {bg, ink, muted, grid, observed, expected, flag, font, series: [4 farby], bar: 'solid'|'hatch'|'dots', expectedMark: 'line'|'tick'|'step'}`. Návrh môže namiesto `mount` kresliť vlastný graf, ak má tie isté kotvy; export vždy používa `BF.chart` s témou návrhu a systémovým písmom.
+**Graf.** `opts`: `{width, height, theme, title, legend, linked, onDigit(digit), selectOnArrow}`.
+
+- Bez `width` sa graf prispôsobí šírke prvku a pri jej zmene sa prekreslí. `mount` na ten istý prvok graf prekreslí a zachová fokus, takže ho návrh volá pri každej zmene stavu; obsah prvku patrí grafu. Vráti `{destroy()}`.
+- `title` (predvolene `false`, v PNG `true`) pridá názov dát a test s n, `legend: false` vynechá legendu. `linked: true` zvýrazní aj súvisiace číslice iného testu: pri prvej číslici 4 dvojice 40–49.
+- Kde by na dvojicu zostalo menej než 6,5 px, rozdelí sa 90 dvojíc do troch riadkov (10–39, 40–69, 70–99) s rovnakou mierkou.
+- Stĺpce majú kotvy `bar-<test>-<d>`. S `onDigit` sú to tlačidlá: klik, Enter a medzera ho zavolajú s číslom číslice, aj pri už vybranej; zrušenie výberu rieši návrh. Graf je jedna zastávka tabulátora, chodí sa šípkami, Home a End, pri dvojiciach hore a dole o desať. `selectOnArrow: true` číslicu šípkou aj vyberie. Hodnoty ukáže bublina pri myši, dotyku a fokuse.
+- V porovnaní je očakávané rozdelenie vždy plocha so schodovitým obrysom.
+- Návrh môže namiesto `mount` kresliť vlastný graf, ak má tie isté kotvy; export vždy používa `BF.chart`.
+
+Vzhľad sa číta z CSS premenných prvku, do ktorého sa graf vkladá, `opts.theme` ich prepíše (kľúče sú v zátvorke). Definujú sa na `:root` alebo `body`, aby platili aj v exporte a v správe. Po ich zmene treba zavolať `mount` znova. Neplatná hodnota sa ohlási do konzoly a použije sa predvolená.
+
+| Premenná | Význam | Predvolené |
+|---|---|---|
+| `--bf-chart-bg` (`bg`) | pozadie grafu; iné než priehľadné pridá aj vnútorný okraj | `transparent` |
+| `--bf-chart-ink`, `-muted`, `-grid` | texty a os; popisy osí; mriežka | `#1b1f24`, `#59616b`, `#dfe3e8` |
+| `--bf-chart-observed`, `-expected`, `-flag` | stĺpce; očakávané; nápadné | `#1a56b0`, `#b8500b`, `#b42318` |
+| `--bf-chart-focus` (`focus`) | rám fokusu | ako `ink` |
+| `--bf-chart-series-1` až `-4` (`series: [4]`) | farby súborov v porovnaní | `#1a56b0`, `#2a9d5c`, `#b8327c`, `#7a6a00` |
+| `--bf-chart-font` (`font`) | písmo | písmo prvku |
+| `--bf-chart-font-size` (`fontSize`) | veľkosť textu, 8–32 px | `12px` |
+| `--bf-chart-bar` (`bar`) | výplň `solid`, `hatch` alebo `dots`; úzke stĺpce sú vždy plné | `solid` |
+| `--bf-chart-bar-width` (`barWidth`) | podiel miesta na číslicu, 0,2–1 | `0.72` |
+| `--bf-chart-bar-radius` (`barRadius`) | zaoblenie hore | `2px` |
+| `--bf-chart-pattern-size` (`patternSize`) | rozostup šráf a bodiek | `6px` |
+| `--bf-chart-expected-mark` (`expectedMark`) | `tick`, `line` alebo `step` | `tick` |
+| `--bf-chart-expected-width` (`expectedWidth`) | hrúbka očakávania | `2.5px` |
+| `--bf-chart-line-width`, `-grid-width`, `-axis-width` | hrúbka čiar súborov, mriežky a osi | `2px`, `1px`, `1px` |
+
+Rozmery sú číslo, `px`, `rem` alebo `%`. Triedy v SVG (`bf-bar`, `bf-expected`…) slúžia testom; vzhľad sa mení premennými, inak sa neprenesie do PNG.
+
+**Export.** PNG má predvolene biele pozadie a písmo návrhu, ak je vložené ako `data:` v `@font-face`; inak systémové. Farby, ktoré na zvolenom pozadí nemajú kontrast (tmavý návrh na bielom), sa upravia. Šírka je najmenej 1600 px, predvolene 2160 px. Rovnako sa upravia farby správy na tlač. Správa ruší štýly návrhu a berie z neho len premenné grafu; zostane v stránke po ďalší klik alebo kláves, potom sa vyprázdni. Mená súborov sú bez diakritiky.
 
 Vzorce sa v podrobnostiach zobrazujú ako HTML text zo spoločných prekladov, nie z knižnice.
 

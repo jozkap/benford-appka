@@ -146,8 +146,8 @@
     // MATH.md, 7.2; vety pre druhú a prvé dve číslice sa líšia len podmetom
     'verdict.title': ['Záver', 'Result'],
     'verdict.too_few': [
-      'Na spoľahlivé vyhodnotenie je málo čísel. Použiteľných je {n}, treba aspoň {min}.',
-      'There are too few numbers for a reliable result. {n} are usable; at least {min} are needed.'],
+      'Na spoľahlivé vyhodnotenie je málo čísel. Použiteľné čísla: {n}, potrebné minimum: {min}.',
+      'There are too few numbers for a reliable result. Usable numbers: {n}; minimum needed: {min}.'],
     'verdict.consistent': [
       'Prvé číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou.',
       "The first digits are consistent with Benford's law. The differences are small and can be explained by chance."],
@@ -191,11 +191,11 @@
       'Tento typ dát sa Benfordovým zákonom pravdepodobne riadiť nemá, preto záver berte s rezervou.',
       "This kind of data probably should not be expected to follow Benford's law, so treat the result with caution."],
     'verdictNote.local': [
-      'Odchýlka sa ukazuje aj inde: {tests}. Pozrite si nápadné číslice.',
-      'A deviation also shows up elsewhere: {tests}. See the notable digits.'],
+      'Doplnkové testy ukazujú odchýlku: {tests}. Pozrite si v nich číslice s najväčším rozdielom.',
+      'Additional tests show a deviation: {tests}. Look at their digits with the largest differences.'],
     'verdictNote.conflict_large': [
-      'Pri veľkom počte čísel test zachytí aj rozdiel, ktorý je v praxi nepodstatný.',
-      'With many numbers, the test detects even differences that do not matter in practice.'],
+      'Pri veľkom počte čísel test zachytí aj rozdiel, ktorý môže byť v praxi nepodstatný.',
+      'With many numbers, the test detects even differences that may not matter in practice.'],
     'verdictNote.conflict_small': [
       'Pri malom počte čísel vychádza MAD vyššie aj čistou náhodou. Pomôže viac údajov.',
       'With few numbers, MAD comes out higher by chance alone. More data would help.'],
@@ -219,8 +219,8 @@
       'Čísla sú si veľkosťou podobné. Zákon zvyčajne potrebuje rozsah cez viac rádov.',
       'The numbers are similar in size. The law usually needs a range over several orders of magnitude.'],
     'warning.sequential': [
-      'Vyzerá to na poradové čísla. Tie zákonu nezodpovedajú.',
-      'These look like sequential numbers, which do not follow the law.'],
+      'Vyzerá to na poradové čísla. Tie zákonu zvyčajne nezodpovedajú.',
+      'These look like sequential numbers, which usually do not follow the law.'],
     'warning.same_length': [
       'Takmer všetky čísla majú rovnaký počet číslic. Môže ísť o kódy alebo identifikátory.',
       'Almost all numbers have the same length. They may be codes or identifiers.'],
@@ -340,11 +340,11 @@
     'details.notSignificant': [
       'Taký rozdiel môže byť náhodný (p ≥ 0,05).', 'A difference like this may be due to chance (p ≥ 0.05).'],
     'details.pMeaning': [
-      'p je pravdepodobnosť aspoň takej odchýlky, ak by dáta zákon spĺňali. Vyššia p-hodnota neznamená lepšie dáta.',
-      'p is the probability of a deviation at least this large if the data followed the law. A higher p-value does not mean better data.'],
+      'p je pravdepodobnosť aspoň takej odchýlky, ak by dáta boli náhodným výberom, ktorý zákon spĺňa. Vyššia p-hodnota neznamená lepšie dáta.',
+      'p is the probability of a deviation at least this large if the data were a random sample that follows the law. A higher p-value does not mean better data.'],
     'details.madMeaning': [
-      'MAD hovorí, aká veľká je priemerná odchýlka. Chí-kvadrát hovorí, či ju vysvetlí náhoda.',
-      'MAD tells how large the average deviation is. Chi-square tells whether chance explains it.'],
+      'MAD hovorí, aká veľká je priemerná odchýlka. Chí-kvadrát hovorí, či by taká odchýlka bola pri náhodnom výbere nezvyčajná.',
+      'MAD tells how large the average deviation is. Chi-square tells whether such a deviation would be unusual in a random sample.'],
 
     // Vzorce, MATH.md, časti 1 a 4
     'formula.title': ['Vzorce', 'Formulas'],
@@ -386,8 +386,8 @@
       'Nápadné číslice určuje z-skóre s Bonferroniho opravou, lebo sa naraz testuje viac číslic. Číslica je nápadná, ak je opravená p-hodnota menšia než 0,05.',
       'Notable digits are found from z-scores with the Bonferroni correction, because several digits are tested at once. A digit is notable if its corrected p-value is below 0.05.'],
     'method.verdict': [
-      'Hlavný záver určuje prvá číslica. O výraznej odchýlke hovoríme, len keď je veľká podľa MAD a zároveň ju podľa chí-kvadrátu nevysvetlí náhoda.',
-      'The main result is based on the first digit. We speak of a clear deviation only if it is large by MAD and chi-square also shows that chance does not explain it.'],
+      'Hlavný záver určuje prvá číslica. O výraznej odchýlke hovoríme, len keď je veľká podľa MAD a podľa chí-kvadrátu ju nemožno ľahko vysvetliť náhodou.',
+      'The main result is based on the first digit. We speak of a clear deviation only if it is large by MAD and, by chi-square, not easily explained by chance.'],
     'method.minimum': [
       'Najmenší počet čísel je 110 pre prvú číslicu, 59 pre druhú a 1146 pre prvé dve. Vtedy sa každá číslica čaká aspoň päťkrát.',
       'The minimum is 110 numbers for the first digit, 59 for the second and 1146 for the first two. Each digit is then expected at least five times.'],
@@ -430,8 +430,8 @@
       'Naraz sa dajú porovnať najviac 4 súbory. Najprv jeden zrušte.',
       'You can compare up to 4 files at once. Deselect one first.'],
     'compare.size': [
-      'Súbory majú rôzny počet čísel. Menší súbor má vyššie MAD aj náhodou.',
-      'The files differ in size. A smaller file has a higher MAD by chance alone.'],
+      'Súbory majú rôzny počet čísel. Menší súbor máva vyššie MAD aj náhodou.',
+      'The files differ in size. A smaller file tends to have a higher MAD by chance alone.'],
     'compare.scope': [
       'Každý súbor sa porovnáva so zákonom. Či sa súbory líšia medzi sebou, appka netestuje.',
       'Each file is compared with the law. The app does not test whether the files differ from each other.'],
@@ -445,6 +445,7 @@
     'column.verdict': ['Záver', 'Result'],
 
     // Grafy
+    'chart.sequence': ['v rastúcej postupnosti', 'in the growing sequence'],
     'chart.observed': ['pozorované v dátach', 'observed in the data'],
     'chart.expected': ['očakávané podľa zákona', 'expected by the law'],
     'chart.share': ['Podiel čísel', 'Share of numbers'],
@@ -492,11 +493,14 @@
     'explain.slow': [
       'Pri takomto pomalom raste čísla neprešli cez dosť rádov, preto sa podiely od zákona líšia.',
       'With growth this slow, the numbers do not span enough orders of magnitude, so the shares differ from the law.'],
+    'explain.repeating': [
+      'Pri tomto tempe sa prvé číslice po niekoľkých krokoch takmer presne opakujú, preto sa podiely od zákona líšia, hoci čísla prešli mnohými rádmi.',
+      'At this rate the first digits repeat almost exactly after a few steps, so the shares differ from the law even though the numbers span many orders of magnitude.'],
     'explain.whenTitle': ['Kedy zákon zvyčajne sedí', 'When the law usually fits'],
     'explain.when': [
       'Pri číslach cez viac rádov, ktoré vznikli rastom, násobením alebo spojením rôznych zdrojov. Príkladom je počet obyvateľov alebo sumy platieb.',
       'With numbers over several orders of magnitude that come from growth, multiplication or a mix of sources. Examples are populations and payment amounts.'],
-    'explain.whenNotTitle': ['Kedy neplatí', 'When it does not apply'],
+    'explain.whenNotTitle': ['Kedy zvyčajne nesedí', 'When it usually does not fit'],
     'explain.whenNot': [
       'Pri pridelených číslach, ako sú telefóny, PSČ a poradové čísla. Ani pri dátach s úzkym rozsahom, ako je výška ľudí, alebo s umelým minimom či maximom.',
       'With assigned numbers such as phone numbers, postcodes and serial numbers. Nor with data in a narrow range, such as human height, or with an artificial minimum or maximum.'],
@@ -579,13 +583,15 @@
   BF.verdictText = function verdictText(dataset) {
     const { code, conflict, params } = dataset.verdict;
     const note = (name, p) => BF.msg('verdictNote', { code: name, params: p });
+    const alsoIn = params.alsoIn || [];
     const after = [];
     if (conflict) {
-      if (code === 'small_deviation' && params.n >= LARGE_N) after.push(note('conflict_large'));
+      // Pri lokálnej odchýlke by veta o nepodstatnom rozdiele zľahčovala to, na čo má ďalšia veta upozorniť.
+      if (code === 'small_deviation' && params.n >= LARGE_N && !alsoIn.length) after.push(note('conflict_large'));
       else if (code === 'inconclusive' && params.n < LARGE_N) after.push(note('conflict_small'));
       else after.push(note('conflict'));
     }
-    if (params.alsoIn && params.alsoIn.length) after.push(note('local', { tests: params.alsoIn }));
+    if (alsoIn.length) after.push(note('local', { tests: alsoIn }));
     if (code !== 'too_few') after.push(note('always'));
     return {
       before: params.unsuitable ? [note('unsuitable')] : [],

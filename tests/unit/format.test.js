@@ -68,6 +68,17 @@ test('p-hodnota sa nikdy nezobrazí ako 0 ani 1', () => inLang('sk', () => [
   [fmt.pText(0.0341), 'p = 0,0341'],
 ]));
 
+test('p tesne pod 0,05 sa neukáže ako 0,0500', () => inLang('sk', () => [
+  [fmt.p(0.04996), '0,04996'],
+  [fmt.p(0.0499996), '0,0499996'],
+  [fmt.p(0.04994), '0,0499'],
+  [fmt.p(0.049999999999999996), `<${NB}0,05`],
+  [fmt.pText(0.049999999999999996), `p <${NB}0,05`],
+  [fmt.p(0.05), '0,0500'],
+  [fmt.p(0.05004), '0,0500'],
+  [fmt.pText(0.04996), 'p = 0,04996'],
+]));
+
 test('chýbajúca hodnota je pomlčka, nikdy NaN', () => {
   for (const x of [null, undefined, NaN, Infinity]) {
     for (const f of ['num', 'int', 'pct', 'pp', 'p']) assert.equal(fmt[f](x), '–', `${f}(${x})`);

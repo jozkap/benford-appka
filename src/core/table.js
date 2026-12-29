@@ -72,9 +72,14 @@
     return { value: escaped ? value.replaceAll('""', '"') : value, end };
   }
 
+  const isDigitAt = (text, i) => {
+    const c = text.charCodeAt(i);
+    return c >= 48 && c <= 57;
+  };
+
   // `delimiter` je jeden znak alebo '' (riadok je jedna bunka). Prázdny riadok je [].
-  // Skončí po `maxRows` neprázdnych riadkoch.
-  function split(text, delimiter, maxRows = Infinity) {
+  // Skončí po `maxRows` neprázdnych riadkoch. Pri `keepDecimals` nedelí čiarka medzi dvoma číslicami.
+  function split(text, delimiter, maxRows = Infinity, keepDecimals = false) {
     const delimiterCode = delimiter ? delimiter.charCodeAt(0) : -1;
     const length = text.length;
     const rows = [];
@@ -96,7 +101,8 @@
           let end = start;
           for (; end < length; end++) {
             const c = text.charCodeAt(end);
-            if (c === delimiterCode || c === LF || c === CR) break;
+            if (c === LF || c === CR) break;
+            if (c === delimiterCode && !(keepDecimals && isDigitAt(text, end - 1) && isDigitAt(text, end + 1))) break;
           }
           row.push(toCell(text.slice(i, end)));
           i = end;
@@ -147,24 +153,63 @@
     return parts > 1;
   };
 
-  // Čiarka patrí do čísla, ak je v každom riadku s čiarkou jediné číslo (12,5 alebo 1,234.56)
-  // alebo čísla oddelené medzerami (12,5 13,7). `100,200,300` sú tri stĺpce.
-  function commaBelongsToNumbers(lines) {
-    return lines.filter((line) => line.includes(',')).every((line) =>
-      isNumberIn(line, 'comma') || (line.includes('.') && isNumberIn(line, 'dot')) || isNumberList(line));
+  // 12,5 alebo 1,234.56 alebo čísla oddelené medzerami (12,5 13,7). `100,200,300` sú tri stĺpce.
+  const isSingleNumber = (text) => isNumberIn(text, 'comma') || (text.includes('.') && isNumberIn(text, 'dot'));
+  const isCommaNumber = (line) => isSingleNumber(line) || isNumberList(line);
+
+  // `1,5, 2,5`: oddeľuje čiarka s medzerou, čiarka medzi číslicami je desatinná. Platí, ak je každý kus
+  // s čiarkou vnútri jedno číslo; `Košice, SR,5,12` je preto obyčajné CSV a `1, 2, 3` nemá čo chrániť.
+  function hasDecimalsInCommaList(lines) {
+    const pieces = (line) => line.split(/,(?=\s|$)/);
+    return lines.some((line) => /,\s/.test(line.trimEnd()) && /\d,\d/.test(line))
+      && lines.every((line) => pieces(line).every((piece) => !piece.includes(',') || isSingleNumber(piece)));
   }
 
-  function isStable(rows) {
-    const byWidth = new Map();
-    for (const row of rows) if (row.length > 1) byWidth.set(row.length, (byWidth.get(row.length) || 0) + 1);
-    return Math.max(0, ...byWidth.values()) >= STABLE_SHARE * rows.length;
+  const sampleLines = (text) => split(text, '', SAMPLE_ROWS).filter((row) => row.length).map((row) => row[0].v);
+
+  // Čiarka patrí do čísla, ak ju má každý riadok v čísle; `Výdavky, EUR` s medzerou za čiarkou
+  // je pri takých číslach nadpis, nie dva stĺpce.
+  function commaBelongsToNumbers(lines, inNumber = isCommaNumber) {
+    const own = lines.filter((line) => line.includes(','));
+    const outside = own.filter((line) => !inNumber(line));
+    return outside.length === 0 || (outside.length < own.length && outside.every((line) => !/,(?! )/.test(line)));
+  }
+
+  // Čiarka v bežnom texte (cena 12,5 EUR a 3,5 EUR) stojí len medzi číslicami, v tabuľke aj inde.
+  const isDecimalText = (line) => /\p{L}/u.test(line) && !/(?<!\d),|,(?!\d)/.test(line);
+
+  function widthCounts(rows, widthOf) {
+    const counts = new Map();
+    for (const row of rows) if (widthOf(row) > 1) counts.set(widthOf(row), (counts.get(widthOf(row)) || 0) + 1);
+    return counts;
+  }
+
+  // Tabuľka s nadpisom či poznámkou navyše. Miernejšie než 90 %, preto musí obsahovať čísla:
+  // vety s čiarkami majú tiež často rovnaký počet „stĺpcov“.
+  function isTableWithNotes(rows, width, count, lines, delimiter, keepDecimals) {
+    if (count < 2 || count * 2 < rows.length) return false;
+    const fits = (row) => row.length === width;
+    const inside = rows.slice(rows.findIndex(fits), rows.findLastIndex(fits) + 1).length;
+    if (inside - count > Math.max(1, (1 - STABLE_SHARE) * inside)) return false;
+    if (rows.filter((row) => fits(row) && row.some(isNumericCell)).length * 2 < count) return false;
+    if (delimiter !== ',' || keepDecimals) return true;
+    const own = lines.filter((line) => split(line, ',', 1)[0]?.length === width);
+    return !commaBelongsToNumbers(own, (line) => isCommaNumber(line) || isDecimalText(line));
+  }
+
+  function isTable(rows, lines, delimiter, keepDecimals) {
+    const counts = [...widthCounts(rows, (row) => row.length)];
+    return counts.some(([, count]) => count >= STABLE_SHARE * rows.length)
+      || counts.some(([width, count]) => isTableWithNotes(rows, width, count, lines, delimiter, keepDecimals));
   }
 
   // Rozhoduje sa za celý súbor: `1 234` môže byť jedno číslo aj dvojica a riadky sa nesmú čítať rôzne.
   function isSpaceSeparated(lines) {
     if (lines.length === 1) return isNumberList(lines[0]);
     const numeric = (line) => isNumber(line) || isNumberList(line);
-    const body = numeric(lines[0]) ? lines : lines.slice(1);
+    // Nadpis, hlavička a poznámky okolo čísel sa nerátajú, ak ich nie je viac než riadkov s číslami.
+    const body = lines.slice(Math.max(0, lines.findIndex(numeric)), lines.findLastIndex(numeric) + 1);
+    if (body.length * 2 < lines.length) return false;
     let lists = 0, grouped = 0, other = 0;
     for (const line of body) {
       if (isNumber(line)) {
@@ -172,15 +217,17 @@
       } else if (isNumberList(line)) lists++;
       else other++;
     }
-    return lists > 0 && lists >= grouped && body.length - other >= STABLE_SHARE * body.length;
+    return lists > 0 && lists >= grouped && other <= Math.max(1, (1 - STABLE_SHARE) * body.length);
   }
 
   function detectDelimiter(text) {
-    const lines = split(text, '', SAMPLE_ROWS).filter((row) => row.length).map((row) => row[0].v);
+    const lines = sampleLines(text);
     if (!lines.length) return 'none';
     for (const delimiter of DELIMITERS) {
       if (delimiter === ',' && commaBelongsToNumbers(lines)) continue;
-      if (isStable(split(text, delimiter, SAMPLE_ROWS).filter((row) => row.length))) return delimiter;
+      const keepDecimals = delimiter === ',' && hasDecimalsInCommaList(lines);
+      const rows = split(text, delimiter, SAMPLE_ROWS, keepDecimals).filter((row) => row.length);
+      if (isTable(rows, lines, delimiter, keepDecimals)) return delimiter;
     }
     return isSpaceSeparated(lines) ? 'space' : 'none';
   }
@@ -194,7 +241,7 @@
     let rows;
     if (used === 'none') rows = split(text, '');
     else if (used === 'space') rows = splitBySpaces(split(text, ''));
-    else if (DELIMITERS.includes(used)) rows = split(text, used);
+    else if (DELIMITERS.includes(used)) rows = split(text, used, Infinity, used === ',' && hasDecimalsInCommaList(sampleLines(text)));
     else throw new TypeError(`Neznámy oddeľovač: ${delimiter}`);
 
     const filled = rows.filter((row) => row.some((cell) => cell.t !== ''));
@@ -208,11 +255,41 @@
     return /^\d{4}$/.test(v) && Number(v) >= YEAR_MIN && Number(v) <= YEAR_MAX;
   };
 
+  const isFilled = (cell) => cell !== undefined && cell.t !== '';
+
+  // Šírka riadka po poslednú neprázdnu bunku.
+  const extent = (row) => row.findLastIndex(isFilled) + 1;
+
+  // Riadok s hlavičkou tabuľky, alebo ten, ktorý ňou bude, ak ju používateľ zapne ručne; -1 pri prázdnej tabuľke.
+  // Riadky nad ním sú nadpis a poznámky.
+  function headerRow(rows) {
+    const sample = [];
+    for (let i = 0; i < rows.length && sample.length < SAMPLE_ROWS; i++) if (rows[i].some(isFilled)) sample.push(i);
+    if (!sample.length) return -1;
+
+    const counts = widthCounts(sample.map((i) => rows[i]), extent);
+    let width = 0;
+    for (const [w, count] of counts) {
+      if (count > 1 && (!width || count > counts.get(width) || (count === counts.get(width) && w > width))) width = w;
+    }
+    if (!width) return sample[0]; // jeden stĺpec
+
+    const isText = (row) => row.every((cell) => !isFilled(cell) || !isNumericCell(cell) || isYear(cell));
+    let k = 0;
+    while (k + 1 < sample.length && isText(rows[sample[k]])) {
+      const own = extent(rows[sample[k]]);
+      const next = sample[k + 1];
+      if (own === width || (own > width && !(extent(rows[next]) === width && isHeader(rows, next)))) break;
+      k++;
+    }
+    // Hlavička môže byť aj užšia než dáta, napr. stĺpec s výpočtom bez názvu.
+    if (k > 0 && !isHeader(rows, sample[k]) && isHeader(rows, sample[k - 1])) return sample[k - 1];
+    return sample[k];
+  }
+
   // V hlavičke smie byť popri texte aj rok (Krajina;2022;2023), ak stĺpec pod ním roky prevažne neobsahuje.
   // Inak ide o dátový riadok (Slovensko;2022;5400).
-  function detectHeader(rows) {
-    const first = rows.findIndex((row) => row.some((cell) => cell && cell.t !== ''));
-    if (first === -1) return false;
+  function isHeader(rows, first) {
     const yearColumns = [];
     let hasText = false;
     for (const [column, cell] of rows[first].entries()) {
@@ -240,5 +317,10 @@
     });
   }
 
-  BF.table = { decode, parse, detectHeader };
+  function detectHeader(rows) {
+    const row = headerRow(rows);
+    return row !== -1 && isHeader(rows, row);
+  }
+
+  BF.table = { decode, parse, detectHeader, headerRow };
 })();

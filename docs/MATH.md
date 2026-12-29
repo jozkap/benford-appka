@@ -35,10 +35,10 @@ V JavaScripte: `Math.log1p(1 / d) / Math.LN10`. Súčet podielov každého testu
 ### 2.1 Algoritmus
 Vstup je očistený zápis s desatinnou bodkou (časť 3), prípadne s exponentom.
 
-1. Číslo z Excelu sa najprv prevedie: `Math.abs(x).toExponential(14)`, teda na 15 platných číslic.
+1. Číslo z Excelu sa najprv prevedie: `Math.abs(x).toExponential(14)`, teda na 15 platných číslic. Presná polovica sa zaokrúhli nahor, ako predpisuje ECMAScript a ako to robí aj bod 5. Iný smer (k párnej, napríklad v Pythone) by prvé dve číslice nezmenil: prenos až k nim potrebuje na konci samé deviatky a tie idú nahor v oboch prípadoch [D].
 2. Zápis sa rozdelí na mantisu a exponent `e` (ak chýba, 0). Mantisa sa rozdelí na celú časť `i` a desatinnú `f`.
 3. `s = i + f`; `z` je počet úvodných núl v `s`. Ak sú v `s` samé nuly, hodnota sa vyradí ako `zero`.
-4. `sig` = `s` bez úvodných núl; rád prvej číslice `exp10 = dĺžka(i) − 1 − z + e`.
+4. `sig` = `s` bez úvodných núl; rád prvej číslice `exp10 = dĺžka(i) − 1 − z + e`. Ak |`exp10`| presiahne 2^53 − 1 (`1e99999999999999999999`), rád sa nedá presne držať a hodnota sa vyradí ako `text`.
 5. Len pre text s desatinnou časťou alebo so záporným exponentom: ak má `sig` viac než 15 číslic, zaokrúhli sa aritmeticky na 15 (pri prenose do vyššieho rádu `exp10 + 1`).
 6. Koncové nuly sa z `sig` odstránia.
 7. Prvá číslica = `sig[0]`. Druhá = `sig[1]`, a ak chýba, 0.
@@ -81,9 +81,9 @@ Obmedzenie: ak sú v stĺpci len celé sumy, nedá sa spoznať, že ide o centy,
 ### 3.1 Poradie krokov pre textovú bunku
 1. Zjednotiť: U+00A0, U+2000 až U+200A, U+202F, U+205F a tabulátor na medzeru; odstrániť U+FEFF a U+200B; U+2212, U+2013 a U+2014 na `-`; U+2019 na `'`; orezať okraje.
 2. Prázdne → `empty`.
-3. Dátum alebo čas → `date`: `d.m.`, `d.m.rr`, `d.m.rrrr` (aj s medzerami), `rrrr-m-d`, `d/m/rr(rr)`, `rrrr/m/d`, každé aj s nasledujúcim časom, a `h:mm(:ss)`. Kontroluje sa pred číslom.
+3. Dátum alebo čas → `date`: `d.m.`, `d.m.rr`, `d.m.rrrr` (aj s medzerami), `rrrr-m-d`, `d/m/rr(rr)`, `rrrr/m/d`, a `h:mm(:ss)`. Za dátumom smie byť čas aj so zlomkom sekundy, AM/PM a časovým pásmom. Iný text za dátumom (`2024-02-01 poznámka`) znamená `text`: bunka už nie je len dátum. Na výsledok to vplyv nemá, mení sa iba dôvod vyradenia. Kontroluje sa pred číslom.
 4. `(…)` znamená záporné číslo (účtovný zápis).
-5. Odstrániť znamienko, menu na začiatku, znamienko za ňou, menu alebo `%` či `‰` na konci, slovenské `,-` alebo `.-` na konci (`35,-`) a koncové mínus (`250-`). Viac než jedno znamienko → `text`.
+5. Odstrániť znamienko, menu na začiatku, znamienko za ňou, menu alebo `%` či `‰` na konci (medzi číslom a menou smie byť ľubovoľne veľa medzier, dopĺňa ich účtovný formát), slovenské `,-` alebo `.-` na konci (`35,-`) a koncové mínus (`250-`). Viac než jedno znamienko → `text`.
 6. Zvyšok musí celý zodpovedať číslu v zvolenom formáte, inak `text`, alebo `format_conflict`, ak by sedel v opačnom formáte.
 7. Samé nuly → `zero`.
 
@@ -204,7 +204,7 @@ Vzorová implementácia je v `tests/reference/crosscheck.mjs`; najväčšia rela
 | 89 | 150 | 5,645606e-5 |
 | 89 | 1300 | 3,152898e-214 |
 
-**Zobrazenie:** p < 0,0001 ako „< 0,0001“, nikdy „0“; p > 0,9999 ako „> 0,9999“; inak 4 desatinné miesta. χ² na 3 miesta, MAD na 5, z na 2, podiely na 1 percentuálne miesto. Kategória sa určuje z nezaokrúhlenej hodnoty.
+**Zobrazenie:** p < 0,0001 ako „< 0,0001“, nikdy „0“; p > 0,9999 ako „> 0,9999“; inak 4 desatinné miesta. Hodnota tesne pod 0,05 dostane toľko miest, aby sa nezaokrúhlila na 0,05 (0,04996, nie 0,0500). χ² na 3 miesta, MAD na 5, z na 2, podiely na 1 percentuálne miesto. Kategória sa určuje z nezaokrúhlenej hodnoty.
 
 ## 6. Koľko dát treba
 
@@ -231,7 +231,7 @@ Hlavný záver určuje **prvá číslica**. Rovnakým pravidlom sa so svojimi hr
 | 5 | MAD `marginal` a p < 0,05 | `small_deviation` |
 | 6 | MAD `nonconforming` a p < 0,05 | `deviation` |
 
-Úvaha: MAD hovorí, **aká veľká** odchýlka je, chí-kvadrát, **či ju vysvetlí náhoda**. „Výrazná odchýlka“ potrebuje oboje.
+Úvaha: MAD hovorí, **aká veľká** odchýlka je, chí-kvadrát, **či by bola pri náhodnom výbere zo zákona nezvyčajná**. „Výrazná odchýlka“ potrebuje oboje.
 
 `conflict = true` v riadkoch 3 a 4, teda keď testy ukazujú opačne. Text riadkov 3 a 4 spor vysvetľuje.
 
@@ -260,7 +260,7 @@ Pri malých vzorkách teda záver často nie je možný ani pre dokonalé dáta 
 
 | Kód | Slovensky | English |
 |---|---|---|
-| `too_few` | Na spoľahlivé vyhodnotenie je málo čísel. Použiteľných je {n}, treba aspoň {min}. | There are too few numbers for a reliable result. {n} are usable; at least {min} are needed. |
+| `too_few` | Na spoľahlivé vyhodnotenie je málo čísel. Použiteľné čísla: {n}, potrebné minimum: {min}. | There are too few numbers for a reliable result. Usable numbers: {n}; minimum needed: {min}. |
 | `consistent` | Prvé číslice sú v súlade s Benfordovým zákonom. Rozdiely sú malé a dajú sa vysvetliť náhodou. | The first digits are consistent with Benford's law. The differences are small and can be explained by chance. |
 | `small_deviation` | Prvé číslice sa od Benfordovho zákona mierne odchyľujú. Odchýlka je malá, ale náhodou sa vysvetliť nedá ľahko. | The first digits deviate slightly from Benford's law. The deviation is small but not easily explained by chance. |
 | `inconclusive` | Výsledok nie je jednoznačný. Rozdiely vyzerajú väčšie, ale pri tomto počte čísel môžu byť náhodné. | The result is inconclusive. The differences look larger, but with this many numbers they may be due to chance. |
@@ -270,11 +270,24 @@ Pri malých vzorkách teda záver často nie je možný ani pre dokonalé dáta 
 |---|---|---|
 | Stála, pri každom závere okrem `too_few` | Odchýlka nie je dôkaz podvodu a zhoda nie je dôkaz pravosti údajov. | A deviation is not proof of fraud, and agreement is not proof that the data are genuine. |
 | Vhodnosť, pred záverom | Tento typ dát sa Benfordovým zákonom pravdepodobne riadiť nemá, preto záver berte s rezervou. | This kind of data probably should not be expected to follow Benford's law, so treat the result with caution. |
-| Lokálna odchýlka | Odchýlka sa ukazuje aj inde: {testy}. Pozrite si nápadné číslice. | A deviation also shows up elsewhere: {tests}. See the notable digits. |
-| Spor, riadok 3 | Pri veľkom počte čísel test zachytí aj rozdiel, ktorý je v praxi nepodstatný. | With many numbers, the test detects even differences that do not matter in practice. |
+| Lokálna odchýlka | Doplnkové testy ukazujú odchýlku: {testy}. Pozrite si v nich číslice s najväčším rozdielom. | Additional tests show a deviation: {tests}. Look at their digits with the largest differences. |
+| Spor, riadok 3 | Pri veľkom počte čísel test zachytí aj rozdiel, ktorý môže byť v praxi nepodstatný. | With many numbers, the test detects even differences that may not matter in practice. |
 | Spor, riadok 4 | Pri malom počte čísel vychádza MAD vyššie aj čistou náhodou. Pomôže viac údajov. | With few numbers, MAD comes out higher by chance alone. More data would help. |
 
-„Pri veľkom počte“ sa zobrazí len pri n ≥ 1000 a „Pri malom počte“ len pri n < 1000. V zvyšných prípadoch sa spor opíše vetou: „Veľkosť odchýlky (MAD) a test náhody (chí-kvadrát) tu ukazujú rôznym smerom.“ / „The size of the deviation (MAD) and the test of chance (chi-square) point in different directions here.“
+**Ktorá veta o spore platí.** „Pri veľkom počte“ len pri `small_deviation`, n ≥ 1000 a prázdnom zozname lokálnych odchýlok. „Pri malom počte“ len pri `inconclusive` a n < 1000. V zvyšných prípadoch: „Veľkosť odchýlky (MAD) a test náhody (chí-kvadrát) tu ukazujú rôznym smerom.“ / „The size of the deviation (MAD) and the test of chance (chi-square) point in different directions here.“ Pri lokálnej odchýlke by veta o nepodstatnom rozdiele zľahčovala práve to, na čo má ďalšia veta upozorniť (ukážka `faktury`).
+
+**Poradie.** Vhodnosť, záver, spor, lokálna odchýlka, stála veta. Pri `too_few` sa po závere nepridáva nič.
+
+**Prečo „doplnkové testy“ a nie „aj inde“.** Lokálna odchýlka sa hlási aj pri hlavnom závere `consistent`, keď inde žiadna odchýlka nie je. Doplnkový test tiež môže mať odchýlku bez jedinej nápadnej číslice: druhé číslice s početnosťami 40, 27, 22, 29, 45, 27, 31, 25, 19, 35 majú p = 0,0238 a MAD 0,0210, no po Bonferroniho oprave nie je nápadná žiadna.
+
+**Záver jednotlivého testu.** Pri `consistent`, `small_deviation` a `deviation` sa podmet „Prvé číslice“ / „The first digits“ nahradí:
+
+| Test | Slovensky | English |
+|---|---|---|
+| `second` | Druhé číslice | The second digits |
+| `first2` | Prvé dve číslice | The first two digits |
+
+Zvyšok vety sa nemení a texty `too_few` a `inconclusive` sú pre všetky testy rovnaké, `{min}` patrí danému testu.
 
 ### 7.3 Povolené a zakázané formulácie
 
@@ -283,6 +296,7 @@ Pri malých vzorkách teda záver často nie je možný ani pre dokonalé dáta 
 | podvod, falšované, zmanipulované, podozrivé | odchyľuje sa, nápadné, oplatí sa preveriť |
 | dáta sú pravé, v poriadku, prešli testom | sú v súlade so zákonom |
 | dokázali sme zhodu; zákon platí | odchýlka sa nenašla |
+| chí-kvadrát povie, či odchýlku spôsobila náhoda | chí-kvadrát povie, či by taká odchýlka bola pri náhodnom výbere nezvyčajná |
 | p je pravdepodobnosť, že dáta zákonu zodpovedajú | p je pravdepodobnosť aspoň takej odchýlky, **ak by** dáta zákon spĺňali |
 | p = 0 | p < 0,0001 |
 | súbor A je pravdivejší než B, lebo má vyššie p | A má pri podobnom n menšiu odchýlku (MAD) než B |
@@ -300,7 +314,7 @@ Slová zo zakázaného stĺpca sa smú objaviť iba v stálej vete a vo vysvetle
 | `sequential` | len celé čísla a (≥ 90 % susedných rozdielov je rovnakých a nenulových, alebo ≥ 95 % hodnôt je rôznych a max − min + 1 ≤ 1,1·n) | áno |
 | `same_length` | len celé čísla a ≥ 95 % má rovnaký počet číslic, aspoň 5 | áno |
 | `years` | len celé čísla a ≥ 95 % je v 1800–2100 | áno |
-| `leading_zeros` | ≥ 5 % textových hodnôt je celé číslo začínajúce nulou (`01001`) | áno |
+| `leading_zeros` | ≥ 5 % všetkých platných hodnôt je v texte zapísaných ako celé číslo začínajúce nulou (`01001`); číselná bunka XLSX úvodnú nulu mať nemôže | áno |
 | `duplicates` | jedna hodnota tvorí ≥ 10 %, alebo rôznych hodnôt je < 25 % | nie |
 | `price_endings` | ≥ 30 % hodnôt končí na ,99, ,95 alebo ,9 | nie |
 | `mixed_signs` | kladných aj záporných je aspoň po 10 % | nie |
@@ -317,7 +331,7 @@ Umelé minimum alebo maximum (faktúry nad 100 €) appka spoľahlivo nespozná;
 | Kód | Slovensky | English |
 |---|---|---|
 | `narrow_range` | Čísla sú si veľkosťou podobné. Zákon zvyčajne potrebuje rozsah cez viac rádov. | The numbers are similar in size. The law usually needs a range over several orders of magnitude. |
-| `sequential` | Vyzerá to na poradové čísla. Tie zákonu nezodpovedajú. | These look like sequential numbers, which do not follow the law. |
+| `sequential` | Vyzerá to na poradové čísla. Tie zákonu zvyčajne nezodpovedajú. | These look like sequential numbers, which usually do not follow the law. |
 | `same_length` | Takmer všetky čísla majú rovnaký počet číslic. Môže ísť o kódy alebo identifikátory. | Almost all numbers have the same length. They may be codes or identifiers. |
 | `years` | Vyzerá to na letopočty. | These look like calendar years. |
 | `leading_zeros` | Niektoré hodnoty začínajú nulou. Môže ísť o PSČ alebo iné kódy. | Some values start with zero. They may be postal or other codes. |
@@ -328,9 +342,27 @@ Umelé minimum alebo maximum (faktúry nad 100 €) appka spoľahlivo nespozná;
 | `low_expected` | Pre niektoré testy je málo čísel: {testy}. | Too few numbers for some tests: {tests}. |
 | `many_excluded` | Vyradená je aspoň desatina neprázdnych buniek. Skontrolujte výber stĺpca. | At least a tenth of the non-empty cells were excluded. Check the selected column. |
 
+### 8.1 Postupnosť vo vysvetlení zákona
+Vysvetlenie ukazuje postupnosť (1 + r)^i pre i = 0…499. Podiely sa od zákona líšia z **dvoch** rôznych príčin (`growth_rates.py`, MAD > 0,012):
+
+| Tempo r | Rozsah v rádoch | MAD | Príčina |
+|---|---|---|---|
+| 0,1–0,4 %; 0,6–0,8 % | 0,2 až 1,7 | 0,024 až 0,155 | malý rozsah |
+| 39 % | 71 | 0,0250 | po 7 krokoch narastie takmer presne o 1 rád |
+| 52 % | 91 | 0,0319 | po 11 krokoch o 2 rády |
+| 54 % | 94 | 0,0151 | po 16 krokoch o 3 rády |
+| 78 % | 125 | 0,0160 | po 4 krokoch o 1 rád |
+| 93 % | 143 | 0,0298 | po 7 krokoch o 2 rády |
+
+Spomedzi celých percent 1–100 sú to všetky. Veta o pomalom raste sa preto smie zobraziť len pri MAD > 0,012 a rozsahu pod 5 rádov. Pri MAD > 0,012 a väčšom rozsahu patrí iná veta:
+- SK: „Pri tomto tempe sa prvé číslice po niekoľkých krokoch takmer presne opakujú, preto sa podiely od zákona líšia, hoci čísla prešli mnohými rádmi.“
+- EN: “At this rate the first digits repeat almost exactly after a few steps, so the shares differ from the law even though the numbers span many orders of magnitude.”
+
+Pri tempe r = 10^(p/q) − 1 s celými p, q sa číslice opakujú presne a zákon neplatí ani v limite; pri ostatných tempách v limite platí [D].
+
 ## 9. Porovnanie súborov
 - Pri každom súbore n, MAD, **MAD₀(n)**, chí-kvadrát, p a záver. Nezoraďovať predvolene podľa p.
-- MAD je priamo porovnateľné len pri podobnom n. Ak je najväčšie n aspoň dvojnásobok najmenšieho, zobraziť: „Súbory majú rôzny počet čísel. Menší súbor má vyššie MAD aj náhodou.“ / „The files differ in size. A smaller file has a higher MAD by chance alone.“ Prah je naša voľba.
+- MAD je priamo porovnateľné len pri podobnom n. Ak je najväčšie n aspoň dvojnásobok najmenšieho, zobraziť: „Súbory majú rôzny počet čísel. Menší súbor máva vyššie MAD aj náhodou.“ / „The files differ in size. A smaller file tends to have a higher MAD by chance alone.“ Prah je naša voľba.
 - Spoločný graf má na osi podiely, nie počty.
 - Appka netestuje, či sa dva súbory líšia medzi sebou, a nesmie to tvrdiť.
 - Pri mnohých súboroch približne jeden z 20 benfordovských vyjde s p < 0,05 náhodou.
@@ -420,17 +452,13 @@ Tretí riadok ukazuje vplyv veľkého n: rozdiel 0,2 percentuálneho bodu je pri
 | `0.00123`; `1e-7`; `999.99` (každé samostatne) | 1 | 0 | `too_few`, prvá číslica 1; 1; 9 |
 | 10^−5 až 10^15 | 21 | 0 | `too_few`, 21× číslica 1 |
 
+**Overenie jadra appky (režim B).** Na nových vstupoch mimo `reference.json` sa kód a referencia zhodli: 67 323 náhodných zápisov v oboch formátoch, 8 000 stĺpcov na rozpoznanie formátu, 44 993 čísel double, 620 náhodných rozdelení početností vo všetkých troch testoch a 15 celých ciest od súboru po záver.
+
 **Spustenie:** `pip install -r requirements.txt`, potom `python3 generate.py`, `node crosscheck.mjs`, `python3 simulate.py`. `generate.py` skončí chybou, ak sa ručne napísané očakávania nezhodujú s výpočtom. `crosscheck.mjs` prepočíta štatistiky a datasety nezávisle v JavaScripte. Pravidlá čítania textu, heuristiky a záverov majú len jednu referenčnú implementáciu a kontrolujú ich ručné očakávania.
 
-## 12. Čo treba zosúladiť so SPEC.md
+## 12. Názvy v SPEC.md a v referenciách
 
-1. `verdict.code`: `too_few`, `consistent`, `small_deviation`, `inconclusive`, `deviation`. Pôvodné kódy podľa kategórie MAD nevedia vyjadriť spor testov ani malú vzorku. `mad.level` zostáva bez zmeny.
-2. `verdict.params` potrebuje `unsuitable` (boolean) a `alsoIn` (zoznam testov s lokálnou odchýlkou). V `reference.json` sú to `suitabilityWarning` a `extraDeviationIn`.
-3. `excluded.reason`: doplniť `format_conflict`.
-4. `warnings`: doplniť `years`, `leading_zeros`, `duplicates`, `price_endings`, `mixed_signs`.
-5. `detectFormat(strings)` potrebuje aj oddeľovač súboru.
-6. `summary` potrebuje `spread90`; `mad` potrebuje `expectedByChance`; `TestResult` vlastný kód záveru.
-7. Ukážky: SPEC má iný zoznam (`rozlohy`, `faktury` s hranicou 5 000 a 1 500 súm). Referenčné výsledky tu platia len pre súbory z časti 10.
+SPEC.md preberá kódy z tohto dokumentu. `reference.json` má v niektorých poliach vlastné názvy: `verdict.state` je `verdict.code`, `suitabilityWarning` je `params.unsuitable`, `extraDeviationIn` je `params.alsoIn`, `counts.tooShort` je `skipped`, `madExpectedByChance` je `mad.expectedByChance`.
 
 ## 13. Čo zostalo neoverené
 - Tabuľka 7.1 v Nigrini (2012), vrátane hranice pre druhú číslicu. Ostatné hranice súhlasia v zdrojovom kóde `benford.analysis` aj `benford_py`.

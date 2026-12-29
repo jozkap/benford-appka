@@ -16,6 +16,7 @@
   const PREVIEW_ROWS = 8;
   const ROW_COLUMNS = 8;
   const PAGE = 50;
+  const MIN_TO_PREFER = 3;
   const MAX_TEXT = 1000;     // dlhší text by zahltil stránku; číslice sa vždy berú z celého
   const EMPTY = Object.freeze({ t: '', v: '' });
 
@@ -95,17 +96,24 @@
     return columns;
   }
 
-  function withMostNumbers(columns) {
-    let best = null;
-    for (const column of columns) if (!best || column.numericCount > best.numericCount) best = column;
-    return best;
-  }
-
   // Bunky vybraného stĺpca bez hlavičky.
   function selectedCells({ rows, start, end, column }) {
     const cells = [];
     if (column) for (let r = start; r < end; r++) cells.push(rows[r][column.index] || EMPTY);
     return cells;
+  }
+
+  // Predvoľba: stĺpec s najviac číslami okrem poradových čísel a letopočtov (ID, rok). Taký stĺpec sa preskočí,
+  // len ak má iný aspoň polovicu jeho čísel a aspoň tri; z menej sa nedá usúdiť, čím je. Skúša sa od najplnšieho a končí pri prvom vhodnom.
+  function defaultColumn({ rows, start, end, columns }) {
+    const byCount = [...columns].sort((a, b) => b.numericCount - a.numericCount);
+    const fullest = byCount[0] || null;
+    if (!fullest || fullest.numericCount === 0) return fullest;
+    const candidates = byCount.filter((c) => c === fullest
+      || (c.numericCount >= MIN_TO_PREFER && c.numericCount * 2 >= fullest.numericCount));
+    if (candidates.length === 1) return fullest;
+    return candidates.find((column) =>
+      !BF.analyze.isOrdinal(selectedCells({ rows, start, end, column }), column.format.used)) || fullest;
   }
 
   const isOffset = (x) => Number.isSafeInteger(x) && x >= 0;
@@ -134,7 +142,7 @@
     const header = patch.header ?? (same ? same.header : BF.table.detectHeader(rows));
     let { start, columns } = table;
     if (!same || header !== same.header) {
-      const first = rows.findIndex((row) => row.some(isFilled));
+      const first = BF.table.headerRow(rows);
       start = header && first !== -1 ? first + 1 : 0;
       columns = describeColumns(rows, start, end, header && first !== -1 ? rows[first] : [], delimiter);
     }
@@ -146,7 +154,7 @@
     } else if (same && same.column) {
       column = columns.find((c) => c.index === same.column.index);
     }
-    column ||= withMostNumbers(columns);
+    column ||= defaultColumn({ rows, start, end, columns });
 
     const sameColumn = same && same.column && column && same.column.index === column.index;
     const chosen = patch.numberFormat ?? (sameColumn ? same.chosenFormat : null);
